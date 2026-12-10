@@ -13,5 +13,20 @@
   "verdict": null,
   "tweet_id": "2130635108998959315",
   "status": "posted"
+ },
+ {
+  "number": 2,
+  "title": "ちぢめ雷",
+  "description": "雷でモノを縮めて細胞・原子の世界へ。住人にあいさつされつつ宇宙の最小単位まで。",
+  "category": "other",
+  "hours": 3,
+  "post_at": "2026-12-10T19:00:00+09:00",
+  "data_bytes": 146779,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]
