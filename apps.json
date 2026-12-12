@@ -49,5 +49,20 @@
   "verdict": null,
   "tweet_id": "2131328191293948104",
   "status": "posted"
+ },
+ {
+  "number": 4,
+  "title": "月までレシート",
+  "description": "レジからレシートを長押しで印刷して月まで伸ばせ。先っぽをクラゲに当てるな！",
+  "category": "game",
+  "hours": 3,
+  "post_at": "2026-12-12T19:00:00+09:00",
+  "data_bytes": 84288,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]
