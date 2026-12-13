@@ -63,8 +63,11 @@
   "data_bytes": 84288,
   "test_ok": true,
   "warn_reason": "",
-  "votes": null,
-  "verdict": null,
+  "votes": {
+   "god": 0,
+   "trash": 0
+  },
+  "verdict": "even",
   "tweet_id": "2131690596792496633",
   "status": "posted"
  },
