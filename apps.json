@@ -85,5 +85,20 @@
   "verdict": null,
   "tweet_id": "2132052952919728506",
   "status": "posted"
+ },
+ {
+  "number": 6,
+  "title": "かき氷登山鉄道",
+  "description": "削った氷の山脈に電車が走る。シロップをかけると駅名がパタッと変わる。",
+  "category": "other",
+  "hours": 11,
+  "post_at": "2026-12-14T19:00:00+09:00",
+  "data_bytes": 311636,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]
