@@ -103,5 +103,20 @@
   "verdict": null,
   "tweet_id": "2132415365271670904",
   "status": "posted"
+ },
+ {
+  "number": 7,
+  "title": "あぶく宝箱サルベージ",
+  "description": "泡をくっつけて沈んだ宝箱を海面へ。コンボで泡フィーバー、深海・海溝へもぐれ。",
+  "category": "game",
+  "hours": 17,
+  "post_at": "2026-12-15T19:00:00+09:00",
+  "data_bytes": 219779,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]

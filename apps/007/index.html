@@ -1,0 +1,2470 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>あぶく宝箱サルベージ</title>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#06243f;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:radial-gradient(ellipse at 50% 25%,#0b3d66,#031428 75%)}
+canvas#c{position:fixed;left:0;top:0;touch-action:none;display:block}
+.side{position:fixed;top:50%;transform:translateY(-50%);z-index:6;background:rgba(2,18,38,.86);border:1.5px solid rgba(160,220,255,.5);border-radius:16px;padding:16px 10px 16px 12px;box-sizing:border-box;font-size:17px;line-height:1.8;color:#fff;text-align:left;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.side h3{margin:0 0 8px;font-size:1.1em;color:#ffe27a}
+.side p{margin:12px 0 0;font-size:1em;line-height:1.75;color:#d8f2ff}
+.side b{color:#7df9ff}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(3,25,50,.72);text-align:center;padding:16px;box-sizing:border-box;overflow-y:auto;z-index:5}
+.ov.top{justify-content:flex-start}
+@media (max-height:560px){.ov{justify-content:flex-start}h1{font-size:26px!important;margin-bottom:4px!important}.how{margin:4px 0 8px!important;padding:6px 12px!important}.big{padding:10px 36px!important;font-size:20px!important}}
+@media (max-width:340px){.how{font-size:13px!important}.big{padding:12px 34px!important}}
+.hide{display:none!important}
+h1{margin:0 0 10px;font-size:34px;line-height:1.15;letter-spacing:2px;text-shadow:0 3px 0 #0a4b7a,0 0 18px #7df9ff}
+h1 small{display:block;font-size:15px;letter-spacing:4px;color:#ffe27a;text-shadow:none;margin-bottom:6px}
+h2{margin:6px 0 10px;font-size:26px;text-shadow:0 2px 0 #0a4b7a}
+.how{font-size:14px;line-height:1.7;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;margin:8px 0 16px;max-width:340px}
+button{font-family:inherit;font-weight:bold;border:0;border-radius:999px;cursor:pointer}
+.big{font-size:22px;padding:14px 44px;margin:6px;background:linear-gradient(#ffe27a,#f0a020);color:#4a2a00;box-shadow:0 5px 0 #a35f00}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #a35f00}
+.sub{font-size:16px;padding:10px 26px;margin:6px;background:linear-gradient(#9fe8ff,#3ba8e0);color:#052c48;box-shadow:0 4px 0 #1a6a9a}
+.sub:active{transform:translateY(2px);box-shadow:0 2px 0 #1a6a9a}
+.sub.ta{background:linear-gradient(#ffb0d0,#e0508a);color:#3a0018;box-shadow:0 4px 0 #8a2050}
+.sub.ta:active{box-shadow:0 2px 0 #8a2050}
+#mute{position:fixed;right:8px;top:8px;z-index:10;width:44px;height:44px;font-size:18px;line-height:1;background:rgba(255,255,255,.75);color:#0b3a5c;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px}
+#mute small{font-size:11px;font-weight:bold;margin-top:2px;white-space:nowrap}
+#pauseB{position:fixed;right:58px;top:8px;z-index:10;width:40px;height:40px;font-size:18px;background:rgba(255,255,255,.75);color:#0b3a5c;padding:0}
+#pause h2{font-size:30px}
+#pause .how{margin-top:4px}
+#bestT{margin-top:10px;font-size:14px;color:#bfe8ff}
+#rScore{font-size:44px;font-weight:bold;color:#ffe27a;text-shadow:0 3px 0 #8a5a00}
+#rInfo{font-size:15px;line-height:1.7;margin:6px 0}
+#rRank{font-size:18px;font-weight:bold;color:#7df9ff;margin:2px 0;text-shadow:0 2px 0 #0a4b7a}
+#rNext{font-size:13px;color:#bfe8ff;margin-bottom:4px}
+#rRank.pop{animation:rp .6s ease-out}
+#rBar{width:220px;max-width:78vw;height:8px;border-radius:4px;background:rgba(255,255,255,.18);margin:0 auto 6px;overflow:hidden;flex-shrink:0}
+#rBarI{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,#7df9ff,#ffe27a)}
+#rBar.up{animation:rbu .45s ease-out}
+@keyframes rbu{0%{box-shadow:0 0 0 0 rgba(255,226,122,.9)}100%{box-shadow:0 0 0 10px rgba(255,226,122,0)}}
+#title{background:linear-gradient(rgba(3,25,50,.72) 0,rgba(3,25,50,.66) calc(100% - 240px),rgba(3,25,50,.12) calc(100% - 160px),rgba(3,25,50,.06) 100%)}
+#bestT{text-shadow:0 1px 3px #021428,0 0 6px #021428}
+/* タイトルの文字やボタンは下の「見本」の枠より上に集める（小さい画面で枠と重ならないように） */
+#title{justify-content:flex-start}
+#title::before{content:'';margin-top:auto}
+#title::after{content:'';margin-bottom:auto}
+@media (min-height:600px){#title{padding-bottom:178px}}
+@media (min-height:640px){#title{padding-bottom:222px}}
+/* 縦長のスマホでは文字とボタンを下に寄せて、下の見本アニメのすぐ上に「もぐる」がくるように（視線が下まで届く） */
+@media (min-height:700px){#title{padding-bottom:274px}#title::after{margin-bottom:0}}
+@media (min-height:740px){#title{padding-bottom:298px}}
+#title h1{animation:bob 3.2s ease-in-out infinite}
+#title h1 small{animation:glow 2.4s ease-in-out infinite}
+#bStart{animation:pulse 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-8px) rotate(1.5deg)}}
+@keyframes glow{0%,100%{opacity:.75}50%{opacity:1;text-shadow:0 0 10px #ffe27a}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.tbub{position:absolute;bottom:-40px;border-radius:50%;border:2px solid rgba(220,250,255,.55);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.7),rgba(160,230,255,.08) 45%,transparent 70%);pointer-events:none;animation:tbub linear infinite}
+#tbubs{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+#title>*:not(#tbubs){position:relative;z-index:1}
+/* PCの左右の余白：海の続き（光の筋・のぼる泡・砂）で閑散とさせない */
+#deco{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 140px,rgba(125,249,255,.055) 140px 200px,transparent 200px 330px)}
+#deco::after{content:'';position:absolute;left:0;right:0;bottom:0;height:56px;border-radius:50% 50% 0 0/14px 14px 0 0;background:linear-gradient(#8a7448,#5a4a2c);opacity:.6}
+#deco .tbub{opacity:.45;border-color:rgba(200,240,255,.4)}
+#deco .dw{position:absolute;bottom:40px;width:6px;border-radius:6px;background:#165a44;opacity:.55;transform-origin:50% 100%;animation:dsw 4s ease-in-out infinite}
+@keyframes dsw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@media (max-width:700px){#deco{display:none}}
+@keyframes tbub{0%{transform:translate(0,0)}25%{transform:translate(8px,-28vh)}50%{transform:translate(-8px,-56vh)}75%{transform:translate(8px,-84vh)}100%{transform:translate(0,-112vh);opacity:.2}}
+@keyframes rp{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+#rScore.pop{animation:rp .5s ease-out}
+#rScore.rec{animation:rp .5s ease-out,recg 1.2s ease-in-out .5s infinite}
+#rBtns.wait{pointer-events:none;opacity:.55;transition:opacity .2s}
+#rBtns{transition:opacity .25s}
+#bRetry.go{animation:pulse 1.4s ease-in-out infinite}
+#rTitle.newrec{color:#ffe27a;animation:rp .5s ease-out,ntg 1.6s ease-in-out .5s infinite}
+@keyframes ntg{0%,100%{text-shadow:0 2px 0 #0a4b7a,0 0 0 #ffe27a}50%{text-shadow:0 2px 0 #0a4b7a,0 0 16px #ffe27a}}
+@keyframes recg{0%,100%{text-shadow:0 3px 0 #8a5a00,0 0 0 #fff}50%{text-shadow:0 3px 0 #8a5a00,0 0 22px #fff6a0}}
+#rGems{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:340px;margin:6px 0 14px}
+.chip{font-size:13px;background:rgba(255,255,255,.14);border-radius:8px;padding:4px 8px;display:flex;align-items:center;gap:4px}
+.chip b{color:#ff7ad9;font-size:10px}
+#kc{width:260px;height:260px;border-radius:50%;box-shadow:0 0 0 6px #c9a24a,0 0 0 10px #6b4a12,0 0 30px #7df9ff;margin:6px 0 10px;flex-shrink:0}
+#zcount{font-size:14px;color:#bfe8ff;margin-bottom:8px}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:360px;width:100%;margin-bottom:12px}
+.gi{background:rgba(255,255,255,.1);border-radius:10px;padding:6px 4px;font-size:11px;line-height:1.3}
+.gi canvas{display:block;margin:0 auto 2px}
+.gi .ds{font-size:9px;color:#bfe8ff}
+.gi.lock{opacity:.45}
+.sub.one{background:linear-gradient(#c8ffb0,#4cbf5a);color:#0a3010;box-shadow:0 4px 0 #2a7a30}
+.sub.one:active{box-shadow:0 2px 0 #2a7a30}
+.sub.pearl{background:linear-gradient(#fff6ea,#e8c8a8);color:#4a2a10;box-shadow:0 4px 0 #9a7050}
+.sub.pearl:active{box-shadow:0 2px 0 #9a7050}
+.brow{display:flex;flex-wrap:wrap;justify-content:center;max-width:360px}
+.brow .sub{font-size:13px;padding:7px 12px;margin:4px;opacity:.88;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.olab{font-size:12px;color:#9fd0f0;margin:14px 0 2px;letter-spacing:2px}
+#lockT{font-size:15px;font-weight:bold;color:#fff6c8;margin:-4px 0 6px;max-width:min(330px,92vw);line-height:1.5;overflow-wrap:anywhere;word-break:break-all;box-sizing:border-box;background:rgba(2,18,38,.7);border:1.5px solid rgba(255,226,122,.55);border-radius:12px;padding:5px 12px;text-shadow:0 1px 2px #021428}
+.brow.unl .sub{animation:unl .7s cubic-bezier(.3,1.6,.5,1) both}
+.brow.unl .sub:nth-child(2){animation-delay:.1s}.brow.unl .sub:nth-child(3){animation-delay:.2s}.brow.unl .sub:nth-child(4){animation-delay:.3s}
+@keyframes unl{0%{transform:scale(0) rotate(-12deg);opacity:0}100%{transform:scale(1);opacity:.88}}
+#bStart{font-size:26px;padding:16px 56px}
+#result{justify-content:flex-start}
+#result>:first-child{margin-top:auto}
+#result>:last-child{margin-bottom:auto}
+#rInfo{max-width:340px;font-size:14px;line-height:1.6}
+#rAch{max-width:340px;line-height:1.5}
+#rPearl{max-width:340px;line-height:1.5}
+#pearlT{font-size:15px;color:#fff3e0;margin:4px 0 10px}
+#shopList{width:100%;max-width:360px;margin:4px 0 12px}
+.si{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px;margin:8px 0;text-align:left}
+.si .tx{flex:1;font-size:15px;font-weight:bold}
+.si .tx div{font-size:11px;font-weight:normal;color:#bfe8ff;margin-top:3px}
+.si .pip{color:#ffe27a;letter-spacing:2px;font-size:13px}
+.si button{font-size:14px;padding:8px 12px;background:linear-gradient(#ffe27a,#f0a020);color:#4a2a00;box-shadow:0 3px 0 #a35f00;min-width:78px}
+.si button:disabled{background:#56708a;color:#b8c8d8;box-shadow:none}
+.si.buy{animation:rp .4s ease-out}
+#rPearl{font-size:15px;color:#fff3e0;margin:2px 0 6px;font-weight:bold}
+.r1{box-shadow:inset 0 0 0 2px #7df9ff}
+.r2{box-shadow:inset 0 0 0 2px #ff7ad9}
+.gi.sel{background:rgba(255,226,122,.35);transform:scale(1.05)}
+.gi{cursor:pointer;transition:transform .15s}
+#kc{touch-action:none;cursor:grab}
+#zhint{font-size:11px;color:#9fd0f0;margin:-4px 0 6px}
+#achT{font-size:17px;font-weight:bold;margin:4px 0 6px;color:#ffe27a}
+#achList{width:100%;max-width:360px;margin-bottom:12px}
+.ac{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border-radius:10px;padding:6px 10px;margin:5px 0;text-align:left;font-size:13px}
+.ac .ic{font-size:18px;width:24px;text-align:center}
+.ac .dd{font-size:10px;color:#bfe8ff}
+.ac.off{opacity:.45}
+.ac.on{background:rgba(255,226,122,.18)}
+#toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-30px);opacity:0;z-index:20;background:linear-gradient(#fff4c0,#ffd060);color:#4a2a00;font-weight:bold;font-size:14px;padding:8px 16px;border-radius:14px;box-shadow:0 4px 0 #a35f00,0 0 20px rgba(255,220,100,.7);pointer-events:none;transition:transform .3s,opacity .3s;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#toast small{display:block;font-size:11px;font-weight:normal}
+#rAch{font-size:13px;color:#ffe27a;margin:0 0 8px;font-weight:bold}
+.sub.copy{font-size:14px;padding:8px 16px;background:rgba(255,255,255,.18);color:#fff;box-shadow:none;border:1px solid rgba(255,255,255,.4)}
+#rk{width:110px;height:110px;border-radius:50%;box-shadow:0 0 0 4px #c9a24a,0 0 0 7px #6b4a12,0 0 22px #7df9ff;margin:6px 0 2px;flex-shrink:0}
+#rBtns{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin:4px 0 2px}
+#rMain{font-size:15px;line-height:1.6;max-width:340px;margin:2px 0 6px;background:rgba(255,255,255,.1);border-radius:12px;padding:6px 12px}
+#rMain .ok{color:#9fffbf}#rMain .ng{color:#ffb0b0}
+#rBest{font-size:14px;color:#ffd0a0;margin:0 0 2px;min-height:0}
+#rDet{max-width:340px;width:100%;margin:2px 0 6px;background:rgba(255,255,255,.08);border-radius:12px;padding:6px 10px;box-sizing:border-box}
+#rDet summary{cursor:pointer;font-size:14px;font-weight:bold;color:#bfe8ff;padding:4px;list-style-position:inside}
+#rTip{max-width:340px;font-size:14px;color:#9fffbf;margin:2px 0 6px;line-height:1.5}
+#rBtns .big{font-size:20px;padding:12px 28px}
+#rBtns #bBack{padding:10px 18px}
+@media (max-height:760px){#rk{width:84px;height:84px}#rScore{font-size:38px}#result h2{font-size:22px;margin:2px 0 6px}}
+/* 図鑑・実績・ショップの文字をスマホで読める大きさに（14px以上・説明は13px以上）＋コントラストを上げる */
+.gi{font-size:14px!important;font-weight:bold;background:rgba(255,255,255,.14);padding:8px 4px}.gi .ds{font-size:13px!important;font-weight:normal;color:#e6f6ff;line-height:1.35;margin-top:2px}.gi.lock{opacity:.62}
+#grid{gap:8px}
+@media (max-width:340px){#grid{grid-template-columns:repeat(2,1fr)}}
+.si .tx{font-size:16px}.si .tx div{font-size:14px!important;color:#e6f6ff;line-height:1.4}.si .pip{font-size:15px}
+#zhint{font-size:14px!important;color:#d8f2ff;line-height:1.4}#zcount{font-size:15px;color:#e6f6ff}
+.ac{font-size:15px;font-weight:bold;padding:8px 12px}.ac .dd{font-size:13px!important;font-weight:normal;color:#e6f6ff;line-height:1.35;margin-top:2px}.ac.off{opacity:.62}.ac .ic{font-size:22px;width:28px}
+.olab{font-size:14px!important;color:#cfeeff}.chip{font-size:14px}.chip b{font-size:12px!important}
+#rNext{font-size:14px}#toast small{font-size:13px}#rAch{font-size:15px}
+#shop .how,#zukan .how{font-size:15px}
+/* 小さい画面でモードが解放されてボタンが増えたら、下の見本の余白をやめて全部のボタンを画面内に */
+#title.tight{padding-bottom:16px!important}#title.tight::after{margin-bottom:auto!important}
+/* タイトルの「ほかのあそび」：13pxの小さいボタン1列 → 15pxの2×2（読みやすく・親指で押しやすく） */
+.brow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(296px,88vw);max-width:none}
+.brow .sub{font-size:15px;padding:9px 6px;margin:0;white-space:nowrap;min-height:40px}
+@media (max-height:560px){.brow .sub{padding:6px 4px;min-height:34px;font-size:14px}.brow{gap:6px}}
+/* 図鑑・ショップの「もどる」は長い一覧の下までスクロールしなくても押せるよう、画面の下にはりつける */
+#bZClose,#bSClose{position:sticky;bottom:10px;z-index:3;flex-shrink:0;font-size:17px;padding:11px 34px;box-shadow:0 4px 0 #1a6a9a,0 4px 16px rgba(0,0,0,.45)}
+@media (max-height:560px) and (min-width:560px){.brow{grid-template-columns:repeat(4,auto);width:auto}.brow .sub{padding:6px 14px}}
+/* 幅360〜380pxのスマホでも「もう一回」と「タイトルへ」を1行に（2行に折れて下へ押し出されないように） */
+@media (max-width:384px){#rBtns .big{font-size:18px;padding:12px 20px;margin:5px 4px}#rBtns #bBack{font-size:15px;padding:10px 14px;margin:5px 4px}#rBtns #bRShop{font-size:15px;padding:9px 14px;margin:5px 4px}}
+/* 背の低い画面（〜667px）：結果画面の上の行をつめて、ボタンを親指の届く高さに */
+@media (max-height:680px){#result{padding-top:10px;padding-bottom:10px}#result h2{margin:0 0 2px!important}#rScore{font-size:34px!important;line-height:1.1}#rRank{font-size:16px}#rNext{font-size:14px;margin-bottom:2px}#rMain{font-size:14px;line-height:1.5;padding:5px 10px;margin:2px 0 4px}#rPearl{font-size:14px;margin:0 0 4px}#rk{width:72px!important;height:72px!important}}
+/* 一時停止画面も小さい画面でボタンが下に出ないように */
+@media (max-height:600px){#pause h2{font-size:24px;margin:0 0 4px}#pause .how{font-size:14px;padding:6px 10px;margin:2px 0 8px}}
+</style>
+</head>
+<body>
+<div id="deco"></div>
+<canvas id="c"></canvas>
+<div id="toast"></div>
+<button id="mute" aria-label="音と振動" title="音と振動のオン・オフ">🔊</button>
+<button id="pauseB" class="hide" aria-label="一時停止">⏸</button>
+<!-- パソコンなど横に広い画面だけ、左右の余白に出す案内 -->
+<div id="sideL" class="side hide"><h3>🫧 あそびかた</h3>👆<b>長押し</b> → ✋<b>離す</b><br>🫧 泡が宝箱にくっつく<br>⬆️ <b>100%</b>で浮く！<p id="sideTips">🔥 続けて上げるとコンボ</p></div>
+<div id="sideR" class="side hide"><h3>⌨ パソコン</h3>クリック長押し<br>Esc：一時停止<br>M：音<br>Enter：もう一回<p id="sideBest"></p></div>
+
+<div id="pause" class="ov hide">
+  <h2>⏸ 一時停止中</h2>
+  <div id="pInfo" class="how"></div>
+  <button id="bResume" class="big">▶ つづける</button>
+  <button id="bPRetry" class="sub">さいしょから</button>
+  <button id="bPTitle" class="sub">タイトルへ</button>
+</div>
+
+<div id="title" class="ov">
+  <div id="tbubs"></div>
+  <h1><small>泡で宝箱を引き上げろ</small>あぶく<br>宝箱サルベージ</h1>
+  <div id="howT" class="how" style="font-size:17px">👆<b>長押し</b> → ✋<b>離す</b> → 🫧くっつく</div>
+  <div id="lockT" class="hide">🔒 1回あそぶと<br>「60秒・じっくり・ショップ・図鑑」が出るよ</div>
+  <button id="bStart" class="big">🫧 もぐる</button>
+  <div id="olab" class="olab">ほかのあそび</div>
+  <div id="brow" class="brow">
+  <button id="bTA" class="sub ta">⏱ 60秒</button>
+  <button id="bOne" class="sub one">⚖ じっくり</button>
+  <button id="bShop" class="sub pearl">🐚 ショップ</button>
+  <button id="bZukan" class="sub">📖 図鑑</button>
+  </div>
+  <div id="bestT"></div>
+</div>
+
+<div id="shop" class="ov top hide">
+  <h2>真珠ショップ</h2>
+  <div id="pearlT"></div>
+  <div class="how" style="margin:0">真珠は遊ぶたびにたまる（スコア・引き上げ数で増える）<br>強化はすべてのモードに効くよ</div>
+  <div id="shopList"></div>
+  <button id="bSClose" class="sub">もどる</button>
+</div>
+
+<div id="result" class="ov hide">
+  <h2 id="rTitle">空気切れ！</h2>
+  <div id="rScore">0</div>
+  <div id="rRank"></div>
+  <div id="rNext"></div>
+  <div id="rBar"><i id="rBarI"></i></div>
+  <div id="rBest"></div>
+  <div id="rPearl"></div>
+  <div id="rMain"></div>
+  <div id="rBtns"><button id="bRetry" class="big">もう一回もぐる</button><button id="bBack" class="sub">タイトルへ</button><button id="bRShop" class="sub pearl hide">🐚 強化する</button></div>
+  <canvas id="rk" width="240" height="240"></canvas>
+  <div id="rGems"></div>
+  <div id="rAch"></div>
+  <details id="rDet"><summary>📊 くわしい記録</summary><div id="rInfo"></div></details>
+  <div id="rTip"></div>
+  <button id="bCopy" class="sub copy">📋 結果をコピー</button>
+</div>
+
+<div id="zukan" class="ov top hide">
+  <h2>万華鏡図鑑</h2>
+  <canvas id="kc" width="520" height="520"></canvas>
+  <div id="zhint">万華鏡をなぞると回るよ／宝石をタップでその宝石だけの模様</div>
+  <div id="zcount"></div>
+  <div id="grid"></div>
+  <div id="achT"></div>
+  <div id="achList"></div>
+  <button id="bZClose" class="sub">もどる</button>
+</div>
+
+<script>
+'use strict';
+(function(){
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W=360,H=640,DPR=1,SURF=88,BED=580,bubFillK=1;
+const $=id=>document.getElementById(id);
+
+// ---------- 保存 ----------
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let best=load('abuku_best',0)||0;
+let bestTA=load('abuku_best_ta',0)||0;
+let bestOne=load('abuku_best_one',0)||0;
+let pearls=load('abuku_pearl',0)||0;
+let U=load('abuku_up',null);if(!U||typeof U!=='object')U={};
+['air','stick','size','fast'].forEach(k=>{U[k]=Math.max(0,Math.min(3,+U[k]||0))});
+const UPS=[
+ {k:'air',n:'大きいボンベ',d:'空気の最大値 +15',cost:[30,100,200]},
+ {k:'stick',n:'ねばねば泡',d:'くっついた泡の浮力 +10%',cost:[40,120,240]},
+ {k:'size',n:'でっかい肺',d:'泡の最大サイズ +4',cost:[30,110,220]},
+ {k:'fast',n:'はやぶき',d:'泡がふくらむ速さ +25%',cost:[20,80,160]}
+];
+function maxAir(){return 100+U.air*15}
+let lastMode='normal';
+let gemCount=load('abuku_gems',{})||{};
+let muted=!!load('abuku_mute',false);
+let plays=load('abuku_plays',0)||0,newUnlock=false;
+
+// ---------- 音 ----------
+let AC=null;
+// スマホの振動（音を消すと振動もオフ・タップ後だけ・対応していない端末では何もしない）
+let userTapped=false,buzzT=0;
+function buzz(p,force){if(muted||!userTapped||state!=='play'&&!(force&&state==='over'))return;const n=performance.now();if(!force&&n-buzzT<45)return;buzzT=n;try{if(navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+function initAudio(){userTapped=true;if(AC){if(AC.state==='suspended'){try{AC.resume()}catch(e){}}return}try{const A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}catch(e){AC=null}}
+function tone(f1,f2,dur,type,vol,delay){if(!AC||muted)return;try{const t=AC.currentTime+(delay||0);const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.2,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+let noiseBuf=null;
+function noise(dur,vol,freq){if(!AC||muted)return;try{if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*0.6,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}const s=AC.createBufferSource();s.buffer=noiseBuf;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=freq||800;f.Q.value=0.8;const g=AC.createGain();const t=AC.currentTime;g.gain.setValueAtTime(vol||0.2,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t);s.stop(t+dur+0.02)}catch(e){}}
+const SFX={
+  blow:r=>tone(260+(36-r)*14,700+(36-r)*30,0.14,'sine',0.16),
+  pop:()=>{tone(1100+Math.random()*400,220,0.07,'triangle',0.14)},
+  stick:()=>tone(620+Math.random()*200,880,0.05,'sine',0.08),
+  bite:()=>{noise(0.12,0.3,400);tone(180,90,0.12,'square',0.08)},
+  splash:()=>noise(0.35,0.18,900),
+  open:big=>{const n=big?[523,659,784,1047,1319,1568]:[523,659,784,1047];n.forEach((f,i)=>tone(f,f*1.01,0.3,'triangle',0.16,i*0.07))},
+  gem:()=>{[1568,2093,2637].forEach((f,i)=>tone(f,f,0.18,'sine',0.1,0.35+i*0.06))},
+  up:()=>tone(400,800,0.2,'sine',0.1),
+  warn:()=>{[0,0.25,0.5].forEach(d=>tone(220,200,0.18,'sawtooth',0.08,d))},
+  over:()=>{[523,415,330,247].forEach((f,i)=>tone(f,f*0.98,0.3,'triangle',0.15,i*0.16))},
+  low:()=>tone(880,880,0.08,'square',0.05),
+  merge:r=>{tone(300+(48-r)*10,520+(48-r)*14,0.12,'sine',0.13);tone(700,900,0.06,'triangle',0.05,0.05)},
+  snap:()=>{noise(0.25,0.35,1800);tone(900,140,0.25,'square',0.08)},
+  strain:()=>tone(90+Math.random()*30,70,0.15,'sawtooth',0.07),
+  suck:()=>{noise(0.3,0.12,300);tone(400,120,0.3,'sine',0.08)},
+  balloon:()=>{noise(0.15,0.4,2500);tone(1500,300,0.12,'triangle',0.12)},
+  freeze:()=>{[2400,3000].forEach((f,i)=>tone(f,f*1.1,0.06,'sine',0.06,i*0.04))},
+  perfect:()=>{[1047,1319,1568,2093].forEach((f,i)=>tone(f,f,0.12,'square',0.05,0.15+i*0.05))},
+  current:()=>noise(0.8,0.1,500),
+  rumble:()=>{noise(0.6,0.35,120);tone(70,40,1.2,'sawtooth',0.09);noise(0.6,0.25,90)},
+  thud:()=>{noise(0.3,0.45,200);tone(110,45,0.35,'sine',0.3)},
+  tick:()=>tone(1500,1500,0.05,'square',0.06),
+  giggle:()=>{[0,0.08,0.16].forEach((d,i)=>tone(900+i*120,1300+i*120,0.06,'triangle',0.08,d))},
+  snore:()=>tone(150,100,0.5,'sine',0.07),
+  wake:()=>{tone(500,1100,0.1,'square',0.05);tone(800,1400,0.08,'sine',0.06,0.08)},
+  secret:()=>{[1319,1760,2349,2637].forEach((f,i)=>tone(f,f,0.12,'triangle',0.09,0.5+i*0.07))},
+  dive:()=>{tone(400,90,1.4,'sine',0.14);noise(1.2,0.15,250);[392,330,262,196].forEach((f,i)=>tone(f,f,0.35,'triangle',0.08,0.3+i*0.18))},
+  legend:()=>{[523,784,1047,1568,2093].forEach((f,i)=>tone(f,f*1.01,0.5,'sine',0.09,0.2+i*0.09))},
+  zap:()=>{noise(0.35,0.3,3200);tone(120,90,0.3,'square',0.07);tone(1800,600,0.2,'sawtooth',0.04,0.03)},
+  charge:()=>tone(300,1400,0.7,'sine',0.04),
+  lure:()=>{tone(600,900,0.5,'sine',0.05);tone(900,600,0.5,'sine',0.04,0.5)},
+  gulp:()=>{tone(220,70,0.18,'sine',0.18);noise(0.1,0.15,250)},
+  beat:()=>{tone(70,45,0.14,'sine',0.35);tone(65,42,0.12,'sine',0.25,0.17)},
+  clam:()=>{tone(300,900,0.25,'sine',0.1);[1047,1568].forEach((f,i)=>tone(f,f,0.15,'triangle',0.07,0.12+i*0.07))},
+  clamOpen:()=>tone(200,420,0.18,'triangle',0.06),
+  clamShut:()=>{noise(0.08,0.25,700);tone(240,120,0.08,'square',0.05)},
+  fever:()=>{[523,659,784,1047,784,1047,1319,1568].forEach((f,i)=>tone(f,f*1.01,0.14,'square',0.045,i*0.06));noise(0.5,0.12,2600)},
+  feverEnd:()=>{[1047,784,523].forEach((f,i)=>tone(f,f*0.98,0.12,'triangle',0.06,i*0.07))},
+  choke:()=>{noise(0.2,0.3,600);tone(300,150,0.15,'square',0.08);tone(260,120,0.18,'square',0.08,0.2);[1319,1568,2093].forEach((f,i)=>tone(f,f,0.12,'triangle',0.08,0.45+i*0.07))}
+};
+
+// ---------- BGM・環境音（すべてWeb Audioで生成） ----------
+const MUS={
+ title:{base:262,step:0.24,oct:2,prog:[[0,0],[-3,1],[5,0],[7,0]],w:'sine',bw:'triangle',arp:[0,2,1,3,2,-1,1,-1,0,2,1,3,4,-1,2,-1],v:0.045,bass:[0,8]},
+ 0:{base:294,step:0.2,oct:2,prog:[[0,0],[5,0],[-3,1],[7,0]],w:'triangle',bw:'sine',arp:[0,1,2,3,2,1,0,-1,1,2,3,4,3,-1,2,-1],v:0.035,bass:[0,6,8,14]},
+ 1:{base:220,step:0.27,oct:2,prog:[[0,1],[-4,0],[-2,0],[0,1]],w:'sine',bw:'sine',arp:[0,-1,2,-1,1,-1,3,-1,2,-1,0,-1,4,-1,-1,-1],v:0.045,bass:[0,8]},
+ 2:{base:147,step:0.32,oct:4,prog:[[0,1],[1,0],[0,1],[-2,1]],w:'sine',bw:'triangle',arp:[4,-1,-1,3,-1,-1,1,-1,4,-1,-1,2,-1,-1,0,-1],v:0.035,bass:[0]},
+ boss:{base:110,step:0.15,oct:2,prog:[[0,1],[0,1],[1,0],[-1,0]],w:'square',bw:'sawtooth',arp:[0,0,2,0,0,3,0,1,0,0,2,0,4,3,2,1],v:0.018,bass:[0,2,4,6,8,10,12,14]}
+};
+let musG=null,musF=null,ambG=null,musNext=0,musStep=0,musMood=null,musGT=-1;
+function mnote(f,t,dur,type,vol,f2){try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(musF);o.start(t);o.stop(t+dur+0.05)}catch(e){}}
+function musInit(){
+  musG=AC.createGain();musG.gain.value=0;musG.connect(AC.destination);
+  musF=AC.createBiquadFilter();musF.type='lowpass';musF.frequency.value=2400;musF.connect(musG);
+  // 海のざわめき（ループするブラウンノイズ＋ゆっくり波打つ音量）
+  try{const sr=AC.sampleRate,len=Math.floor(sr*3),fade=Math.floor(sr*0.3);const buf=AC.createBuffer(1,len,sr);const d=buf.getChannelData(0);const ex=new Float32Array(len+fade);let l=0;
+    for(let i=0;i<len+fade;i++){l=(l+0.02*(Math.random()*2-1))/1.02;ex[i]=l*3.5}
+    for(let i=0;i<len;i++)d[i]=ex[i];for(let i=0;i<fade;i++){const k=i/fade;d[i]=ex[i]*k+ex[len+i]*(1-k)}
+    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=480;
+    ambG=AC.createGain();ambG.gain.value=0.05;const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=0.13;lg.gain.value=0.035;lfo.connect(lg);lg.connect(ambG.gain);
+    src.connect(lp);lp.connect(ambG);ambG.connect(musG);src.start();lfo.start()}catch(e){}
+}
+function curMood(){
+  if(state==='title')return 'title';
+  if(state!=='play'||!G)return null;
+  if(G.chests.some(c=>c.type==='boss'&&c.state==='live'))return 'boss';
+  if(G.mode==='one')return 1;
+  return stageOf();
+}
+function musicTick(){
+  if(!AC||AC.state!=='running')return;
+  try{
+    if(!musG)musInit();
+    const mood=curMood();
+    const tg=muted?0:(mood==null?0.25:1);
+    if(tg!==musGT){musGT=tg;musG.gain.cancelScheduledValues(AC.currentTime);musG.gain.setTargetAtTime(tg,AC.currentTime,0.4)}
+    if(muted||mood==null){musMood=null;return}
+    const now=AC.currentTime;
+    if(mood!==musMood){musMood=mood;musStep=0;musNext=now+0.1}
+    if(musNext<now)musNext=now+0.05;
+    const M=MUS[mood];const hurry=G&&state==='play'&&((G.mode==='ta'&&G.timeLeft<=10)||G.fever>0);
+    const sd=M.step*(hurry?0.7:1);
+    while(musNext<now+0.3){
+      const s=musStep%16,bar=Math.floor(musStep/16)%M.prog.length,ch=M.prog[bar],mi=ch[1];
+      const tones=[0,mi?3:4,7,12,mi?15:16];
+      const ai=M.arp[s];
+      if(ai>=0)mnote(M.base*M.oct*Math.pow(2,(ch[0]+tones[ai])/12),musNext,sd*(mood===2?3:1.6),M.w,M.v);
+      if(M.bass.indexOf(s)>=0)mnote(M.base/2*Math.pow(2,ch[0]/12),musNext,sd*(mood==='boss'?1.6:6),M.bw,M.v*(mood==='boss'?2.2:1.5));
+      // 泡のぷくぷく（環境音）
+      if(state==='play'&&Math.random()<0.05){const f=500+Math.random()*700;mnote(f,musNext+Math.random()*sd,0.08,'sine',0.025,f*1.8)}
+      musNext+=sd;musStep++;
+    }
+  }catch(e){}
+}
+
+// ---------- データ ----------
+const GEMS=[
+ {n:'しずくルビー',c:'#ff4060',s:6,r:0,d:'泣き虫の人魚がこぼした赤いしずく'},
+ {n:'あわサファイア',c:'#3d7bff',s:5,r:0,d:'中に泡が1粒だけ閉じこめられている'},
+ {n:'ねぼけトパーズ',c:'#ffb020',s:4,r:0,d:'ずっとあくびをしている'},
+ {n:'くしゃみ水晶',c:'#d8f4ff',s:6,r:0,d:'たまに「へっくし」と光る'},
+ {n:'もずくヒスイ',c:'#3fbf6a',s:7,r:0,d:'ほのかに酢のにおいがする'},
+ {n:'ためいきオパール',c:'#f2c6ff',s:8,r:0,d:'見る角度で気分が変わる'},
+ {n:'へそまがりガーネット',c:'#c0203e',s:3,r:0,d:'絶対に右を向かない'},
+ {n:'ひやしアクア',c:'#5ff0e0',s:5,r:0,d:'夏にほおに当てると気持ちいい'},
+ {n:'おしゃべり真珠',c:'#fff3e0',s:0,r:1,d:'夜中に貝の悪口を言う'},
+ {n:'まばたきエメラルド',c:'#00d080',s:6,r:1,d:'3秒に1回まばたきする'},
+ {n:'うたたねアメジスト',c:'#9b4dff',s:5,r:1,d:'持つと眠くなる紫'},
+ {n:'ほらふきダイヤ',c:'#ffffff',s:4,r:1,d:'「本当は100カラット」と言い張る'},
+ {n:'しおからスピネル',c:'#ff7a3d',s:7,r:1,d:'なめるとしょっぱい（なめないで）'},
+ {n:'ふわふわ月長石',c:'#bfe0ff',s:8,r:1,d:'すきあらば浮きたがる'},
+ {n:'海底の王冠石',c:'#ffd700',s:5,r:2,d:'大金庫の奥で眠っていた'},
+ {n:'万華鏡の心臓',c:'#ff3df2',s:6,r:2,d:'のぞくと世界が12個に割れる'},
+ {n:'深海の朝焼け',c:'#ff9a3d',s:3,r:2,d:'光の届かない海でだけ朝が来る'},
+ {n:'泡の王の涙',c:'#7df9ff',s:0,r:2,d:'こぼれた瞬間に100万の泡になった'}
+];
+const RARN=['ふつう','レア','でんせつ'];
+const CT={
+ wood:{name:'木の宝箱',w:58,h:42,wt:2300,score:100,air:12,body:'#8a5a2b',dark:'#4e3013',band:'#c9a24a',rar:[0.88,0.12,0],talk:['くすぐったい！','あわあわする〜','うくぅ〜','底が好きなのに','ひゃっ']},
+ iron:{name:'鉄の宝箱',w:62,h:44,wt:4600,score:250,air:16,body:'#5d6b78',dark:'#2b333b',band:'#aab7c2',rar:[0.6,0.38,0.02],talk:['おもいぞ','もっと泡を','鉄は沈むもの','ぬぬぬ…','サビそう']},
+ gold:{name:'金の宝箱',w:66,h:46,wt:6600,score:500,air:20,body:'#d4a017',dark:'#7a5a00',band:'#fff1a8',rar:[0.2,0.7,0.1],talk:['高いよ？','金は重いの','ていねいにね','ピカーン','税金かかる？']},
+ mimic:{name:'かみつき箱',w:60,h:44,wt:3800,score:400,air:14,body:'#7a2f5a',dark:'#3a0f28',band:'#e08ad0',rar:[0.3,0.6,0.1],talk:['かぷっ','泡おいしい','ガブガブ','もっとちょうだい','もぐもぐ']},
+ balloon:{name:'風船箱',w:56,h:40,wt:3400,base:2000,score:300,air:14,body:'#e06a8a',dark:'#7a2440',band:'#ffd0de',rar:[0.5,0.45,0.05],talk:['ふわ〜','とんじゃう〜','風船だいじ','ぷかぷか','うかれてる']},
+ ice:{name:'氷の宝箱',w:60,h:44,wt:5000,score:350,air:16,body:'#9fd8f0',dark:'#3a7a9a',band:'#ffffff',rar:[0.4,0.55,0.05],ice:true,talk:['さむい…','泡がこおる','ひんやり','カチコチ','くしゅん']},
+ double:{name:'二重底の箱',w:60,h:50,wt:4200,score:300,air:14,body:'#6a4a8a',dark:'#2e1a44',band:'#d8b0ff',rar:[0.6,0.38,0.02],talk:['底が2つあるの','ないしょだよ','ひみつがある','おなかいっぱい','底の底には…']},
+ secret:{name:'ひみつの小箱',w:40,h:30,wt:1500,score:600,air:8,body:'#ff8fc8',dark:'#8a2a5a',band:'#fff0a0',rar:[0.1,0.62,0.28],talk:['見つかった！','ひみつがバレた','てへっ','こっそり上げて','はずかしい']},
+ heavy:{name:'ずっしり大箱',w:112,h:72,wt:13000,score:0,air:0,body:'#5a4630',dark:'#241a0e',band:'#e0b060',rar:[0,0.55,0.45],talk:['どっしり','ここが好き','うごかんぞ','腹へった','ふんぬっ','まだまだ']},
+ boss:{name:'海底の大金庫',w:150,h:96,wt:16000,score:2000,air:50,body:'#2f3d55',dark:'#141c2a',band:'#ffd76a',rar:[0,0.3,0.7],talk:['ゴゴゴゴ…','我は大金庫','浮かせてみよ','まだまだ重いぞ','ぬおお…']}
+};
+const PER={tickle:{label:'くすぐったがり',talk:['くすぐったい！','あひゃひゃ','そこダメ〜','ひーっひっひ','わき腹はやめて']},
+ sleepy:{label:'ねぼすけ',talk:['むにゃ…','ぐぅ…','あと5分…','ねむい','ふぁ〜あ']}};
+function WT(c){return c.T.wt*(c.wtK||1)*(c.sleep?1.3:1)}
+const NEAR=['あとちょっと！','もう1個！','うきそう…','おしい！','がんばれ〜'];
+const OPENT=['ぷはーっ','ありがと〜','まぶしい！','空気うまっ','開けないで…いや開けて'];
+// 深度ステージ（大金庫を攻略するたびに深くもぐる）
+const STG=[
+ {n:'浅瀬',w:['#1aa0d8','#0d5f93','#062a4a'],sand:'#c8a86a',sd:'#a88a52',ray:0.05,mul:1,weed:['#1f8a5a','#2fa06a']},
+ {n:'深海',w:['#0b5f96','#063866','#021630'],sand:'#7a7090',sd:'#5a5070',ray:0.025,mul:1.2,weed:['#2a5a7a','#3a6a8a']},
+ {n:'海溝',w:['#06284a','#03142c','#01040c'],sand:'#3a3048',sd:'#2a2036',ray:0.008,mul:1.5,weed:['#5a2a6a','#7a3a8a']}
+];
+function stageOf(){return G&&G.mode!=='one'?Math.min(2,G.bosses):0}
+// 実績
+const ACH=[
+ {k:'first',i:'📦',n:'はじめての引き上げ',d:'宝箱を1つ引き上げる'},
+ {k:'combo5',i:'🔥',n:'泡の連鎖',d:'5コンボを決める'},
+ {k:'perf5',i:'🎯',n:'ぴったり職人',d:'1回で「ぴったり浮上」5回'},
+ {k:'perf3row',i:'🎯',n:'寸分たがわず',d:'「ぴったり浮上」を3連続'},
+ {k:'flick10',i:'👆',n:'はじき名人',d:'1回で泡を10回はじいて飛ばす'},
+ {k:'boss',i:'🔐',n:'金庫破り',d:'海底の大金庫を攻略'},
+ {k:'deep',i:'🌌',n:'深海デビュー',d:'深海ゾーンに到達'},
+ {k:'trench',i:'🕳',n:'海溝の住人',d:'海溝ゾーンに到達'},
+ {k:'angler',i:'🏮',n:'のどにつかえた',d:'でっかい泡でアンコウをむせさせる'},
+ {k:'legend',i:'✨',n:'伝説を見た',d:'でんせつの宝石を手に入れる'},
+ {k:'secret',i:'🤫',n:'ひみつ発見',d:'ひみつの小箱を引き上げる'},
+ {k:'merge20',i:'🫧',n:'がっちゃん名人',d:'1回で泡を20回合体'},
+ {k:'s10k',i:'💰',n:'一万点の海',d:'1回で10000点'},
+ {k:'ta10',i:'⏱',n:'60秒の怪物',d:'タイムアタックで10箱'},
+ {k:'oneS',i:'⚖',n:'一息の達人',d:'じっくりで評価S以上'},
+ {k:'shop',i:'🐚',n:'お買いもの上手',d:'真珠ショップで強化を3回'},
+ {k:'clutch',i:'💓',n:'首の皮いちまい',d:'ラストブレスから生還する'},
+ {k:'clam3',i:'🦪',n:'貝の友だち',d:'1回で空気の貝を3回使う'},
+ {k:'fever',i:'🌈',n:'あわフィーバー',d:'3コンボでフィーバーを発動'},
+ {k:'fevlift',i:'🎉',n:'タダより安いものはない',d:'フィーバー中に3箱引き上げる'},
+ {k:'mis3',i:'🙏',n:'願いの泡',d:'1回で「おねがい」を3つ全部かなえる'},
+ {k:'all',i:'👑',n:'万華鏡マスター',d:'宝石18種をコンプリート'}
+];
+// おねがい（1プレイごとに3つ出るミッション）
+const MIS=[
+ {k:'lift',f:g=>g.lifted,n:[4,7],s:n=>'📦'+n+'箱あげる'},
+ {k:'combo',f:g=>g.maxCombo,n:[2,3],s:n=>'🔥'+n+'コンボ'},
+ {k:'perf',f:g=>g.perfect,n:[2,4],s:n=>'🎯ぴったり'+n+'回'},
+ {k:'merge',f:g=>g.merged,n:[4,10],s:n=>'🫧合体'+n+'回'},
+ {k:'flick',f:g=>g.flicks||0,n:[3,6],s:n=>'👆はじき'+n+'回'},
+ {k:'iron',f:g=>g.tl.iron||0,n:[1,2],s:n=>'🔩鉄の箱'+n+'つ'},
+ {k:'mimic',f:g=>g.tl.mimic||0,n:[1,2],s:n=>'😬かみつき'+n+'箱'},
+ {k:'score',f:g=>g.score,n:[2500,6000],s:n=>'💰'+n+'点'},
+ {k:'gems',f:g=>new Set(g.gotGems).size,n:[3,5],s:n=>'💎宝石'+n+'種'},
+ {k:'clam',f:g=>g.clamGot,n:[1,2],s:n=>'🦪貝に'+n+'回'},
+ {k:'maxb',f:g=>g.maxB||0,n:[3,6],s:n=>'⭕MAX泡'+n+'個'},
+ {k:'fever',f:g=>g.fevers,n:[1,2],s:n=>'🌈フィーバー'+(n>1?n+'回':'')},
+ {k:'shot',f:g=>g.oneShot||0,n:[1,3],s:n=>'💥一発浮上'+n+'回'}
+];
+function pickMissions(){
+  const hard=best>=5000?1:0,pool=MIS.slice();
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=pool[i];pool[i]=pool[j];pool[j]=t}
+  return pool.slice(0,3).map(m=>{const n=m.n[hard];return{m,n,s:m.s(n),done:false,fl:0}});
+}
+function checkMissions(dt){
+  if(!G.mis)return;
+  // 最初は「長押し→離す→浮く」に集中できるよう、数箱上げてから登場
+  if(G.misT==null){const ta=G.mode==='ta';
+    if(G.lifted>=(ta?2:3)||G.t>=(ta?14:50)){G.misT=G.t;[880,1175,1568].forEach((f,k)=>tone(f,f,0.12,'triangle',0.06,k*0.07))}else return}
+  for(let i=0;i<G.mis.length;i++){const o=G.mis[i];if(o.fl>0)o.fl-=dt;if(o.done)continue;
+    if(o.m.f(G)>=o.n){o.done=true;o.fl=2.2;G.misPearl+=8;G.air=Math.min(G.maxAir,G.air+5);
+      const cw=(W-36)/3,cx=12+i*(cw+6)+cw/2;
+      [1047,1319,1568,2093].forEach((f,k)=>tone(f,f,0.12,'triangle',0.07,k*0.06));
+      for(let k=0;k<14;k++){const a=Math.random()*6.28,s=60+Math.random()*120;G.parts.push({x:cx,y:H-26,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:0.8,max:0.8,c:k%2?'#ffe27a':'#fff',r:2+Math.random()*2,g:120})}
+      if(G.mis.every(x=>x.done)){G.misPearl+=15;addText(W/2,H*0.5,'🙏おねがい全部達成！真珠+15','#fff27a',20);G.flash=Math.max(G.flash,0.2);SFX.secret();unlock('mis3')}}}
+}
+const TIPS=['長押し中の点線の先に泡がくっつく。宝箱に「うく！」と出たら離そう','でっかい泡ほど、使う空気のわりに浮力が大きいよ','宝箱の真下で長押しすると、まっすぐくっつく','画面の端に「!」が出たらトゲ魚が来る合図。通りすぎてから撃とう','ゲージ100〜122%で浮かせると「ぴったり」で得点アップ','8秒以内に次の箱を上げるとコンボ。3コンボで🌈フィーバー','泡どうしがぶつかると合体して大きくなる','かみつき箱は上の泡から食べる。一気に浮かせよう','開いた🦪貝に泡を入れると空気が回復する','長くもぐると🌊潮が強くなって空気の減りが速くなる。コンボで一気に稼ごう'];
+// 今回のプレイ内容に合わせたワンポイント攻略
+function pickTip(){
+  if(!G)return TIPS[Math.floor(Math.random()*TIPS.length)];
+  const c=[];
+  if(G.mode==='one'){c.push('でっかい泡ほど、使う空気のわりに浮力が大きい。MAXまでためよう','泡どうしを合体させると、さらに大きな泡になるよ','トゲ魚が通りすぎてから撃つと泡がムダにならない')}
+  else{
+    if(G.lifted===0)c.push('宝箱の真下で長押しすると、まっすぐくっつく','長押し中の点線が宝箱に届いているか見てから離そう');
+    if(G.blown>6&&G.popped>G.blown*0.3)c.push('泡が '+G.popped+'個 割られた。画面の端の「!」はトゲ魚の合図。通りすぎてから撃とう');
+    if(G.eaten>=3)c.push('ウツボの穴の近くは泡が吸われる。反対側から撃とう');
+    if(G.lifted>=2&&G.maxCombo<3)c.push('8秒以内に次の箱を上げるとコンボ。3コンボで🌈フィーバー（泡タダ）');
+    if(G.lifted>=3&&G.perfect===0)c.push('ゲージ100〜122%でギリギリ浮かせると「ぴったり」で得点アップ');
+    if(G.lifted>=1&&!G.clamGot)c.push('開いた🦪貝に泡を入れると空気が回復する');
+    if(G.lifted>=2&&!G.oneShot)c.push('MAXの泡1個で浮かせると💥一発浮上で得点×1.3');
+    if(G.tideOn)c.push('🌊潮が強くなると空気がどんどん減る。それまでにコンボとフィーバーで稼いでおこう');
+    if(G.lifted>=8&&!G.bosses)c.push('大金庫は鎖がちぎれるまで浮力を保とう。大きな泡をまとめて');
+  }
+  if(!c.length)return TIPS[Math.floor(Math.random()*TIPS.length)];
+  return c[Math.floor(Math.random()*c.length)];
+}
+let ACHD=load('abuku_ach',{})||{};
+let toastQ=[],toastBusy=false,toastW=false;
+function showToast(){if(toastBusy||!toastQ.length)return;
+  // 宝箱が海面で開いている最中は、実績のお知らせを少し待たせる（お知らせが開封の瞬間・得点の文字を隠さないように）
+  if(state==='play'&&G&&G.chests&&(G.chests.some(c=>c.state==='open'&&c.openT<1.1)||(G.banner&&G.banner.pw&&G.banner.t>0.15))){if(!toastW){toastW=true;setTimeout(()=>{toastW=false;showToast()},250)}return}
+  toastBusy=true;const a=toastQ.shift();const el=$('toast');el.innerHTML='';const s=document.createElement('span');s.textContent=a.i+' 実績解除「'+a.n+'」';el.appendChild(s);const sm=document.createElement('small');sm.textContent=a.d+'　真珠 +20';el.appendChild(sm);el.classList.add('show');
+  [784,988,1319].forEach((f,i)=>tone(f,f,0.12,'triangle',0.08,i*0.06));
+  setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{toastBusy=false;showToast()},350)},2200)}
+// プレイ中・ゲームオーバー中は実績のお知らせ（トースト）を出さない（上のスコア・空気バー・コンボ札と重ならないように）
+// → 小さな音だけ鳴らして、結果画面の「🏆 実績解除」の行でまとめて見せる
+function unlock(k){if(ACHD[k])return;const a=ACH.find(x=>x.k===k);if(!a)return;ACHD[k]=1;save('abuku_ach',ACHD);pearls+=20;save('abuku_pearl',pearls);if(G&&G.achNew)G.achNew.push(a.n);
+  if(G&&G.achNew&&(state==='play'||state==='pause'||(state==='over'&&!G.resDone))){[988,1319].forEach((f,i)=>tone(f,f,0.1,'triangle',0.05,i*0.06));return}
+  toastQ.push(a);showToast()}
+function achCount(){return ACH.filter(a=>ACHD[a.k]).length}
+const RANKS=[[0,'しずみがち見習い'],[800,'あわふき係'],[2500,'ぷかぷか職人'],[5000,'宝箱すくい名人'],[9000,'泡あやつり師'],[15000,'深海サルベージ王'],[25000,'泡の神']];
+
+// ---------- 画面 ----------
+let weeds=[],amb=[],lowQ=false,vLowQ=false,PCAP=260,sideOK=false,sideOn=null;
+// 明らかに非力な端末（CPU2コア以下・メモリ2GB以下）は最初から軽量モード
+try{const nv=navigator;if((nv.hardwareConcurrency&&nv.hardwareConcurrency<=2)||(nv.deviceMemory&&nv.deviceMemory<=2)){lowQ=true;PCAP=130}}catch(e){}
+function resize(){
+  DPR=lowQ?1:Math.min(2,window.devicePixelRatio||1);
+  // 横に広い画面（PC・横向き）では海の幅を縦長に近い比率までにして中央に置く（スマホ縦はそのまま全幅）
+  const IW=Math.max(200,window.innerWidth),IH=window.innerHeight;
+  // PCでは左右に案内パネル（260px）が入る範囲で、海をなるべく広く
+  H=Math.max(300,IH);W=Math.min(IW,Math.max(420,Math.round(H*0.72),Math.min(Math.round(H*0.96),IW-2*250)));
+  const OX=Math.max(0,Math.floor((IW-W)/2)),RM=Math.max(0,IW-OX-W);
+  cv.style.left=OX+'px';cv.style.boxShadow=OX>0?'0 0 40px rgba(0,0,0,.6)':'none';
+  $('mute').style.right=(RM+8)+'px';$('pauseB').style.right=(RM+58)+'px';
+  const pw=Math.min(280,OX-24);sideOK=pw>=180&&IH>=480;sideOn=null;
+  if(sideOK)[['sideL',1],['sideR',0]].forEach(s=>{const el=$(s[0]);el.style.width=pw+'px';el.style.fontSize=(pw>=268?22:(pw>=240?21:(pw>=210?19:16)))+'px';el.style.left=(s[1]?Math.floor((OX-pw)/2):OX+W+Math.floor((RM-pw)/2))+'px'});
+  cv.width=Math.floor(W*DPR);cv.height=Math.floor(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  SURF=88;BED=H-56;
+  weeds=[];const n=Math.ceil(W/45);
+  for(let i=0;i<n;i++)weeds.push({x:i*45+Math.random()*30,h:40+Math.random()*70,ph:Math.random()*6,c:Math.random()<.5?'#1f8a5a':'#2fa06a'});
+  amb=[];for(let i=0;i<22;i++)amb.push({x:Math.random()*W,y:SURF+Math.random()*(BED-SURF),r:1+Math.random()*3,s:15+Math.random()*30});
+  if(G)for(const c of G.chests){c.x=Math.min(W-c.T.w/2-4,Math.max(c.T.w/2+4,c.x));if(c.y>BED-c.T.h/2)c.y=BED-c.T.h/2}
+}
+
+// ---------- ゲーム状態 ----------
+let state='title',G=null;
+function newGame(mode){
+  MAXR=36+U.size*4;MERGER=46+U.size*4;
+  G={mode:mode||'normal',timeLeft:60,lastSec:61,endReason:'air',bossFx:0,flash:0,secrets:0,score:0,air:maxAir(),maxAir:maxAir(),clearT:0,oneSpawned:false,usedAir:0,perfOne:false,pearlGot:0,lifted:0,combo:0,lastLift:-99,t:0,chests:[],bubs:[],fish:[],parts:[],texts:[],fx:[],
+     fishT:7,spawnT:0.3,nextBoss:8,bossPending:false,banner:null,newGems:[],gotGems:[],overT:0,held:{},
+     blown:0,popped:0,maxCombo:0,lowT:0,shake:0,eels:[],eelT:16,cur:null,curT:22,perfect:0,merged:0,eaten:0,streaks:[],
+     bosses:0,depthK:0,achNew:[],glow:[],jels:[],jelT:5,zapped:0,angs:[],angT:5,angEat:0,choked:0,
+     clams:[],clamT:14,clamGot:0,grace:null,graceBeat:0,saves:0,fever:0,fevers:0,feverLift:0,
+     tl:{},maxB:0,misPearl:0,mis:null,misT:null,first:plays<2&&!best,rings:[],fishHitN:0,missT:-99,missN:0};
+  if(G.mode!=='one')G.mis=pickMissions();
+  if(G.first&&G.mode==='normal')G.fishT=10;
+}
+let MAXR=36,MERGER=46;
+const CW=8; // コンボがつながる秒数
+function bubCost(r){return 0.2+(r/36)*(r/36)*4}
+function stickK(){return 1+U.stick*0.1}
+// 最初の1箱を上げるまでは泡の空気が安い（序盤のつまずき防止）
+function costK(){return G&&G.mode!=='one'&&G.lifted===0?0.55:1}
+// 潮の流れ：もぐって2分10秒（はじめてのプレイは2分50秒）をこえると、空気の減りが少しずつ速くなる（上手な人でも1プレイが3分前後で終わるように）
+function tideK(dt){
+  G.diveT=(G.diveT||0)+dt;const st=G.first?170:130,over=G.diveT-st;if(over<=0)return 0;
+  if(!G.tideOn){G.tideOn=true;const y=Math.max(170,H*0.26);addText(W/2,y,'🌊 潮が強くなってきた！','#9fe8ff',20);const lt=G.texts[G.texts.length-1];if(lt){lt.life=2.2;lt.keep=true}tone(330,220,0.3,'sine',0.07);tone(262,196,0.3,'sine',0.05,0.12)}
+  return dt*Math.min(1.5,over*0.011);
+}
+// 1箱目の軽い箱には、小さい泡もくっつくと少しふくらむ（ちょんちょんタップでも3回で浮く）
+function effR(c,r){return c&&c.light&&G.lifted===0&&G.mode!=='one'?Math.max(r,16):r}
+// 吸い寄せの横幅（1箱目は広め）
+function pullW(c){return c.T.w/2+(G.lifted===0?150:60)}
+// 序盤の手助け：宝箱より上で押しても、泡は近くの宝箱の横にできる（上で押して空振り→ゲージが進まない、を防ぐ）。1箱目まで（はじめてのプレイは3箱目まで）
+// はじめてのプレイの3箱目までは、宝箱から横に遠い場所（画面のまん中など）で押しても、いちばん近い宝箱の横にできる
+function assistC(x,y){if(!G||G.mode==='one'||!(G.lifted===0||(G.first&&G.lifted<3)))return null;let bc=null,bd=1e9;const wide=!!(G.first&&G.lifted<3);
+  for(const c of G.chests){if(c.state!=='live'||c.drop||c.chain)continue;const dx=Math.abs(c.x-x),pw=pullW(c),above=y<=c.y-c.T.h/2-4;
+    if(!above&&!(wide&&dx>=pw))continue;if((wide||dx<pw)&&dx<bd){bd=dx;bc=c}}return bc}
+// 手助けの泡を置く場所（宝箱の横・半径の15%めりこみ）
+function asPos(b,c,gx,tight){const hw=c.T.w/2+b.r*0.85,s=gx<c.x?-1:1,d=tight?hw-2:Math.min(hw+10,Math.max(hw,Math.abs(gx-c.x)));let x=c.x+s*d;if(x<b.r||x>W-b.r)x=c.x-s*d;return{x:x,y:c.y}}
+// あとひと息：96%以上は100%あつかいで浮く（「99%なのに浮かない」もどかしさをなくす）
+function buoy(c){let s=0;for(const a of c.bubs)s+=a.r*a.r;s=s*stickK()+(c.bal?c.T.base:0);const w=WT(c);if(s<w&&s>=w*0.96)s=w;return s}
+
+function pickType(){
+  const n=G.lifted;
+  const w=[['wood',Math.max(1.5,6-n*0.35)],['iron',n>=2?2+n*0.15:0],['gold',n>=5?1+n*0.08:0],['mimic',n>=3?1.3:0],['balloon',n>=1?1.3:0],['ice',n>=4?1.1:0],['double',n>=3?1.1:0]];
+  const st=stageOf();
+  if(st>=1)for(const x of w){if(x[0]==='gold'||x[0]==='ice'||x[0]==='double')x[1]*=1.6;if(x[0]==='wood')x[1]*=0.6}
+  if(st>=2)for(const x of w){if(x[0]==='mimic'||x[0]==='iron')x[1]*=1.5}
+  let tot=0;for(const x of w)tot+=x[1];let r=Math.random()*tot;
+  for(const x of w){r-=x[1];if(r<=0)return x[0]}return 'wood';
+}
+function spawnChest(type,x0){
+  const T=CT[type];let bx=W/2,bd=-1;
+  if(x0!=null)bx=Math.max(T.w/2+6,Math.min(W-T.w/2-6,x0));
+  else if(type!=='boss'){for(let i=0;i<14;i++){const x=T.w/2+26+Math.random()*Math.max(1,W-T.w-52);let md=1e9;for(const c of G.chests)if(c.state==='live'||c.state==='open')md=Math.min(md,Math.abs(c.x-x)*(c.state==='open'?0.8:1));for(const m of (G.clams||[]))md=Math.min(md,Math.abs(m.x-x)+20);const bn=G.banner;if(bn&&bn.pw&&bn.t>0.15)md=Math.min(md,Math.max(0,Math.abs(bn.px-x)-bn.pw/2-T.w/2)+12);for(const t of (G.texts||[]))if(t.pop&&t.life>0.2)md=Math.min(md,Math.max(0,Math.abs(t.x-x)-t.w/2-T.w/2)+10);if(md>bd){bd=md;bx=x}}}
+  G.chests.push({type,T,x:bx,y:SURF+T.h*0.5+6,vy:40,drop:true,age:0,bubs:[],ang:0,state:'live',openT:0,talk:null,talkT:0,biteT:2.5,bite:0,shake:0,gem:-1,wasUp:false,talkCD:0,jig:0,bal:type==='balloon',bs:bx<W/2?-1:1,chain:type==='boss',chainT:0,strainT:0,nearSaid:false,per:null,sleep:false,sleepT:3+Math.random()*4,hx:0});
+  const nc=G.chests[G.chests.length-1];
+  // 1プレイ目の最初の箱は海底の少し上から速めに落とす（案内と宝箱が同じ視界に入り、すぐ長押しを始められる）
+  if(G.lifted===0&&G.chests.length===1&&G.mode!=='one'&&type!=='boss'){nc.y=Math.max(SURF-T.h*0.2,BED-T.h/2-110);nc.vy=160;nc.puff=true}
+  // 序盤の木箱は軽め（泡2〜3個で浮く）
+  if(type==='wood'&&G.mode!=='one'&&G.lifted<3){nc.wtK=G.lifted===0?0.33:0.55;nc.light=true}
+  if(type!=='boss'&&type!=='secret'&&G.lifted>=2){const r=Math.random();nc.per=r<0.2?'tickle':(r<0.4?'sleepy':null)}
+  // 海の途中から出てくる最初の箱は、海面のしぶきではなく箱のまわりに泡がぽわっと出る（HUDの近くに飛び散らないように）
+  if(nc.puff){for(let i=0;i<12;i++){const a=Math.random()*6.28,s=40+Math.random()*70;G.parts.push({x:bx+Math.cos(a)*T.w*0.4,y:nc.y+Math.sin(a)*T.h*0.4,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,life:0.6,max:0.6,c:'#e8fbff',r:1.5+Math.random()*2.5,g:-60})}SFX.splash()}
+  else{splash(bx,type==='boss'?40:16);SFX.splash()}
+}
+// 吹き出しは画面に1つだけ（新しくしゃべった箱が優先。宝箱のまわりに文字が集まりすぎないように）
+function say(c,txt){if(G&&G.chests)for(const o of G.chests)if(o!==c&&o.talkT>0)o.talkT=0;c.talk=txt;c.talkT=1.6;c.talkCD=2.2}
+function sayRand(c){const a=(c.per&&Math.random()<0.6)?PER[c.per].talk:c.T.talk;say(c,a[Math.floor(Math.random()*a.length)])}
+
+function splash(x,n){for(let i=0;i<n;i++)G.parts.push({x:x+(Math.random()-.5)*30,y:SURF,vx:(Math.random()-.5)*160,vy:-60-Math.random()*180,life:0.8,max:0.8,c:'#e8fbff',r:2+Math.random()*3,g:420})}
+function popFx(x,y,r){
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;G.parts.push({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:Math.cos(a)*(60+r*2),vy:Math.sin(a)*(60+r*2),life:0.3,max:0.3,c:'#ffffff',r:1.5,g:0})}
+  G.popped++;SFX.pop();buzz(25);
+}
+// トゲ魚が泡を割った瞬間：赤い輪＋トゲのかけら＋魚がトゲを逆立てる（文字なしで「この魚は泡を割る」と分かる）
+// 1プレイで最初の1回は、ほんの少し時間を止めて大きめに見せる
+function fishHit(f,x,y,r){
+  f.hitT=0.5;const first=!G.fishHitN;G.fishHitN=(G.fishHitN||0)+1;
+  if(!G.rings)G.rings=[];G.rings.push({x,y,r:Math.max(10,r),t:0,dur:first?0.8:0.45,big:first});
+  for(let i=0;i<(first?14:6);i++){const a=Math.random()*6.28,s=90+Math.random()*(first?220:120);G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0.45,max:0.45,c:i%2?'#ff4050':'#ffe27a',r:2+Math.random()*1.5,g:0})}
+  if(first){hitStop=Math.max(hitStop,0.2);G.shake=Math.max(G.shake,0.25);tone(300,120,0.2,'sawtooth',0.06);buzz([30,40,30],true)}
+}
+// 浮かぶ文字：ほかの文字や宝石の帯と重なるときは、そのすぐ下へずらす（宝箱を開けた瞬間に文字が団子にならないように）
+function addText(x,y,s,c,size){
+  size=size||18;ctx.save();ctx.font='bold '+size+'px sans-serif';
+  const w=Math.min(W-16,ctx.measureText(s).width+8),h=size+6;ctx.restore();let still=false;const y0=y;
+  x=Math.max(w/2+8,Math.min(W-w/2-8,x)); // 画面の端から8px（文字が端ぎりぎりにならないように）
+  for(let k=0;k<14;k++){
+    const cy=y-size*0.35;let ny=null;
+    for(const t of G.texts){if(t.life<0.3)continue;const tcy=t.y-t.size*0.35;
+      if(Math.abs(t.x-x)<(t.w+w)/2&&Math.abs(tcy-cy)<(t.h+h)/2){ny=tcy+(t.h+h)/2+2;if(t.still)still=true;break}}
+    const bn=G.banner;
+    if(ny==null&&bn&&bn.pw&&bn.t>0.3){if(Math.abs(bn.px-x)<(bn.pw+w)/2+4&&Math.abs(bn.py-cy)<(bn.ph+h)/2+2){ny=bn.py+(bn.ph+h)/2+4;still=true}}
+    else if(ny==null&&bn&&bn.t>0.5){const by=bannerY();if(Math.abs(by-cy)<34+h/2&&(bn.g==null||Math.abs(x-W/2)<150+w/2)){ny=by+34+h/2+4;still=true}}
+    if(ny==null)break;y=ny+size*0.35;
+  }
+  y=Math.min(Math.max(y0,H-50),y);
+  G.texts.push({x,y,s,c:c||'#fff',life:1.3,size,w,h,still});
+}
+function bannerY(){return Math.max(H*0.3,SURF+150)}
+// 開いた宝箱が止まる深さ。コンボ札（空気バーの右はし）の真下で開くときは、ふたと宝石が札にかからないよう少し深く
+function openY(c){return SURF+c.T.h*0.95+12+(G&&G.mode!=='one'&&G.combo>1&&c.x+c.T.w/2>W-150?14:0)}
+// 宝石の札の位置：HUDのすぐ下（フィーバー・ラストブレス・実績のお知らせが出ていればその下）、開いた宝箱と反対側の端
+function gemPill(gi,isNew,c){
+  ctx.save();ctx.font='bold 15px sans-serif';const nw=ctx.measureText(GEMS[gi].n).width;ctx.restore();
+  const pw=Math.min(W-16,nw+84),ph=30;
+  let py=SURF+22+ph/2;if(G.grace!=null)py+=24;if(toastBusy)py+=44;
+  let px=c.x>W/2?8+pw/2:W-8-pw/2;
+  // ほかに浮いてくる宝箱（風船・泡ごと）がその場所にいるなら、もう片側がすいていればそちらへ
+  const ovl=x=>{let s=0;for(const o of G.chests){if(o===c||o.state!=='live')continue;const ow=o.T.w/2+30;if(Math.abs(o.x-x)<ow+pw/2&&o.y-o.T.h/2-70<py+ph/2+30&&o.y+o.T.h/2>py-ph/2-10)s++}return s};
+  const alt=px<W/2?W-8-pw/2:8+pw/2;if(ovl(px)>0&&ovl(alt)<ovl(px)&&Math.abs(alt-c.x)>pw/2+c.T.w/2)px=alt;
+  const cl=c.x-c.T.w/2-10,cr=c.x+c.T.w/2+10;
+  if(px+pw/2>cl&&px-pw/2<cr)py=Math.max(py,Math.max(c.y,openY(c))+c.T.h/2+14+ph/2); // 横によけきれないときは宝箱の下へ（開いた箱は海面の少し下に沈むので、その位置で）
+  return{g:gi,isNew,t:1.6,T0:1.6,px,py,pw,ph};
+}
+
+function pickGem(rar){
+  const st=stageOf();if(st>0&&rar[0]>0){const m=Math.min(rar[0],st*0.12);rar=[rar[0]-m,rar[1]+m*0.7,rar[2]+m*0.3]}
+  const r=Math.random();let tier=r<rar[0]?0:(r<rar[0]+rar[1]?1:2);
+  const pool=[];GEMS.forEach((g,i)=>{if(g.r===tier)pool.push(i)});
+  const unk=pool.filter(i=>!(gemCount[i]>0));
+  const src=(unk.length&&Math.random()<0.55)?unk:pool;
+  return src[Math.floor(Math.random()*src.length)];
+}
+
+// 開封の文字（得点＋ボーナスの2行）の場所：海にいる宝箱（ゲージ・落ちていく先も含む）と重ならない場所を候補から選ぶ
+function openTextPos(c,x0,y0){
+  const tw=170,th=52,d=c.x<W/2?1:-1,sy=Math.max(c.y+6,SURF+40);
+  const cand=[[x0,y0],[c.x+d*(c.T.w/2+92),sy],[c.x+d*(c.T.w/2+92),y0],[W/2,y0+40],[x0,y0+84],[W-x0,y0+84]];
+  let best=null,bs=1e9;
+  for(const p of cand){
+    const x=Math.max(tw/2+8,Math.min(W-tw/2-8,p[0])),y=Math.min(H-80,p[1]);
+    const l=x-tw/2,r=x+tw/2,t=y-24,b=t+th;let ov=0;
+    for(const o of G.chests){if(o===c||o.state!=='live')continue;const T=o.T;
+      const ol=o.x-T.w/2-22,or=o.x+T.w/2+22,ot=o.y-T.h/2-62,ob=o.y+T.h/2+(o.drop?Math.max(60,o.vy*1.3+60):8);
+      const ix=Math.min(r,or)-Math.max(l,ol),iy=Math.min(b,ob)-Math.max(t,ot);if(ix>0&&iy>0)ov+=ix*iy}
+    for(const f of (G.fish||[]))if(Math.abs(f.x-x)<tw/2+20&&Math.abs(f.y-(t+th/2))<th/2+20)ov+=400;
+    if(ov<bs){bs=ov;best={x,y}}if(ov===0)break}
+  return best;
+}
+function openChest(c){
+  c.state='open';c.openT=0;c.vy=0;
+  G.combo=(G.t-G.lastLift<CW)?G.combo+1:1;G.lastLift=G.t;G.maxCombo=Math.max(G.maxCombo,G.combo);
+  const ratio=buoy(c)/WT(c),perf=ratio<1.22;
+  c.sleep=false;
+  if(c.bal){c.bal=false;const p=balW(c);for(let i=0;i<10;i++)G.parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*160,vy:-Math.random()*160,life:0.6,max:0.6,c:'#ff7aa0',r:2.5,g:80})}
+  const one=G.mode==='one';
+  // ぴったり連続：2連続目から倍率が+0.25ずつ上がる（最大×2.5）
+  if(c.type!=='secret')G.pstreak=perf?(G.pstreak||0)+1:0;
+  const pk=perf?Math.min(2.5,1.5+0.25*Math.max(0,(G.pstreak||1)-1)):1;
+  if(perf&&G.pstreak>=3)unlock('perf3row');
+  const mult=(1+(G.combo-1)*0.5)*pk*STG[stageOf()].mul;let pts=Math.round(c.T.score*mult);
+  // 一発浮上：泡1個だけで浮かせたら得点×1.3
+  const shot1=!one&&c.bubs.length===1&&(c.nAtt||0)<=1&&c.type!=='balloon';
+  if(shot1){pts=Math.round(pts*1.3);G.oneShot=(G.oneShot||0)+1}
+  if(one&&G.grace!=null){G.grace=null;G.saves++;addText(W/2,H*0.36-30,'ギリギリセーフ！','#ff9aa8',22);unlock('clutch')}
+  if(one){pts=Math.round(Math.max(0,G.air)*100)+(perf?1500:0);G.perfOne=perf;G.clearT=2.2;G.usedAir=G.maxAir-G.air}
+  else G.air=Math.min(G.maxAir,G.air+c.T.air+(perf?4:0));
+  G.score+=pts;G.lifted++;G.tl[c.type]=(G.tl[c.type]||0)+1;
+  let tbx=Math.max(70,Math.min(W-70,c.x)),tby=Math.max(c.y,openY(c))+c.T.h/2+30;
+  {const p=openTextPos(c,tbx,tby);tbx=p.x;tby=p.y}
+  const gi=pickGem(c.T.rar);c.gem=gi;const isNew=!(gemCount[gi]>0);
+  G.banner=gemPill(gi,isNew,c); // 先に宝石の札を決めて、得点などの文字が札と重ならないようにする
+  // 開封の瞬間の文字は「得点（＋コンボ）」1行と「ボーナス」1行の最大2行にまとめる
+  const extra=[];
+  if(perf){G.perfect++;G.maxPS=Math.max(G.maxPS||0,G.pstreak||0);
+    extra.push([one?'ぴったり浮上！+1500':('ぴったり'+(G.pstreak>1?G.pstreak+'連続':'')+'×'+pk),'#6bff9a']);SFX.perfect();
+    if(!one&&G.pstreak>1)tone(1568+G.pstreak*120,2093+G.pstreak*120,0.15,'triangle',0.07,0.4)}
+  if(one){G.flash=0.5;G.shake=0.5;addText(W/2,H*0.4,'引き上げ成功！','#6bff9a',30);
+    for(let i=0;i<60;i++){const a=Math.random()*6.28,s=100+Math.random()*280;G.parts.push({x:c.x,y:c.y-c.T.h*0.4,vx:Math.cos(a)*s,vy:Math.sin(a)*s-100,life:1.6,max:1.6,c:'hsl('+Math.floor(Math.random()*360)+',100%,70%)',r:3+Math.random()*2,g:180})}}
+  c.talk=null;c.talkT=0;
+  gemCount[gi]=(gemCount[gi]||0)+1;save('abuku_gems',gemCount);
+  G.gotGems.push(gi);if(isNew&&G.newGems.indexOf(gi)<0)G.newGems.push(gi);
+  if(shot1){extra.push(['💥一発×1.3','#ffb060']);tone(988,1976,0.15,'square',0.05,0.1)}
+  G.fx.push({x:c.x,y:c.y-c.T.h*0.4,t:0,dur:1.5,pieces:makePieces([gi,gi,gi]),R:c.type==='boss'?150:90});
+  for(const a of c.bubs){const p=world(c,a);popFxQuiet(p.x,p.y,a.r)}
+  c.bubs=[];
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;G.parts.push({x:c.x,y:c.y-c.T.h*0.4,vx:Math.cos(a)*220,vy:Math.sin(a)*220-60,life:0.9,max:0.9,c:GEMS[gi].c,r:3,g:200})}
+  SFX.open(c.type==='boss'||GEMS[gi].r>0);SFX.gem();
+  hitStop=c.type==='boss'||GEMS[gi].r===2?0.16:(G.combo>2?0.09:0.06);
+  buzz(c.type==='boss'||GEMS[gi].r===2?[40,40,40,40,90]:(G.combo>1?[20,30,20,30,35]:[22,35,30]),true);
+  if(c.type==='boss'){G.shake=0.6;G.flash=0.6;addText(W/2,H*0.4,'大金庫 攻略！','#ff7ad9',28);
+    for(let i=0;i<50;i++){const a=Math.random()*6.28,s=100+Math.random()*260;G.parts.push({x:c.x,y:c.y-c.T.h*0.4,vx:Math.cos(a)*s,vy:Math.sin(a)*s-100,life:1.4,max:1.4,c:'hsl('+Math.floor(Math.random()*360)+',100%,70%)',r:3+Math.random()*2,g:180})}}
+  if(GEMS[gi].r===2){G.flash=Math.max(G.flash,0.45);SFX.legend();addText(W/2,H*0.5,'でんせつの宝石！！','#ff7ad9',24)}
+  if(c.type==='double'){
+    addText(c.x,c.y-c.T.h-48,'二重底だった！','#d8b0ff',18);if(G.texts.length)G.texts[G.texts.length-1].keep=true;
+    const sx=c.x,g0=G;setTimeout(()=>{if(G&&G===g0&&(state==='play'||state==='pause')){spawnChest('secret',sx);SFX.secret()}},450);
+  }
+  if(c.type==='secret'){G.secrets++;unlock('secret')}
+  // あわフィーバー：3コンボ・5コンボ…で発動。フィーバー中の引き上げは得点+50%
+  let fbon=0;
+  if(!one&&G.fever>0){G.feverLift++;const bon=Math.round(pts*0.5);fbon=bon;G.score+=bon;extra.push(['🌈+'+bon,'#ffb0ff']);if(G.feverLift>=3)unlock('fevlift')}
+  const firstLift=!one&&!plays&&G.lifted===1;
+  // 「空気 +N」は1箱目だけ・ほかのボーナスがないときだけ。2箱目からは空気バーが光るだけで伝える（開封の瞬間の文字を減らす）
+  if(!one&&!firstLift&&G.lifted<=1&&!extra.length)extra.push(['空気 +'+(c.T.air+(perf?4:0)),'#9ff']);
+  // 開封の文字は上へ流さずその場で消える（上へ流れると開いた宝箱にかぶるため）
+  // コンボ数は空気バーの右はしの札（ポンと弾む）で見せるので、開封の文字は得点だけ（同じ情報を上部に2回出さない）
+  addText(tbx,tby,'+'+pts+(G.combo>1&&one?' '+G.combo+'コンボ!':''),'#ffe27a',20);{const lt=G.texts[G.texts.length-1];lt.still=true;lt.pop=true}
+  if(extra.length){addText(tbx,tby+24,extra.slice(0,2).map(e=>e[0]).join('  '),extra[0][1],15);G.texts[G.texts.length-1].still=true}
+  // 今回いちばん稼いだ引き上げ（結果画面のハイライト用）
+  if(!one&&(!G.top||pts+fbon>G.top.p))G.top={p:pts+fbon,n:c.T.name,cb:G.combo,pf:perf,sh:shot1,fv:fbon>0};
+  if(!one&&G.combo>=3&&G.combo%2===1)startFever();
+  // はじめて遊ぶ人の1箱目：大きくお祝いして「空気も回復する」ことを伝える
+  if(firstLift){
+    addText(W/2,bannerY()+66,'🎉 引き上げ成功！空気も回復','#fff27a',20);const fy=G.texts[G.texts.length-1].y-8;
+    for(let i=0;i<30;i++){const a=Math.random()*6.28,s=80+Math.random()*200;G.parts.push({x:W/2,y:fy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:1.1,max:1.1,c:'hsl('+Math.floor(Math.random()*360)+',100%,72%)',r:2.5+Math.random()*2,g:140})}}
+  if(G.lifted>=G.nextBoss){G.bossPending=true;G.nextBoss+=8}
+  // 実績・深度
+  unlock('first');if(G.combo>=5)unlock('combo5');if(G.perfect>=5)unlock('perf5');if(GEMS[gi].r===2)unlock('legend');
+  if(G.score>=10000)unlock('s10k');if(G.mode==='ta'&&G.lifted>=10)unlock('ta10');
+  if(GEMS.every((g,i)=>gemCount[i]>0))unlock('all');
+  if(c.type==='boss'){unlock('boss');
+    if(G.bosses<2){G.bosses++;const st=STG[G.bosses];const g0=G;
+      setTimeout(()=>{if(G!==g0||(state!=='play'&&state!=='pause'))return;G.banner={stage:G.bosses,t:2.6};SFX.dive();G.shake=0.3;unlock(G.bosses===1?'deep':'trench')},1600)}
+    else G.bosses++;}
+}
+function startFever(){
+  const fresh=!(G.fever>0);G.fever=fresh?6:Math.min(6,G.fever+3);G.fevers++;if(fresh)G.feverLift=0;
+  addText(W/2,Math.max(150,H*0.2),fresh?'🌈 あわフィーバー！':'🌈 フィーバー延長 +3秒','#fff27a',fresh?28:22);const fy=G.texts[G.texts.length-1].y-10;
+  // くわしい説明は1プレイの最初のフィーバーだけ（開封の瞬間に文字が重なりすぎないように）
+  if(fresh&&G.fevers===1)addText(W/2,fy+38,'6秒間 泡が空気タダ＆得点+50%','#fff',15);
+  SFX.fever();G.flash=Math.max(G.flash,0.25);unlock('fever');buzz([15,25,15,25,15,25,50],true);
+  for(let i=0;i<40;i++){const a=Math.random()*6.28,s=80+Math.random()*220;G.parts.push({x:W/2,y:fy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1.1,max:1.1,c:'hsl('+Math.floor(Math.random()*360)+',100%,72%)',r:2.5+Math.random()*2,g:60})}
+}
+function popFxQuiet(x,y,r){for(let i=0;i<5;i++){const a=Math.random()*6.28;G.parts.push({x,y,vx:Math.cos(a)*80,vy:Math.sin(a)*80-40,life:0.4,max:0.4,c:'#fff',r:1.5,g:0})}}
+// 風船は画面の外側（左半分の箱は左・右半分の箱は右）につける。ゲージの文字は内側へ逃がせるので、画面の端で重ならない
+function BALP(c){return{dx:(c.bs||1)*(c.T.w*0.5+6),dy:-c.T.h/2-30}}
+function world(c,a){const co=Math.cos(c.ang),si=Math.sin(c.ang);return{x:c.x+a.dx*co-a.dy*si,y:c.y+a.dx*si+a.dy*co}}
+// 風船の位置（画面の端で切れないよう内側へおさめる・海面より下）
+function balW(c){const p=world(c,BALP(c));p.x=Math.max(20,Math.min(W-20,p.x));p.y=Math.max(p.y,SURF+24);return p}
+
+function hitChest(c,b){
+  const w=c.T.w/2,h=c.T.h/2;
+  const px=Math.max(c.x-w,Math.min(b.x,c.x+w)),py=Math.max(c.y-h,Math.min(b.y,c.y+h));
+  const dx=b.x-px,dy=b.y-py;if(dx*dx+dy*dy<b.r*b.r*0.9)return true;
+  for(const a of c.bubs){const p=world(c,a);const ddx=b.x-p.x,ddy=b.y-p.y,rr=(b.r+a.r)*0.85;if(ddx*ddx+ddy*ddy<rr*rr)return true}
+  return false;
+}
+function attach(c,b){
+  const co=Math.cos(-c.ang),si=Math.sin(-c.ang);const rx=b.x-c.x,ry=b.y-c.y;
+  const ice=!!c.T.ice;
+  const er=effR(c,b.r);
+  if(!(c.gainT>0.3))c.gainB=buoy(c)/WT(c); // 「+N% → ◯%」の起点（足し算がずれないように）
+  let ldx=rx*co-ry*si,ldy=rx*si+ry*co;
+  // 宝箱のすぐ近くで生まれた泡が箱の中にめりこんで見えないよう、上半分なら箱の上へ・下半分なら箱の横へ出す
+  if(Math.abs(ldx)<c.T.w/2&&Math.abs(ldy)<c.T.h/2){
+    if(ldy<0)ldy=-c.T.h/2-er*0.45;
+    else{let sx=ldx===0?(c.x<W/2?1:-1):Math.sign(ldx);const nx=sx*(c.T.w/2+er*0.7);ldx=(c.x+nx<er+2||c.x+nx>W-er-2)?-nx:nx}}
+  // 海底にある箱の下側にくっついた泡が砂にめりこまないよう、箱の横へずらす
+  const lim=BED-c.y-er*0.8;
+  if(ldy>lim){ldy=lim;const sx=ldx===0?(Math.random()<0.5?-1:1):Math.sign(ldx),side=c.T.w/2+er*0.7;
+    if(Math.abs(ldx)<side){ldx=sx*side;if(c.x+ldx<er+2||c.x+ldx>W-er-2)ldx=-ldx}}
+  c.bubs.push({dx:ldx,dy:ldy,r:er,ph:Math.random()*6,sq:1,ice,rb:b.rb});c.nAtt=(c.nAtt||0)+1;
+  b.dead=true;SFX.stick();if(ice)SFX.freeze();buzz(er>=28?14:8);
+  c.jig=1;
+  // くっついた瞬間、その箱の色の小さな火花（どの箱についたかが一瞬で分かる）
+  {const p=world(c,{dx:ldx,dy:ldy}),hc=c.hc||'#5affc8';for(let i=0;i<6;i++){const a=i/6*6.28+Math.random()*0.5;G.parts.push({x:p.x+Math.cos(a)*er,y:p.y+Math.sin(a)*er,vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:0.35,max:0.35,c:hc,r:2,g:0})}}
+  const pct=Math.round(er*er*stickK()/WT(c)*100);
+  c.gainV=(c.gainT>0.3?c.gainV||0:0)+pct;c.gainT=1.2;G.gainC=c;
+  if(G.lifted===0&&G.mode!=='one')return; // 1箱目はおしゃべりを控えて画面をすっきり
+  if(c.sleep){c.sleep=false;c.sleepT=5+Math.random()*4;say(c,'はっ！起きた');SFX.wake();c.jig=1;return}
+  if(c.per==='tickle'&&Math.random()<0.4){const s=(b.x<c.x)?1:-1;c.hx=s*(110+Math.random()*60);say(c,PER.tickle.talk[Math.floor(Math.random()*5)]);SFX.giggle();c.jig=1.4;return}
+  if(c.talkCD<=0&&Math.random()<0.5)sayRand(c);
+}
+function tryMerge(){
+  const bs=G.bubs;
+  for(let i=0;i<bs.length;i++){const a=bs[i];if(a.dead||a.held)continue;
+    for(let j=i+1;j<bs.length;j++){const b=bs[j];if(b.dead||b.held)continue;
+      const dx=a.x-b.x,dy=a.y-b.y,rr=(a.r+b.r)*0.75;
+      if(dx*dx+dy*dy<rr*rr){
+        const A=a.r*a.r,B=b.r*b.r,nr=Math.min(MERGER,Math.sqrt(A+B));
+        a.x=(a.x*A+b.x*B)/(A+B);a.y=(a.y*A+b.y*B)/(A+B);a.r=nr;a.sq=1;a.rb=a.rb||b.rb;a.vx=((a.vx||0)+(b.vx||0))/2;b.dead=true;
+        G.merged++;if(G.merged>=20)unlock('merge20');SFX.merge(nr);if(nr>=MERGER-0.5)buzz(16);
+      }
+    }
+  }
+}
+
+// 泡を今離したらどこへ行くかを簡易シミュレーション
+const PF={x:0,y:0,r:0};
+function predict(b){
+  const r=b.r,vy=35+r*2.2,mk=G.lifted<3?120:40,st=1/30,pts=[];let x=b.x,y=b.y;PF.r=r;
+  for(let i=0;i<160;i++){
+    PF.x=x;PF.y=y;
+    for(const c of G.chests){if(c.state==='live'&&hitChest(c,PF))return{c,pts,x,y}}
+    if(i%2===0)pts.push(x,y);
+    y-=vy*st;
+    for(const c of G.chests){if(c.state!=='live')continue;const dx=c.x-x;
+      if(y>c.y-c.T.h*0.5-r*0.6&&y<c.y+c.T.h*0.5+260&&Math.abs(dx)<pullW(c)){x+=Math.sign(dx)*Math.min(Math.abs(dx),mk*st);break}}
+    x=Math.max(r,Math.min(W-r,x));
+    if(y-r<SURF)return{c:null,pts,x,y};
+  }
+  return{c:null,pts,x,y};
+}
+function drawAim(b){
+  // 手助け中：指の位置から、宝箱の横にできた泡へ点線（「泡は宝箱の横で作る」を文字なしで）
+  if(b.asst&&Math.hypot(b.tx-b.x,b.ty-b.y)>b.r+12){ctx.save();ctx.globalAlpha=0.45;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.setLineDash([2,7]);ctx.lineDashOffset=G.t*30;ctx.beginPath();ctx.moveTo(b.tx,b.ty);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(b.tx,b.ty,9,0,6.29);ctx.stroke();ctx.restore()}
+  const p=b.pred;if(!p)return;
+  const hit=!!p.c,up=hit&&p.c.predR>=1&&buoy(p.c)/WT(p.c)<1;
+  ctx.save();ctx.globalAlpha=0.6;ctx.lineWidth=2.5;ctx.lineCap='round';ctx.setLineDash([1,8]);ctx.lineDashOffset=-G.t*24;
+  ctx.strokeStyle=up?'#6bff9a':(hit?'#ffe27a':'rgba(255,255,255,.7)');
+  if(p.pts.length){ctx.beginPath();ctx.moveTo(p.pts[0],p.pts[1]);for(let i=2;i<p.pts.length;i+=2)ctx.lineTo(p.pts[i],p.pts[i+1]);ctx.lineTo(p.x,p.y);ctx.stroke()}ctx.setLineDash([]);
+  if(hit){const k=(G.t*2)%1;ctx.globalAlpha=0.9*(1-k);ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,b.r*(0.6+k*0.6),0,6.29);ctx.stroke();
+    const c=p.c;ctx.globalAlpha=0.35+Math.sin(G.t*10)*0.15;ctx.lineWidth=3;if(!up&&c.hc)ctx.strokeStyle=c.hc;ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.ang);rr(-c.T.w/2-5,-c.T.h/2-5,c.T.w+10,c.T.h+10,9);ctx.stroke();ctx.restore()}
+  else{ctx.globalAlpha=0.6;ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('はずれ',p.x,Math.max(SURF+30,p.y+16))}
+  ctx.restore();
+}
+
+// ---------- 入力 ----------
+function canvasPos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();initAudio();
+  // ゲームオーバーの余韻のあとはタップで結果へ早送り
+  if(state==='over'&&G&&!G.resShown&&G.overT>0.6){openResult();return}
+  if(state!=='play'||!G)return;
+  const p=canvasPos(e);if(p.y<SURF+8)return;
+  if(Object.keys(G.held).length>=3)return;
+  const fv=G.fever>0,r0=7,c0=fv?0:bubCost(r0)*costK();if(G.air<c0||G.air<=0&&!fv)return;
+  G.air-=c0;
+  const b={x:p.x,y:Math.max(SURF+20,Math.min(BED-8,p.y)),tx:p.x,ty:p.y,r:r0,paid:bubCost(r0),held:true,ph:Math.random()*6,vy:0,rb:fv};
+  G.bubs.push(b);G.held[e.pointerId]=b;G.lastTap=G.t;
+  try{cv.setPointerCapture(e.pointerId)}catch(err){}
+},{passive:false});
+cv.addEventListener('pointermove',e=>{if(!G)return;const b=G.held[e.pointerId];if(!b)return;const p=canvasPos(e);
+  // はじき（フリック）用に指の横の速さを記録
+  const now=performance.now();if(b.lmt){const ddt=Math.max(8,now-b.lmt)/1000;b.fv=(b.fv||0)*0.5+((p.x-b.tx)/ddt)*0.5}b.lmt=now;
+  b.tx=p.x;b.ty=p.y});
+function release(e){if(!G)return;const b=G.held[e.pointerId];if(!b)return;delete G.held[e.pointerId];b.held=false;G.blown++;SFX.blow(b.r);if(b.r>=MAXR-0.5)G.maxB++;
+  // ちょんちょんタップだけの人に「長押しで大きく」を教える
+  if(G.mode!=='one'&&G.lifted===0&&!G.bigOnce){if(b.r<14){G.tiny=(G.tiny||0)+1;if(G.tiny===3){G.tinyT=G.t;tone(880,1320,0.1,'triangle',0.06)}}else if(b.r>=20)G.bigOnce=true}
+  const fv=(b.lmt&&performance.now()-b.lmt<90)?(b.fv||0):0;
+  if(Math.abs(fv)>220){b.vx=Math.max(-300,Math.min(300,fv*0.45));b.flick=0.5;G.flicks=(G.flicks||0)+1;tone(500,1200,0.08,'triangle',0.06);if(G.flicks>=10)unlock('flick10')}
+  else if(state==='play'){const ac=assistC(b.tx,b.ty);if(ac){b.ast=ac;b.astT=0}}}
+cv.addEventListener('pointerup',release);cv.addEventListener('pointercancel',release);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ---------- 更新 ----------
+function update(dt){
+  if(!G)return;
+  G.t+=dt;
+  G.depthK+=(stageOf()-G.depthK)*Math.min(1,dt*0.9);
+  const playing=state==='play';
+  if(G.shake>0)G.shake-=dt;
+  if(G.bossFx>0)G.bossFx-=dt;
+  if(G.flash>0)G.flash-=dt;
+  // タイムアタック
+  if(playing&&G.mode==='ta'){
+    G.timeLeft-=dt;const sec=Math.ceil(G.timeLeft);
+    if(sec!==G.lastSec){G.lastSec=sec;if(sec<=10&&sec>0)SFX.tick()}
+    if(G.timeLeft<=0){G.timeLeft=0;G.endReason='time';gameOver();}
+  }
+  if(playing)checkMissions(dt);
+  // コンボの受付時間が切れたら、何コンボだったかを小さく知らせる（次をねらう気持ちに）
+  if(playing&&G.mode!=='one'&&G.combo>=2&&G.comboEndAt!==G.lastLift&&G.t-G.lastLift>=CW){G.comboEndAt=G.lastLift;
+    addText(W-70,(G.grace!=null?150:122)+(toastBusy?48:0),G.combo+'コンボ終了','#ffb0d0',14);const lt=G.texts[G.texts.length-1];if(lt)lt.still=true;tone(520,330,0.18,'triangle',0.05)}
+  // プレイ中にハイスコアを抜いた瞬間のお祝い
+  if(playing&&G.mode!=='one'&&!G.beatBest){const bs=G.mode==='ta'?bestTA:best;
+    if(bs>0&&G.score>bs){G.beatBest=true;const y=Math.max(150,H*0.24);
+      addText(W/2,y,'🏆 ハイスコア更新！','#fff27a',26);
+      [784,988,1175,1568,2093].forEach((f,i)=>tone(f,f*1.01,0.16,'triangle',0.08,i*0.07));G.flash=Math.max(G.flash,0.15);
+      for(let i=0;i<30;i++){const a=Math.random()*6.28,s=80+Math.random()*200;G.parts.push({x:W/2,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:1,max:1,c:i%3?'#ffe27a':'#fff',r:2.5+Math.random()*2,g:140})}}}
+  // プレイ中に称号が上がったら小さくお知らせ（成長の手ごたえ）
+  if(playing&&G.mode!=='one'){let ri=0;for(let i=0;i<RANKS.length;i++)if(G.score>=RANKS[i][0])ri=i;
+    if(ri>(G.rkI||0)){G.rkI=ri;const y=Math.max(190,H*0.3)+54;addText(W/2,y,'🎖 称号アップ「'+RANKS[ri][1]+'」','#7df9ff',17);
+      [523,784,1047].forEach((f,i)=>tone(f,f,0.12,'triangle',0.06,0.12+i*0.06))}}
+  // じっくり：成功後の余韻
+  if(playing&&G.clearT>0){G.clearT-=dt;if(G.clearT<=0){G.endReason='clear';gameOver()}}
+  // 空気
+  if(playing&&G.fever>0){G.fever-=dt;if(G.fever<=0){G.fever=0;SFX.feverEnd();addText(W/2,Math.max(150,H*0.2),'フィーバー終了','#ffd0ff',16)}}
+  if(playing&&!(G.mode==='one'&&G.lifted>0)&&G.blown>0&&!(G.fever>0)){
+    if(G.mode==='one')G.air-=dt*0.35;
+    else if(G.mode!=='ta')G.air-=dt*(G.lifted<2?0.5:(G.lifted<6?0.65:0.8+Math.min(1.2,G.lifted*0.04)))*(G.first&&G.lifted<8?0.85:1)+tideK(dt); // 序盤（〜5箱）はゆるめ、慣れたころから少しずつ速く。まだ記録のない はじめてのプレイは8箱までさらにゆるく
+    if(G.air<25&&G.grace==null){G.lowT-=dt;if(G.lowT<=0){G.lowT=0.6;SFX.low()}}
+    // 空気がはじめて少なくなったとき、1回だけ「宝箱を上げると回復」を教える
+    if(G.air<30&&G.lowHint==null&&G.mode!=='one')G.lowHint=G.t;
+  }
+  // 空気切れ：浮いている宝箱があれば「ラストブレス」で最後まで見届けられる
+  if(playing&&G.air<=0&&!(G.mode==='one'&&G.lifted>0)){
+    G.air=0;
+    const rising=G.chests.some(c=>c.state==='live'&&!c.chain&&!c.drop&&buoy(c)/WT(c)>=1);
+    if(rising&&(G.grace==null||G.grace>0)){
+      if(G.grace==null){G.grace=6;addText(W/2,H*0.36,'ラストブレス！','#ff9aa8',26);addText(W/2,H*0.36+26,'浮いてる宝箱が海面に着けばセーフ','#fff',14)}
+      G.grace-=dt;G.graceBeat-=dt;if(G.graceBeat<=0){G.graceBeat=0.55;SFX.beat();buzz([25,90,15],true)}
+    }else{G.endReason='air';gameOver()}
+  }else if(G.grace!=null&&G.air>0){G.grace=null;G.saves++;addText(W/2,H*0.36,'セーフ！！','#6bff9a',30);G.flash=Math.max(G.flash,0.3);unlock('clutch')}
+  // 宝箱の出現
+  if(playing){
+    G.spawnT-=dt;
+    const live=G.chests.filter(c=>c.state==='live');
+    const target=(G.mode==='ta'?G.lifted<3:G.lifted<5)?2:3;
+    if(G.mode==='one'){if(!G.oneSpawned&&G.spawnT<=0){G.oneSpawned=true;spawnChest('heavy',W/2);G.shake=0.4;SFX.thud();G.banner={one:true,t:2.6}}}
+    else if(G.spawnT<=0){
+      if(G.bossPending){if(live.length===0){spawnChest('boss');G.bossPending=false;G.banner={boss:true,t:2.4};SFX.warn();SFX.rumble();G.bossFx=2.4;G.shake=0.9;G.spawnT=2}}
+      else if(!live.some(c=>c.type==='boss')&&live.length<target){
+        // 1プレイの最初の宝箱は画面の真ん中に（案内・矢印・宝箱が視線のまん中にそろう）
+        const first=G.lifted===0&&G.chests.length===0;
+        spawnChest(pickType(),first?W/2:null);G.spawnT=G.mode==='ta'?0.9:1.4}
+    }
+  }
+  // トゲ魚
+  if(playing){
+    G.fishT-=dt;
+    if(G.fishT<=0&&!(G.mode==='one'&&G.lifted>0)){
+      const boss=G.chests.some(c=>c.type==='boss'&&c.state==='live');
+      G.fishT=Math.max(1.4,5-G.lifted*0.15)*(boss?0.6:1)*(G.mode==='one'?0.85:1)*(G.first&&G.lifted<3?1.6:1)*(0.7+Math.random()*0.6);
+      const dir=Math.random()<.5?1:-1;
+      // 画面の外の少し遠くから出す：入ってくる約0.9秒前から画面の端に「⚠」の予告を出す（drawFish）
+      const fv=dir*(50+Math.random()*50+Math.min(60,G.lifted*3))*(1+stageOf()*0.15),fo=30+Math.abs(fv)*0.9;
+      G.fish.push({x:dir>0?-fo:W+fo,y:SURF+50+Math.random()*(BED-SURF-110),vx:fv,r:14,ph:Math.random()*6});
+    }
+  }
+  // ウツボ
+  if(playing){
+    G.eelT-=dt;
+    if(G.eelT<=0&&(G.mode==='one'?(G.t>10&&G.lifted===0):G.lifted>=4)){
+      G.eelT=13+Math.random()*9-Math.min(5,G.lifted*0.12);
+      const side=Math.random()<.5?1:-1;
+      G.eels.push({side,y:SURF+90+Math.random()*(BED-SURF-200),t:0,dur:5.5,out:0,gulp:0});
+      addText(side>0?70:W-70,H*0.5,'ウツボだ！','#ffb0d0',16);SFX.suck();
+    }
+  }
+  for(const e of G.eels){
+    e.t+=dt;if(e.gulp>0)e.gulp-=dt;
+    const k=e.t<0.6?e.t/0.6:(e.t>e.dur-0.6?Math.max(0,(e.dur-e.t)/0.6):1);e.out=k*58;
+    e.mx=e.side>0?e.out+8:W-e.out-8;e.my=e.y;
+    if(k>0.7&&e.t<e.dur-0.6){
+      for(const b of G.bubs){if(b.dead||b.held)continue;const dx=e.mx-b.x,dy=e.my-b.y,d=Math.hypot(dx,dy);
+        if(d<14+b.r*0.6){b.dead=true;popFxQuiet(b.x,b.y,b.r);G.eaten++;e.gulp=0.3;SFX.bite();continue}
+        if(d<150){const f=(1-d/150)*420;b.vx=(b.vx||0)+dx/d*f*dt;b.y+=dy/d*f*0.35*dt}}
+    }
+  }
+  G.eels=G.eels.filter(e=>e.t<e.dur);
+  // でんきクラゲ（海溝専用）
+  if(playing&&stageOf()===2){
+    G.jelT-=dt;
+    if(G.jelT<=0&&G.jels.length<2){G.jelT=8+Math.random()*6;
+      G.jels.push({x:50+Math.random()*(W-100),y:BED+30,ph:Math.random()*6,zt:3+Math.random(),z:0,ch:false,bolts:[]});
+      addText(W/2,H*0.55,'⚡でんきクラゲ⚡','#e8b0ff',18)}
+  }
+  for(const j of G.jels){
+    j.ph+=dt;j.y-=(20+Math.sin(j.ph*2.4)*14)*dt;j.x+=Math.sin(j.ph*0.7)*22*dt;j.x=Math.max(24,Math.min(W-24,j.x));
+    if(j.z>0)j.z-=dt;
+    if(playing){j.zt-=dt;
+      if(j.zt<0.9&&!j.ch){j.ch=true;SFX.charge()}
+      if(j.zt<=0){j.zt=3.2+Math.random()*1.5;j.ch=false;j.z=0.45;zap(j)}}
+    for(const b of G.bubs){if(b.dead||b.held)continue;const dx=b.x-j.x,dy=b.y-j.y,d=Math.hypot(dx,dy)||1;if(d<b.r+20){b.vx=(b.vx||0)+dx/d*700*dt}}
+  }
+  G.jels=G.jels.filter(j=>j.y>SURF+30);
+  // チョウチンアンコウ（深海専用）：光で泡をおびき寄せて食べる。でっかい泡だとむせる
+  if(playing&&stageOf()===1){
+    G.angT-=dt;
+    if(G.angT<=0&&G.angs.length<1){G.angT=10+Math.random()*7;
+      const dir=Math.random()<.5?1:-1;
+      G.angs.push({dir,x:dir>0?-60:W+60,y:SURF+150+Math.random()*Math.max(30,BED-SURF-320),ph:Math.random()*6,mouth:0,choke:0,flee:false,cy:0,lx:0,ly:0,mx:0,my:0});
+      addText(W/2,H*0.5,'🏮チョウチンアンコウ','#ffe9a0',18);addText(W/2,H*0.5+24,'でっかい泡を食わせろ！','#fff',14);SFX.lure()}
+  }
+  for(const a of G.angs){
+    a.ph+=dt;if(a.mouth>0)a.mouth-=dt;
+    if(a.choke>0){a.choke-=dt;if(a.choke<=0){a.flee=true;a.dir=-a.dir}}
+    a.x+=a.dir*(a.flee?190:(a.choke>0?0:28))*dt;a.cy=a.y+Math.sin(a.ph*1.3)*10;
+    a.mx=a.x+a.dir*30;a.my=a.cy+4;
+    a.lx=a.x+a.dir*(44+Math.sin(a.ph*2)*4);a.ly=a.cy-42+Math.cos(a.ph*2)*3;
+    if(a.flee||a.choke>0||!playing)continue;
+    for(const b of G.bubs){if(b.dead||b.held)continue;
+      const dl=Math.hypot(a.lx-b.x,a.ly-b.y);if(dl>150)continue;
+      const dx=a.mx-b.x,dy=a.my-b.y,d=Math.hypot(dx,dy)||1;
+      if(d<14+b.r*0.5){b.dead=true;
+        if(b.r>=28){a.choke=1.3;a.mouth=0;G.choked++;const pts=Math.round(250*STG[1].mul);G.score+=pts;G.air=Math.min(G.maxAir,G.air+6);
+          addText(a.x,a.cy-44,'ゲホッ！ 空気+6','#ffe9a0',18);SFX.choke();G.shake=Math.max(G.shake,0.25);buzz([30,40,30],true);unlock('angler');
+          for(let i=0;i<16;i++)G.parts.push({x:a.mx,y:a.my,vx:a.dir*(60+Math.random()*160),vy:(Math.random()-.5)*160,life:0.9,max:0.9,c:['#fff6b0','#ffd0f0','#bff'][i%3],r:2+Math.random()*2,g:-40});
+          break}
+        a.mouth=0.35;G.angEat++;popFxQuiet(b.x,b.y,b.r);SFX.gulp();if(Math.random()<.5)addText(a.mx,a.my-20,'ぱくっ','#ffb0b0',14);continue}
+      const f=(1-dl/150)*260;b.x+=dx/d*f*dt;b.y+=dy/d*f*dt}
+  }
+  G.angs=G.angs.filter(a=>a.x>-100&&a.x<W+100);
+  // 空気の貝：海底でパカパカ開く。開いているときに泡を入れると空気回復
+  if(playing&&G.mode!=='one'&&G.lifted>=1){
+    G.clamT-=dt;
+    if(G.clamT<=0&&G.clams.length<1){G.clamT=16+Math.random()*8;
+      // 宝箱と、その横にくっつく泡から離れた場所をえらぶ（いちばん空いている候補）
+      let x=W/2,bd=-1;for(let i=0;i<14;i++){const cx=40+Math.random()*(W-80);let d=1e9;for(const c of G.chests)if(c.state==='live'){let ex=c.T.w/2;for(const a of c.bubs)ex=Math.max(ex,Math.abs(world(c,a).x-c.x)+a.r);d=Math.min(d,Math.abs(c.x-cx)-ex)}if(d>bd){bd=d;x=cx}if(d>70)break}
+      G.clams.push({x,y:BED+2,t:0,life:15,open:0,cyc:Math.random()*2,used:false,out:0,gold:Math.random()<0.2});
+      // 「泡を入れて！」の札は最初の2回だけ（貝のすぐ上に1行）
+      G.clamN=(G.clamN||0)+1;if(G.clamN<=2)G.clams[G.clams.length-1].lab=1}
+  }
+  for(const m of G.clams){
+    m.t+=dt;m.lsh=clamLabOk(m);if(m.lsh)m.lt=(m.lt||0)+dt;const ending=m.used||m.t>m.life;
+    // あとから宝箱の横にくっついた泡と重なったら、貝のほうがそっと横へよける
+    for(const c of G.chests){if(c.state!=='live'||c.y<BED-c.T.h*1.5)continue;
+      let push=0;const bx=Math.abs(c.x-m.x)<c.T.w/2+30?(c.x<m.x?1:-1):0;if(bx)push=bx;
+      for(const a of c.bubs){const p=world(c,a);if(p.y>BED-70&&Math.abs(p.x-m.x)<a.r+32){push=p.x<m.x?1:-1;break}}
+      if(push){let nx=m.x+push*90*dt;if(nx<36||nx>W-36)nx=m.x;m.x=nx}}
+    m.out+=((ending?0:1)-m.out)*Math.min(1,dt*(ending?3:4));
+    const was=m.open>0.5;
+    if(!ending){m.cyc+=dt;const ph=m.cyc%3.4;m.open+=((ph<1.9?1:0)-m.open)*Math.min(1,dt*7)}else m.open+=(0-m.open)*Math.min(1,dt*10);
+    if(!was&&m.open>0.5&&!ending)SFX.clamOpen();
+    if(was&&m.open<=0.5&&!m.used)SFX.clamShut();
+    if(m.used||m.open<0.55||!playing)continue;
+    const py=m.y-14;
+    for(const b of G.bubs){if(b.dead||b.held)continue;const d=Math.hypot(b.x-m.x,b.y-py);
+      if(d<20+b.r*0.7){b.dead=true;m.used=true;G.clamGot++;
+        const gain=Math.round(6+b.r*0.35),pts=Math.round((m.gold?400:150)*STG[stageOf()].mul);
+        G.air=Math.min(G.maxAir,G.air+gain);G.score+=pts;if(G.mode==='ta'){G.timeLeft+=3}
+        G.clamPearl=(G.clamPearl||0)+(m.gold?8:2);
+        const tx=Math.max(110,Math.min(W-110,m.x));
+        addText(tx,m.y-52,'ぷはっ！空気+'+gain+(G.mode==='ta'?' 時間+3':''),'#9ff',17);
+        SFX.clam();if(m.gold)SFX.gem();buzz([18,30,25],true);
+        for(let i=0;i<18;i++){const a=Math.random()*6.28,s=60+Math.random()*140;G.parts.push({x:m.x,y:py,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:0.8,max:0.8,c:m.gold?'#ffe27a':(i%2?'#fff':'#ffd0f0'),r:2+Math.random()*2,g:60})}
+        if(G.clamGot>=3)unlock('clam3');break}}
+  }
+  G.clams=G.clams.filter(m=>!((m.used||m.t>m.life)&&m.out<0.03));
+  // 海流
+  if(playing){
+    G.curT-=dt;
+    if(G.curT<=0&&(G.mode==='one'?(G.t>16&&G.lifted===0):G.lifted>=6)&&!G.cur){
+      G.curT=14+Math.random()*10;
+      G.cur={dir:Math.random()<.5?1:-1,t:0,dur:4.5};
+      addText(W/2,H*0.45,(G.cur.dir>0?'海流 →→→':'←←← 海流'),'#bff',20);SFX.current();
+    }
+  }
+  let curV=0;
+  if(G.cur){G.cur.t+=dt;const c=G.cur,k=Math.min(1,c.t/0.6,Math.max(0,(c.dur-c.t)/0.6));curV=c.dir*70*k;
+    if(Math.random()<dt*20*k)G.streaks.push({x:c.dir>0?-40:W+40,y:SURF+20+Math.random()*(BED-SURF-40),v:c.dir*(260+Math.random()*120),l:20+Math.random()*40,life:2});
+    if(c.t>=c.dur)G.cur=null}
+  for(const s of G.streaks){s.x+=s.v*dt;s.life-=dt}
+  G.streaks=G.streaks.filter(s=>s.life>0&&s.x>-100&&s.x<W+100);
+  // 泡
+  for(const b of G.bubs){
+    if(b.dead)continue;
+    if(b.sq>0)b.sq=Math.max(0,b.sq-dt*4);
+    if(b.held){
+      const fv=G.fever>0;if(fv)b.rb=true;
+      const nr=Math.min(MAXR,b.r+dt*32*(1+U.fast*0.25)*(fv?1.6:1));const cost=fv?0:(bubCost(nr)-b.paid)*costK();
+      if(playing&&cost<=G.air){G.air-=cost;b.paid=bubCost(nr);if(nr>=MAXR&&b.r<MAXR){b.sq=1;tone(1200,1500,0.06,'sine',0.06);buzz(12)}b.r=nr}
+      let gx=b.tx,gy=b.ty;const ac=playing?assistC(gx,gy):null;b.asst=!!ac;
+      if(ac){const q=asPos(b,ac,gx);gx=q.x;gy=q.y}
+      const lk=Math.min(1,dt*(ac?8:20));b.x+=(gx-b.x)*lk;b.y+=(Math.max(SURF+b.r+4,Math.min(BED-b.r,gy))-b.y)*lk;
+      b.x=Math.max(b.r,Math.min(W-b.r,b.x));
+      continue;
+    }
+    if(b.flick>0)b.flick-=dt;
+    // 手助け中にすぐ離した泡（ちょんタップ）も、宝箱の横へすっと寄ってからくっつく
+    if(b.ast){const c=b.ast;b.astT=(b.astT||0)+dt;
+      if(c.state!=='live'||b.astT>0.5){b.ast=null}
+      else{const q=asPos(b,c,b.x,true),k=Math.min(1,dt*14);b.x+=(q.x-b.x)*k;b.y+=(q.y-b.y)*k;
+        if(hitChest(c,b)){b.ast=null;attach(c,b)}
+        continue}}
+    b.vy=-(35+b.r*2.2);b.y+=b.vy*dt;b.x+=(Math.sin(G.t*3+b.ph)*14+curV+(b.vx||0))*dt;
+    if(b.vx)b.vx*=Math.max(0,1-dt*2.5);
+    if(b.x<b.r){b.x=b.r;if(b.vx<0)b.vx=-b.vx*0.4}if(b.x>W-b.r){b.x=W-b.r;if(b.vx>0)b.vx=-b.vx*0.4}
+    if(b.y-b.r<SURF){b.dead=true;popFxQuiet(b.x,SURF,b.r);
+      // どの宝箱にもくっつかずに海面まで行った泡＝はずれ。宝箱の下の「ここで押せば届く」場所をしばらく光らせる
+      if(playing&&G.mode!=='one'&&b.r>=10){G.missN++;if(G.lifted<6||G.missN%3===0)G.missT=G.t}
+      continue}
+    // 宝箱の真下あたりの泡はすこし吸い寄せられる（序盤は強め）
+    {const mk=G.lifted<3?120:40;for(const c of G.chests){if(c.state!=='live')continue;const dx=c.x-b.x;
+      if(b.y>c.y-c.T.h*0.5-b.r*0.6&&b.y<c.y+c.T.h*0.5+260&&Math.abs(dx)<pullW(c)){b.x+=Math.sign(dx)*Math.min(Math.abs(dx),mk*dt);break}}}
+    for(const c of G.chests){if(c.state!=='live')continue;if(hitChest(c,b)){attach(c,b);break}}
+  }
+  tryMerge();
+  // ねらいガイド：長押し中の泡がどの宝箱にくっつくか予測し、浮力の見込みを出す
+  for(const c of G.chests)c.predR=null;
+  if(playing)for(const k in G.held){const b=G.held[k];if(!b||b.dead)continue;b.pred=predict(b);const c=b.pred.c;
+    if(c){const cur=buoy(c)/WT(c);const er=effR(c,b.r);c.predR=(c.predR!=null?c.predR:cur)+er*er*stickK()/WT(c);if(c.predR>=0.96&&c.predR<1)c.predR=1;
+      if(c.predR>=1&&cur<1){if(b.upS!==c){b.upS=c;buzz(10);tone(1320,1760,0.09,'sine',0.07);tone(1760,2349,0.09,'sine',0.05,0.07)}}else if(b.upS===c)b.upS=null}
+    else b.upS=null}
+  // 宝箱
+  for(const c of G.chests){
+    c.age+=dt;if(c.talkT>0&&!(c.busy&&c.gainT>0))c.talkT-=dt;if(c.gainT>0)c.gainT-=dt;if(c.talkCD>0)c.talkCD-=dt;
+    if(c.state==='open'){c.openT+=dt;c.y+=(openY(c)+Math.sin(G.t*3)*2-c.y)*Math.min(1,dt*4);c.ang*=0.9;continue}
+    const T=c.T;
+    const floor=BED-T.h/2;
+    // 性格
+    if(c.hx){c.x+=c.hx*dt;c.hx*=Math.max(0,1-dt*3);if(Math.abs(c.hx)<3)c.hx=0;
+      if(c.x<T.w/2+26){c.x=T.w/2+26;c.hx=Math.abs(c.hx)*0.5}if(c.x>W-T.w/2-26){c.x=W-T.w/2-26;c.hx=-Math.abs(c.hx)*0.5}}
+    if(c.per==='sleepy'){c.sleepT-=dt;
+      if(!c.sleep&&c.sleepT<=0&&c.y>=floor-1){c.sleep=true;c.sleepT=4+Math.random()*3;say(c,'ぐぅ…（重くなった）');SFX.snore()}
+      else if(c.sleep&&c.sleepT<=0){c.sleep=false;c.sleepT=5+Math.random()*4;say(c,'ふぁ〜あ');SFX.wake()}}
+    const bu=buoy(c),ratio=bu/WT(c);
+    if(c.jig>0)c.jig=Math.max(0,c.jig-dt*3);
+    if(c.upT>0)c.upT=Math.max(0,c.upT-dt);
+    // 浮いている時間（浮いた箱は少したったらゲージと札を消して、海の中の文字を減らす）
+    if(ratio>=1&&!c.chain)c.upAge=(c.upAge||0)+dt;else c.upAge=0;
+    if(c.gainT>0&&c.upAge>1.1)c.upAge=1.1;
+    for(const a of c.bubs)if(a.sq>0)a.sq=Math.max(0,a.sq-dt*3);
+    let target;
+    if(c.chain&&ratio>=1&&c.y<floor-1){target=150}
+    else if(c.chain&&ratio>=1){
+      // 鎖がふんばる
+      c.drop=false;c.chainT+=dt;c.strainT-=dt;target=0;if(c.vy<0)c.vy=0;
+      if(c.strainT<=0){c.strainT=0.22;SFX.strain();if(c.talkCD<=0)say(c,'鎖が…きしむ…')}
+      if(c.strainT===0.22)buzz(6);
+      if(c.chainT>1.3){c.chain=false;G.shake=0.4;SFX.snap();buzz([30,30,70],true);addText(c.x,c.y-T.h,'ブチッ！鎖がちぎれた！','#ffe27a',20);if(G.texts.length)G.texts[G.texts.length-1].keep=true;
+        for(let s of[-1,1])for(let i=0;i<14;i++)G.parts.push({x:c.x+s*(T.w/2+10+Math.random()*30),y:BED-10-Math.random()*30,vx:(Math.random()-.5)*200,vy:-80-Math.random()*150,life:1,max:1,c:'#8f97a3',r:3,g:300})}
+    }else if(ratio>=1){
+      // 序盤の軽い箱は100%ちょうどでもすぐ海面へ（得点まで待たせない）
+      target=-Math.min(130,(c.light?80:30)+(ratio-1)*160);c.drop=false;if(!c.wasUp){c.wasUp=true;SFX.up();buzz([10,40,18],true);if(c.talkCD<=0)sayRand(c);c.upT=0.55;
+        if(c.y>=floor-3)for(let i=0;i<12;i++)G.parts.push({x:c.x+(Math.random()-.5)*T.w*1.2,y:BED-2,vx:(Math.random()-.5)*140,vy:-30-Math.random()*90,life:0.6,max:0.6,c:'#e6cf98',r:1.5+Math.random()*2,g:140})}}
+    else{target=c.drop?150:(1-ratio)*80;if(c.wasUp&&ratio<0.95){c.wasUp=false}if(c.chain)c.chainT=Math.max(0,c.chainT-dt)}
+    if(!c.drop&&ratio>0.8&&ratio<1&&!c.nearSaid&&c.talkCD<=0){c.nearSaid=true;say(c,NEAR[Math.floor(Math.random()*NEAR.length)])}
+    if(ratio<0.6)c.nearSaid=false;
+    c.vy+=(target-c.vy)*Math.min(1,dt*3);c.y+=c.vy*dt;
+    if(c.y>=floor){if(c.drop){c.drop=false;if(c.type==='boss'){G.shake=0.5;SFX.thud();for(let i=0;i<30;i++)G.parts.push({x:c.x+(Math.random()-.5)*T.w*1.6,y:BED,vx:(Math.random()-.5)*220,vy:-Math.random()*160,life:1,max:1,c:'#d9c08a',r:2+Math.random()*3,g:200})}for(let i=0;i<10;i++)G.parts.push({x:c.x+(Math.random()-.5)*T.w,y:BED,vx:(Math.random()-.5)*80,vy:-Math.random()*60,life:0.7,max:0.7,c:'#d9c08a',r:2+Math.random()*2,g:60})}c.y=floor;if(c.vy>0)c.vy=0}
+    // 落ちてくる途中や浮きかけでくっついた泡も、箱が海底に近づいたら砂にめりこまないよう横へ逃がす
+    if(c.bubs.length&&c.y>BED-T.h/2-140){const kk=Math.min(1,dt*7);const stk={'-1':BED-c.y,'1':BED-c.y}; // 横へ逃がした泡は団子にならないよう上へ積む
+      for(const a of c.bubs){const side=T.w/2+a.r*0.7;let sx=a.dx===0?(c.x<W/2?1:-1):Math.sign(a.dx);if(c.x+sx*side<a.r+2||c.x+sx*side>W-a.r-2)sx=-sx;
+        const base=Math.abs(a.dx)>=side-1?stk[sx]:BED-c.y,lim=Math.max(-T.h/2,base-a.r*0.8);if(a.dy>lim){a.dy+=(lim-a.dy)*kk;if(Math.abs(a.dx)<side)a.dx+=(sx*side-a.dx)*kk}
+        if(Math.abs(a.dx)>=side-1&&a.dy>lim-a.r*1.5)stk[sx]=Math.min(stk[sx],Math.min(a.dy,lim)-a.r*0.75)}
+      // 箱が傾いていると、横の泡が下がった側で砂にしずむ → 実際の画面の高さで砂より上へ
+      const cs=Math.cos(c.ang),sn=Math.sin(c.ang);
+      for(const a of c.bubs){const wy=c.y+a.dx*sn+a.dy*cs,mx=BED-a.r*0.8;if(wy>mx)a.dy-=Math.min(wy-mx,(wy-mx)*kk*1.5+0.5)/Math.max(0.6,cs)}}
+    // くっついた泡どうしが重なったら1つの大きな泡にまとめる（面積を足すので浮力・傾きは変わらない）。団子やかたまりを減らして見やすく
+    if(c.bubs.length>1&&c.state==='live'){const cap=Math.min(MERGER,40);
+      for(let i=0;i<c.bubs.length;i++){const a=c.bubs[i];for(let j=i+1;j<c.bubs.length;j++){const b=c.bubs[j];if(!!a.ice!==!!b.ice)continue;
+        const dx=a.dx-b.dx,dy=a.dy-b.dy,rr=(a.r+b.r)*0.95;if(dx*dx+dy*dy>=rr*rr)continue;
+        const A=a.r*a.r,B=b.r*b.r,nr=Math.sqrt(A+B);
+        // 大きすぎてまとめられないときは、重ならないようにそっと離す（浮力は変わらない）
+        if(nr>cap){const d=Math.sqrt(dx*dx+dy*dy)||1,ov=(rr-d)*0.5*Math.min(1,dt*6),ux=d>1?dx/d:(a.dx>=0?1:-1),uy=d>1?dy/d:0;a.dx+=ux*ov;a.dy+=uy*ov;b.dx-=ux*ov;b.dy-=uy*ov;continue}
+        a.dx=(a.dx*A+b.dx*B)/(A+B);a.dy=(a.dy*A+b.dy*B)/(A+B);a.r=nr;a.sq=1;a.rb=a.rb||b.rb;c.bubs.splice(j,1);j--;c.jig=Math.max(c.jig,0.5)}}}
+    // まとめて大きくなった泡が箱に深くめりこんで見えないよう、箱のふちから外へそっと押し出す（重なりは泡の3割まで）
+    if(c.bubs.length&&c.state==='live'){const kk=Math.min(1,dt*6),nearBed=c.y>BED-T.h/2-140;
+      for(const a of c.bubs){const hx=T.w/2+a.r*0.7,hy=T.h/2+a.r*0.7,px=hx-Math.abs(a.dx),py=hy-Math.abs(a.dy);if(px<=0||py<=0)continue;
+        const sx=a.dx===0?(c.x<W/2?1:-1):Math.sign(a.dx);
+        if(px<py||(a.dy>0&&nearBed)){if(c.x+sx*hx>a.r+2&&c.x+sx*hx<W-a.r-2)a.dx+=sx*px*kk}
+        else a.dy+=(a.dy<0?-1:1)*py*kk}}
+    c.shake=(c.chain&&ratio>=1)?3+c.chainT*3:((ratio>0.75&&ratio<1&&c.y>=floor-1)?2*(ratio-0.75)/0.25:0);
+    // 傾き
+    let tq=0;for(const a of c.bubs)tq+=a.dx*a.r*a.r;
+    // 海底に置かれている間は傾きを小さく（箱の角や横の泡が砂にしずんで見えないように）。浮き始めると本来の傾きに
+    const tAng=(bu>0?Math.max(-0.45,Math.min(0.45,-(tq/Math.max(bu,T.wt))/(T.w/2)*0.5)):0)*(c.y>=floor-1&&ratio<1?0.35:1);
+    c.ang+=(tAng-c.ang)*Math.min(1,dt*2);
+    if(c.y-T.h/2<=SURF+4&&!c.drop&&c.age>1.5)openChest(c);
+    // かみつき
+    if(c.type==='mimic'){
+      if(c.bite>0)c.bite-=dt;
+      c.biteT-=dt;
+      if(c.biteT<=0){c.biteT=1.6+Math.random()*1.2;
+        if(c.bubs.length){let k=0;for(let i=1;i<c.bubs.length;i++)if(c.bubs[i].dy<c.bubs[k].dy)k=i;
+          const a=c.bubs[k];const p=world(c,a);c.bubs.splice(k,1);popFxQuiet(p.x,p.y,a.r);c.bite=0.35;SFX.bite();if(c.talkCD<=0||Math.random()<.3)say(c,Math.random()<.5?'かぷっ':'もぐもぐ')}}
+    }
+  }
+  // 宝箱どうしが横に重なったら、そっと左右へ離す（となりの箱のゲージ・%・泡が団子にならないように）
+  {const L=G.chests.filter(c=>c.state==='live');const kk=Math.min(1,dt*4);
+    const ext=c=>{let e=c.T.w/2;for(const a of c.bubs)e=Math.max(e,Math.abs(a.dx)+a.r*0.8);return Math.min(c.T.w/2+40,e)};
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(Math.abs(a.y-b.y)>(a.T.h+b.T.h)/2+10)continue;
+      const d=b.x-a.x,ov=ext(a)+ext(b)+8-Math.abs(d);if(ov<=0)continue;
+      const fa=(a.chain||a.type==='boss')?0:1,fb=(b.chain||b.type==='boss')?0:1;if(fa+fb===0)continue;
+      const s=d===0?(a.x<W/2?1:-1):Math.sign(d),m=ov*kk/(fa+fb);a.x-=s*m*fa;b.x+=s*m*fb;
+      for(const c of[a,b])c.x=Math.max(c.T.w/2+20,Math.min(W-c.T.w/2-20,c.x))}}
+  // くっついた泡が画面の外で切れないよう、宝箱ごとそっと内側へ寄せる（両はしとも出るほど大きいときは動かさない）
+  for(const c of G.chests){if(c.state!=='live'||c.chain||!c.bubs.length)continue;let lo=0,hi=0;
+    for(const a of c.bubs){const p=world(c,a);lo=Math.max(lo,a.r+6-p.x);hi=Math.max(hi,p.x+a.r+6-W)}
+    if(lo>0&&hi>0)continue;const mv=lo>0?lo:-hi;if(mv)c.x=Math.max(c.T.w/2+4,Math.min(W-c.T.w/2-4,c.x+mv*Math.min(1,dt*5)))}
+  G.chests=G.chests.filter(c=>!(c.state==='open'&&c.openT>1.42));
+  // 魚
+  for(const f of G.fish){
+    f.x+=f.vx*dt;f.ph+=dt*6;
+    const fy=f.y+Math.sin(f.ph*0.5)*8;
+    if(f.hitT>0)f.hitT-=dt;
+    for(const b of G.bubs){if(b.dead)continue;const dx=b.x-f.x,dy=b.y-fy,rr=f.r+b.r*0.8;if(dx*dx+dy*dy<rr*rr){b.dead=true;if(b.held){for(const k in G.held)if(G.held[k]===b)delete G.held[k]}popFx(b.x,b.y,b.r);fishHit(f,b.x,b.y,b.r)}}
+    for(const c of G.chests){if(c.state!=='live')continue;
+      if(c.bal){const p=balW(c);const dx=p.x-f.x,dy=p.y-fy,rr=f.r+16;if(dx*dx+dy*dy<rr*rr){c.bal=false;SFX.balloon();popFx(p.x,p.y,16);fishHit(f,p.x,p.y,16);for(let i=0;i<12;i++)G.parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*200,vy:(Math.random()-.5)*200,life:0.6,max:0.6,c:'#ff7aa0',r:2.5,g:100});say(c,'風船ーーっ！');c.jig=1}}
+      for(let i=c.bubs.length-1;i>=0;i--){const a=c.bubs[i];if(a.ice)continue;const p=world(c,a);const dx=p.x-f.x,dy=p.y-fy,rr=f.r+a.r*0.8;if(dx*dx+dy*dy<rr*rr){c.bubs.splice(i,1);popFx(p.x,p.y,a.r);fishHit(f,p.x,p.y,a.r);if(c.talkCD<=0&&Math.random()<.4)say(c,'あっ泡が！')}}}
+  }
+  G.fish=G.fish.filter(f=>f.vx>0?f.x<W+60:f.x>-60);
+  if(G.rings){for(const g of G.rings)g.t+=dt;G.rings=G.rings.filter(g=>g.t<g.dur)}
+  G.bubs=G.bubs.filter(b=>!b.dead);
+  for(const p of G.parts){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt}
+  G.parts=G.parts.filter(p=>p.life>0);
+  if(G.parts.length>PCAP)G.parts.splice(0,G.parts.length-PCAP);
+  // HUDのスコアはカウントアップ＋ぽよんと弾む
+  if(G.dScore==null)G.dScore=G.score;
+  if(G.dScore<G.score){const gap=G.score-G.dScore;G.dScore=Math.min(G.score,G.dScore+Math.max(1,Math.ceil(gap*Math.min(1,dt*7))));G.scP=1}
+  else if(G.dScore>G.score)G.dScore=G.score;
+  if(G.scP>0)G.scP=Math.max(0,G.scP-dt*3);
+  for(const t of G.texts){t.life-=dt;if(!t.still)t.y-=30*dt}
+  G.texts=G.texts.filter(t=>t.life>0);
+  for(const f of G.fx)f.t+=dt;
+  G.fx=G.fx.filter(f=>f.t<f.dur);
+  if(G.banner){G.banner.t-=dt;if(G.banner.t<=0)G.banner=null}
+  if(state==='over'){G.overT+=dt;if(G.overT>1.7&&!G.resShown)openResult()}
+}
+// 結果画面を1回だけ開く（途中でエラーが出ても結果画面とボタンは必ず出す）
+function openResult(){
+  if(!G||G.resShown)return;
+  G.resShown=true;
+  try{showResult()}catch(e){try{$('rBtns').classList.remove('wait');show('result')}catch(e2){}}
+  G.resDone=true;
+}
+
+const JR=80;
+function zap(j){
+  SFX.zap();G.shake=Math.max(G.shake,0.2);buzz([12,20,12,20,12],true);let n=0;
+  j.bolts=[];for(let i=0;i<7;i++){const a=Math.random()*6.28;const pts=[[0,0]];for(let k=1;k<=4;k++){const rr2=JR*k/4;const aa=a+(Math.random()-.5)*0.6;pts.push([Math.cos(aa)*rr2,Math.sin(aa)*rr2])}j.bolts.push(pts)}
+  for(const b of G.bubs){if(b.dead)continue;if(Math.hypot(b.x-j.x,b.y-j.y)<JR+b.r*0.5){b.dead=true;n++;if(b.held){for(const k in G.held)if(G.held[k]===b)delete G.held[k]}popFx(b.x,b.y,b.r)}}
+  for(const c of G.chests){if(c.state!=='live')continue;let hit=false;
+    for(let i=c.bubs.length-1;i>=0;i--){const a=c.bubs[i];if(a.ice)continue;const p=world(c,a);if(Math.hypot(p.x-j.x,p.y-j.y)<JR+a.r*0.5){c.bubs.splice(i,1);popFx(p.x,p.y,a.r);n++;hit=true}}
+    if(hit||Math.hypot(c.x-j.x,c.y-j.y)<JR+c.T.w*0.4){c.jig=1;if(c.talkCD<=0)say(c,Math.random()<.5?'ビリビリ〜！':'しびれる〜')}}
+  if(n){G.zapped+=n;addText(j.x,j.y-JR-6,'⚡泡 -'+n,'#fff27a',16)}
+}
+function drawJelly(j){
+  const warn=j.zt<0.9&&state==='play',z=j.z>0;
+  ctx.save();ctx.translate(j.x,j.y);
+  // 放電の範囲
+  if(warn||z){ctx.strokeStyle=z?'rgba(255,250,150,'+(j.z*2)+')':'rgba(230,170,255,'+(0.35+0.35*Math.sin(G.t*30))+')';ctx.lineWidth=z?3:2;ctx.setLineDash(z?[]:[6,6]);ctx.beginPath();ctx.arc(0,0,JR,0,6.29);ctx.stroke();ctx.setLineDash([]);
+    if(warn){ctx.fillStyle='rgba(200,120,255,'+(0.08+(0.9-j.zt)*0.15)+')';ctx.beginPath();ctx.arc(0,0,JR,0,6.29);ctx.fill()}}
+  if(z){ctx.strokeStyle='rgba(255,255,180,'+Math.min(1,j.z*3)+')';ctx.lineWidth=2.5;for(const pts of j.bolts){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke()}}
+  // 触手
+  const glow=z?1:(warn?0.6+0.4*Math.sin(G.t*30):0.4);
+  ctx.strokeStyle='rgba(220,160,255,'+(0.5+glow*0.4)+')';ctx.lineWidth=2;
+  for(let i=0;i<5;i++){const x0=-12+i*6;ctx.beginPath();ctx.moveTo(x0,2);for(let k=1;k<=6;k++)ctx.lineTo(x0+Math.sin(j.ph*4+i+k*0.8)*4,2+k*6);ctx.stroke()}
+  // かさ
+  const sq=1+Math.sin(j.ph*2.4)*0.08;
+  ctx.shadowColor=z?'#fff8a0':'#d080ff';ctx.shadowBlur=lowQ?0:10+glow*14;
+  const g=ctx.createRadialGradient(0,-8,2,0,-4,22);g.addColorStop(0,z?'rgba(255,255,220,.95)':'rgba(255,220,255,.85)');g.addColorStop(1,'rgba(170,80,230,.5)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,2,20*sq,22/sq,0,Math.PI,0);ctx.quadraticCurveTo(10,6,0,3);ctx.quadraticCurveTo(-10,6,-20*sq,2);ctx.fill();
+  ctx.shadowBlur=0;
+  ctx.fillStyle='#3a0a50';ctx.beginPath();ctx.arc(-6,-6,2.2,0,6.29);ctx.arc(6,-6,2.2,0,6.29);ctx.fill();
+  ctx.strokeStyle='#3a0a50';ctx.lineWidth=1.5;ctx.beginPath();if(warn||z){ctx.moveTo(-4,-1);ctx.lineTo(-2,1);ctx.lineTo(0,-1);ctx.lineTo(2,1);ctx.lineTo(4,-1)}else ctx.arc(0,-2,3,0.3,2.8);ctx.stroke();
+  ctx.restore();
+}
+function drawClam(m){
+  const k=m.out;if(k<0.02)return;
+  ctx.save();ctx.translate(m.x,m.y+(1-k)*30);
+  const sh=m.gold?['#ffe9a0','#c9962a']:['#ffc0dc','#b0507a'];
+  // 光
+  // （ひかえめに：宝箱より目立たないよう半径と濃さを小さく）
+  if(m.open>0.3&&!m.used){const g=ctx.createRadialGradient(0,-12,2,0,-12,32);g.addColorStop(0,m.gold?'rgba(255,230,120,.38)':'rgba(255,220,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,-12,32,0,6.29);ctx.fill()}
+  // 下の殻
+  ctx.fillStyle=sh[1];ctx.beginPath();ctx.ellipse(0,-6,28,12,0,0,Math.PI);ctx.closePath();ctx.fill();
+  ctx.fillStyle=sh[0];ctx.beginPath();ctx.ellipse(0,-6,26,10,0,0,Math.PI);ctx.closePath();ctx.fill();
+  // 中身と真珠
+  if(m.open>0.1){ctx.fillStyle='#ffe0ea';ctx.beginPath();ctx.ellipse(0,-7,20,4,0,0,6.29);ctx.fill();
+    if(!m.used){ctx.shadowColor='#fff';ctx.shadowBlur=lowQ?0:10;ctx.fillStyle=m.gold?'#ffd700':'#fff8f0';ctx.beginPath();ctx.arc(0,-12,6,0,6.29);ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(-2,-14,2,0,6.29);ctx.fill()}}
+  // 上の殻（後ろの蝶番を軸に開く）
+  ctx.save();ctx.translate(0,-6);ctx.rotate(-m.open*0.75);ctx.translate(0,-m.open*6);
+  ctx.fillStyle=sh[1];ctx.beginPath();ctx.ellipse(0,0,28,16,0,Math.PI,0);ctx.closePath();ctx.fill();
+  ctx.fillStyle=sh[0];ctx.beginPath();ctx.ellipse(0,0,26,14,0,Math.PI,0);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=sh[1];ctx.lineWidth=1.5;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(i*11,-13+Math.abs(i)*3);ctx.stroke()}
+  ctx.restore();
+  ctx.restore();
+}
+// 貝の札：貝のすぐ上に1行「泡を入れて！」だけ（最初の2回・数秒）。開いている間は明るく、閉じている間はうすく（入れどきが見て分かる）
+// ほかの案内・「+N%」札が出ている間や、宝箱のゲージが横に並ぶ位置では出さずに待たせる（m.lt は表示できた時間）
+function clamLabOk(m){
+  if(!m.lab||m.used||m.out<0.3||(m.lt||0)>=5)return false;
+  if(G.hintUp||G.chests.some(c=>c.busy))return false;
+  for(const c of G.chests)if(c.state==='live'&&c.y>BED-c.T.h*1.5&&Math.abs(c.x-m.x)<c.T.w*0.4+76)return false;
+  // 宝箱の横にくっついた泡（風船も）まで含めた幅で、札とのすき間を確かめる（札が泡のすぐ横に並ばないように）
+  const lx=Math.max(66,Math.min(W-66,m.x));
+  for(const c of G.chests){if(c.state!=='live'||c.y<BED-c.T.h*1.5-120)continue;let l=c.x-c.T.w/2,r=c.x+c.T.w/2;
+    for(const a of c.bubs){const p=world(c,a);l=Math.min(l,p.x-a.r);r=Math.max(r,p.x+a.r)}
+    if(c.bal){l-=26;r+=26}
+    if(r+16>lx-56&&l-16<lx+56)return false}
+  return true}
+function drawClamLabel(m){
+  if(!m.lab||!m.lsh)return;const lt=m.lt||0;
+  const op=Math.min(1,Math.max(0,(m.open-0.1)*2.5));
+  const a=Math.min(1,lt*4,(5-lt)*2.5)*(0.5+0.5*op);if(a<=0)return;
+  const s='泡を入れて！';
+  ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.font='bold 14px sans-serif';
+  const w=ctx.measureText(s).width+18,h=22,x=Math.max(w/2+10,Math.min(W-w/2-10,m.x)),by=m.y-38-op*6,y=by-h;
+  const bc=m.gold?'#ffd700':'#ff9ccc';
+  rr(x-w/2,y,w,h,11);ctx.fillStyle='rgba(8,24,52,.88)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=bc;ctx.stroke();
+  const ax=Math.max(x-w/2+12,Math.min(x+w/2-12,m.x));ctx.fillStyle=bc;
+  ctx.beginPath();ctx.moveTo(ax-6,by);ctx.lineTo(ax+6,by);ctx.lineTo(ax,by+7);ctx.closePath();ctx.fill();
+  ctx.fillStyle=op>0.5?'#fff':'#ffd0f0';ctx.fillText(s,x,y+16);
+  ctx.restore();
+}
+function drawAngler(a){
+  const lg=ctx.createRadialGradient(a.lx,a.ly,2,a.lx,a.ly,80);lg.addColorStop(0,'rgba(255,240,160,.4)');lg.addColorStop(1,'rgba(255,240,160,0)');
+  ctx.fillStyle=lg;ctx.beginPath();ctx.arc(a.lx,a.ly,80,0,6.29);ctx.fill();
+  ctx.save();ctx.translate(a.x,a.cy);ctx.scale(a.dir,1);
+  if(a.choke>0)ctx.rotate(Math.sin(G.t*40)*0.08);
+  const lxL=44+Math.sin(a.ph*2)*4,lyL=-42+Math.cos(a.ph*2)*3;
+  // ちょうちんの竿
+  ctx.strokeStyle='#5a4a6e';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(6,-22);ctx.quadraticCurveTo(26,-60,lxL,lyL);ctx.stroke();
+  // しっぽ・ひれ
+  ctx.fillStyle='#3d3150';ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(-54,-16+Math.sin(a.ph*6)*4);ctx.lineTo(-54,16+Math.sin(a.ph*6)*4);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(-6,12);ctx.lineTo(-16,30+Math.sin(a.ph*5)*3);ctx.lineTo(6,20);ctx.closePath();ctx.fill();
+  // からだ
+  const g=ctx.createRadialGradient(-4,-10,4,0,0,38);g.addColorStop(0,'#6a5a82');g.addColorStop(1,'#2a2038');
+  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,36,27,0,0,6.29);ctx.fill();
+  // ぶつぶつ
+  ctx.fillStyle='rgba(255,255,255,.12)';for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(-20+i*7,-14+(i%2)*6,1.6,0,6.29);ctx.fill()}
+  // 口
+  const m=a.choke>0?1:(a.mouth>0?1:0.35+0.15*Math.sin(a.ph*3));
+  ctx.fillStyle='#120818';ctx.beginPath();ctx.moveTo(10,2);ctx.lineTo(38,-8);ctx.lineTo(38,4+18*m);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';for(let i=0;i<4;i++){const x=16+i*6;const yt=2-(x-10)/28*10;ctx.beginPath();ctx.moveTo(x,yt);ctx.lineTo(x+3,yt+6);ctx.lineTo(x+6,yt-1);ctx.fill();
+    const yb=2+(x-10)/28*(2+18*m);ctx.beginPath();ctx.moveTo(x,yb);ctx.lineTo(x+3,yb-5);ctx.lineTo(x+6,yb+1);ctx.fill()}
+  if(a.choke>0)drawBubble(32,4+8*m,14,0.95,0.3);
+  // 目
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(14,-12,6,0,6.29);ctx.fill();
+  if(a.choke>0){ctx.strokeStyle='#120818';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(10,-16);ctx.lineTo(18,-8);ctx.moveTo(18,-16);ctx.lineTo(10,-8);ctx.stroke()}
+  else{ctx.fillStyle='#120818';ctx.beginPath();ctx.arc(16,-12,3,0,6.29);ctx.fill()}
+  // ちょうちん
+  ctx.shadowColor='#fff2a0';ctx.shadowBlur=lowQ?0:14;ctx.fillStyle=a.choke>0?'#ffd080':'#fff6b0';ctx.beginPath();ctx.arc(lxL,lyL,6+Math.sin(G.t*6)*1,0,6.29);ctx.fill();ctx.shadowBlur=0;
+  ctx.restore();
+}
+function gameOver(){
+  if(state!=='play')return;
+  state='over';G.overT=0;G.playT=G.t;
+  if(G.misT==null)G.mis=null; // まだ見せていないおねがいは結果にも出さない
+  for(const k in G.held){G.held[k].held=false}G.held={};
+  // おしかった宝箱（もう少しで浮いた／浮いていたのに間に合わなかった）を記録して、次の1回につなげる
+  G.nearMiss=0;G.nearUp=false;
+  if(G.endReason!=='clear')for(const c of G.chests){if(c.state!=='live'||c.drop)continue;const r=buoy(c)/WT(c);
+    if(r>=1&&!c.chain)G.nearUp=true;else if(r<1&&r>G.nearMiss)G.nearMiss=r}
+  if(G.endReason==='clear')SFX.legend();else SFX.over();
+  buzz(G.endReason==='clear'?[30,40,30,40,80]:[80,60,160],true);
+  for(const c of G.chests)if(c.state==='live'){const r=buoy(c)/WT(c);if(G.endReason!=='clear'&&r>=0.7)say(c,r>=1?'まだ上がれたのに〜！':'あとちょっとだったのに…');else if(c.talkCD<=0)say(c,'おやすみ〜')}
+}
+function nearText(){
+  if(!G||G.endReason==='clear'||G.nearMiss==null)return '';
+  if(G.nearUp)return '😣 おしい！宝箱が浮かんでる途中だった';
+  if(G.nearMiss>=0.7)return '😣 おしい！あと'+Math.max(1,Math.ceil((1-G.nearMiss)*100))+'%で浮いてた';
+  return '';
+}
+
+// ---------- 描画 ----------
+function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function poly(c,s,r){c.beginPath();if(!s){c.arc(0,0,r,0,Math.PI*2);return}for(let i=0;i<s;i++){const a=i/s*Math.PI*2-Math.PI/2;const x=Math.cos(a)*r,y=Math.sin(a)*r;if(i)c.lineTo(x,y);else c.moveTo(x,y)}c.closePath()}
+
+function hexRGB(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
+function mixC(a,b,k){if(k<=0)return a;const A=hexRGB(a),B=hexRGB(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')+')'}
+function drawBG(t){
+  let g=ctx.createLinearGradient(0,0,0,SURF);g.addColorStop(0,'#6cc8f5');g.addColorStop(1,'#d2f3ff');ctx.fillStyle=g;ctx.fillRect(0,0,W,SURF+8);
+  const dk=G?Math.max(0,Math.min(2,G.depthK)):0,si=Math.min(1,Math.floor(dk)),sf=dk-si;
+  const deep=G?Math.min(1,G.lifted/40)*(1-dk/2):0;
+  const A=STG[si],B=STG[Math.min(2,si+1)];
+  g=ctx.createLinearGradient(0,SURF,0,H);g.addColorStop(0,mixC(A.w[0],B.w[0],sf));g.addColorStop(0.5,mixC(A.w[1],B.w[1],sf));g.addColorStop(1,mixC(A.w[2],B.w[2],sf));
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,SURF);
+  for(let x=0;x<=W+10;x+=10)ctx.lineTo(x,SURF+Math.sin(x*0.04+t*2)*3);
+  ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  if(deep>0){ctx.fillStyle='rgba(2,6,30,'+(deep*0.35)+')';ctx.fillRect(0,SURF+4,W,H)}
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();
+  for(let x=0;x<=W+10;x+=10){const y=SURF+Math.sin(x*0.04+t*2)*3;if(x)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.stroke();
+  // 光の筋
+  ctx.fillStyle='rgba(255,255,255,'+(A.ray+(B.ray-A.ray)*sf)+')';
+  for(let i=0;i<(vLowQ?0:5);i++){const x0=(i+0.5)*W/5+Math.sin(t*0.4+i)*20;ctx.beginPath();ctx.moveTo(x0-12,SURF);ctx.lineTo(x0+12,SURF);ctx.lineTo(x0+50-i*10,BED);ctx.lineTo(x0-30-i*10,BED);ctx.closePath();ctx.fill()}
+  // 環境の泡
+  ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;
+  // まとめて1回で描く（描画命令を減らして軽く）
+  ctx.beginPath();
+  for(const a of amb){a.y-=a.s*(1/60);if(a.y<SURF){a.y=BED;a.x=Math.random()*W}const ax=a.x+Math.sin(t+a.s)*4;ctx.moveTo(ax+a.r,a.y);ctx.arc(ax,a.y,a.r,0,6.29)}
+  ctx.stroke();
+  // 深いところの光るプランクトン
+  if(dk>0.05&&!vLowQ){const gl=Math.min(1,dk);
+    for(let i=0;i<amb.length;i++){const a=amb[i];const px=(a.x*1.7+i*53)%W,py=SURF+40+((a.s*37+i*71)%(BED-SURF-60)),tw=0.5+0.5*Math.sin(t*(1+a.r)+i);
+      ctx.globalAlpha=gl*tw*0.8;ctx.fillStyle=dk>1.5?(i%3?'#c080ff':'#ff70c0'):(i%2?'#7df9ff':'#9affc8');
+      ctx.beginPath();ctx.arc(px+Math.sin(t*0.5+i)*10,py+Math.cos(t*0.4+i)*8,1.2+a.r*0.5,0,6.29);ctx.fill();
+      if(lowQ)continue;ctx.globalAlpha=gl*tw*0.15;ctx.beginPath();ctx.arc(px+Math.sin(t*0.5+i)*10,py+Math.cos(t*0.4+i)*8,5+a.r*1.5,0,6.29);ctx.fill()}
+    ctx.globalAlpha=1}
+  // 海藻
+  ctx.lineCap='round';const wc=[mixC(A.weed[0],B.weed[0],sf),mixC(A.weed[1],B.weed[1],sf)];
+  for(let wi=0;wi<weeds.length;wi++){const w=weeds[wi];ctx.strokeStyle=wc[wi%2];ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(w.x,BED+6);
+    for(let k=1;k<=4;k++){const yy=BED+6-w.h*k/4;ctx.lineTo(w.x+Math.sin(t*1.5+w.ph+k*0.8)*k*4,yy)}ctx.stroke()}
+  // 砂
+  ctx.fillStyle=mixC(A.sand,B.sand,sf);ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,BED);
+  for(let x=0;x<=W+20;x+=20)ctx.lineTo(x,BED+Math.sin(x*0.02)*4+2);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  ctx.fillStyle=mixC(A.sd,B.sd,sf);for(let x=7;x<W;x+=29)ctx.fillRect(x,BED+14+(x*7%20),3,2);
+}
+
+// くっついた泡が多い（3個以上）宝箱では泡の中身をうすくして、うしろの箱の形が読めるように（bubFillKは先頭で宣言）
+function drawBubble(x,y,r,a,sq,ice,rb,st){
+  ctx.globalAlpha=a==null?1:a;
+  const s=sq?Math.sin(sq*9)*sq*0.22:0,rx=r*(1+s),ry=r*(1-s);
+  ctx.fillStyle=ice?'rgba(225,248,255,0.6)':'rgba(170,230,255,0.22)';ctx.strokeStyle=ice?'#ffffff':'rgba(255,255,255,0.8)';ctx.lineWidth=ice?2:1.5;
+  // 宝箱にくっついた泡は、浮いている泡と見分けがつくように色つき＋太いふち（st＝その宝箱の色。箱ごとに色を分ける）
+  if(st&&!ice){const sc=typeof st==='string'?st:'#5affc8',C=hexRGB(sc);ctx.fillStyle='rgba('+C[0]+','+C[1]+','+C[2]+','+(0.34*bubFillK).toFixed(3)+')';ctx.strokeStyle=sc;ctx.lineWidth=2.5}
+  if(rb&&!ice){const h=Math.floor(((G?G.t:0)*240+x*2+y)%360);ctx.fillStyle='hsla('+h+',100%,80%,'+(0.28*bubFillK).toFixed(3)+')';ctx.strokeStyle='hsl('+h+',100%,72%)';ctx.lineWidth=2.5}
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  if(ice){ctx.strokeStyle='rgba(120,190,230,.8)';ctx.lineWidth=1;ctx.beginPath();for(let i=0;i<3;i++){const an=i*Math.PI/3+0.3;ctx.moveTo(x-Math.cos(an)*r*0.55,y-Math.sin(an)*r*0.55);ctx.lineTo(x+Math.cos(an)*r*0.55,y+Math.sin(an)*r*0.55)}ctx.stroke()}
+  ctx.fillStyle='rgba(255,255,255,'+(bubFillK<1?0.6:0.85)+')';ctx.beginPath();ctx.ellipse(x-rx*0.38,y-ry*0.4,r*0.22,r*0.13,-0.6,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;
+}
+function drawEel(e){
+  ctx.save();ctx.translate(e.side>0?0:W,e.y);ctx.scale(e.side,1);
+  // 岩穴
+  ctx.fillStyle='#163a50';ctx.beginPath();ctx.ellipse(0,0,22,34,0,0,6.29);ctx.fill();
+  const o=e.out,gw=e.gulp>0?1:0,mo=6+Math.sin(G.t*14)*3+gw*6;
+  ctx.fillStyle='#4f7a3a';ctx.strokeStyle='#26401a';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-5,-14);ctx.quadraticCurveTo(o*0.5,-20+Math.sin(G.t*4)*4,o,-10);ctx.lineTo(o+6,-mo*0.5);ctx.lineTo(o-4,0);ctx.lineTo(o+6,mo*0.5);ctx.lineTo(o,10);ctx.quadraticCurveTo(o*0.5,18+Math.sin(G.t*4)*4,-5,14);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ff6a8a';ctx.beginPath();ctx.moveTo(o-4,0);ctx.lineTo(o+6,-mo*0.5);ctx.lineTo(o+6,mo*0.5);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(o-12,-6,4,0,6.29);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(o-11,-6,2,0,6.29);ctx.fill();
+  // 吸いこみ線
+  if(o>40){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;for(let i=0;i<5;i++){const k=((G.t*1.8+i/5)%1),rad=20+(1-k)*120,an=(i-2)*0.3;ctx.beginPath();ctx.arc(o+8,0,rad,an-0.15,an+0.15);ctx.stroke()}}
+  ctx.restore();
+}
+
+// 宝箱ごとの色（くっついた泡・糸・ゲージのふちを同じ色にして「どの泡がどの箱の分か」を分かるように）
+// （ピンクはコンボのねらい目の色なので使わない）
+const HC=['#5affc8','#ffd45a','#ffa060','#9ab8ff'];
+function drawChest(c){
+  const T=c.T,w=T.w,h=T.h,lidH=h*0.38;
+  if(c.hc==null){const used=G.chests.filter(o=>o!==c&&o.state==='live'&&o.hc).map(o=>o.hc);c.hc=HC.find(x=>used.indexOf(x)<0)||HC[0]}
+  // ボスの鎖
+  if(c.chain&&c.state==='live'){
+    for(const s of[-1,1]){const x0=c.x+s*w*0.4,y0=c.y+h*0.2,x1=c.x+s*(w/2+34),y1=BED+4;
+      ctx.fillStyle='#4a525e';ctx.fillRect(x1-7,y1-6,14,8);
+      const len=Math.hypot(x1-x0,y1-y0),n=Math.max(2,Math.floor(len/9)),an=Math.atan2(y1-y0,x1-x0);
+      ctx.strokeStyle=c.chainT>0?(Math.floor(G.t*20)%2?'#ffd0a0':'#b8c0cc'):'#8f97a3';ctx.lineWidth=2.5;
+      for(let i=0;i<n;i++){const k=(i+0.5)/n;ctx.save();ctx.translate(x0+(x1-x0)*k+(c.chainT>0?(Math.random()-.5)*2:0),y0+(y1-y0)*k);ctx.rotate(an);ctx.beginPath();ctx.ellipse(0,0,5,i%2?2:3,0,0,6.29);ctx.stroke();ctx.restore()}}
+  }
+  // 風船
+  if(c.bal){const p=balW(c),q=world(c,{dx:(c.bs||1)*w*0.4,dy:-h/2+4}),sw=Math.sin(G.t*2+c.x)*4;
+    ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.quadraticCurveTo(c.x+sw,(c.y-h/2+p.y)/2,p.x+sw,p.y+17);ctx.stroke();
+    ctx.fillStyle='#ff5a8a';ctx.beginPath();ctx.ellipse(p.x+sw,p.y,15,18,0,0,6.29);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(p.x+sw-5,p.y-6,4,6,-0.4,0,6.29);ctx.fill();
+    ctx.fillStyle='#ff5a8a';ctx.beginPath();ctx.moveTo(p.x+sw-3,p.y+20);ctx.lineTo(p.x+sw+3,p.y+20);ctx.lineTo(p.x+sw,p.y+16);ctx.fill()}
+  ctx.save();
+  const jg=c.jig?Math.sin(c.jig*14)*c.jig*0.12:0;
+  ctx.translate(c.x+(c.shake?Math.sin(G.t*55)*c.shake:0),c.y);ctx.rotate(c.ang);ctx.scale(1+jg,1-jg);
+  // プレイ中の開いた箱は短く消す（うすく残った箱が宝石の札と並んで半透明に重なって見えないように）
+  if(c.state==='open')ctx.globalAlpha=state==='title'?Math.max(0,1-Math.max(0,c.openT-1.2)/0.6):Math.max(0,1-Math.max(0,c.openT-1.15)/0.25);
+  const op=c.state==='open'?Math.min(1,c.openT*5):(c.type==='mimic'?Math.max(0,c.bite)/0.35*0.6:0);
+  // 中の光
+  if(op>0&&c.type!=='mimic'||(c.state==='open')){ctx.fillStyle='rgba(255,240,150,'+(0.7*op)+')';ctx.beginPath();ctx.ellipse(0,-h/2+lidH,w*0.45,8+op*10,0,0,6.29);ctx.fill()}
+  // 本体
+  rr(-w/2,-h/2+lidH,w,h-lidH,5);ctx.fillStyle=T.body;ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=T.dark;ctx.stroke();
+  ctx.fillStyle=T.band;ctx.fillRect(-w*0.32-3,-h/2+lidH,6,h-lidH);ctx.fillRect(w*0.32-3,-h/2+lidH,6,h-lidH);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(-w/2+3,h/2-6,w-6,3);
+  if(c.type==='ice'){ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<5;i++){const x=-w/2+8+i*(w-16)/4;ctx.beginPath();ctx.moveTo(x-4,h/2-2);ctx.lineTo(x+4,h/2-2);ctx.lineTo(x,h/2+5+(i%2)*4);ctx.closePath();ctx.fill()}
+    ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-w*0.15,-h/2+lidH+6);ctx.lineTo(-w*0.05,h*0.1);ctx.lineTo(-w*0.12,h*0.3);ctx.stroke()}
+  if(c.type==='double'){ctx.strokeStyle=T.band;ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(-w/2+4,h*0.2);ctx.lineTo(w/2-4,h*0.2);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=T.band;ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('?',0,h*0.2+12)}
+  if(c.type==='secret'){ctx.fillStyle='#fff';for(let i=0;i<3;i++){const a=G.t*3+i*2.1,sx=Math.cos(a)*w*0.6,sy=Math.sin(a)*h*0.5;const k=2+Math.sin(G.t*8+i)*1.5;ctx.beginPath();ctx.moveTo(sx,sy-k*2);ctx.lineTo(sx+k*0.6,sy);ctx.lineTo(sx,sy+k*2);ctx.lineTo(sx-k*0.6,sy);ctx.closePath();ctx.fill()}}
+  if(c.type==='balloon'){ctx.fillStyle='#ffd0de';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(-w*0.16+i*w*0.16,h*0.15,3,0,6.29);ctx.fill()}}
+  if(c.type==='boss'){ctx.fillStyle=T.band;ctx.beginPath();ctx.arc(0,h*0.12,h*0.18,0,6.29);ctx.fill();ctx.fillStyle=T.dark;ctx.beginPath();ctx.arc(0,h*0.12,h*0.12,0,6.29);ctx.fill();
+    ctx.strokeStyle=T.band;ctx.lineWidth=2;const da=G.t*0.8;ctx.beginPath();ctx.moveTo(0,h*0.12);ctx.lineTo(Math.cos(da)*h*0.11,h*0.12+Math.sin(da)*h*0.11);ctx.stroke()}
+  if(c.type==='heavy'){ctx.fillStyle=T.band;for(const sx of[-1,1])for(const sy of[0,1]){ctx.beginPath();ctx.arc(sx*(w/2-7),-h/2+lidH+8+sy*(h-lidH-16),3,0,6.29);ctx.fill()}
+    ctx.font='bold 18px sans-serif';ctx.textAlign='center';ctx.fillStyle=T.dark;ctx.fillText('重',0,h*0.34);ctx.fillStyle=T.band;ctx.fillText('重',-1,h*0.34-1)}
+  // ミミックの歯（本体側）
+  if(c.type==='mimic'){ctx.fillStyle='#fff';for(let i=0;i<6;i++){const x=-w/2+6+i*(w-12)/5;ctx.beginPath();ctx.moveTo(x-4,-h/2+lidH);ctx.lineTo(x+4,-h/2+lidH);ctx.lineTo(x,-h/2+lidH-6);ctx.closePath();ctx.fill()}
+    if(op>0){ctx.fillStyle='#ff5a7a';ctx.beginPath();ctx.ellipse(0,-h/2+lidH-2,w*0.2,5+op*6,0,Math.PI,0);ctx.fill()}}
+  // ふた
+  ctx.save();
+  ctx.translate(0,-h/2+lidH);
+  if(op>0){ctx.translate(0,-op*h*0.45);ctx.scale(1,1-op*0.45)}
+  rr(-w/2,-lidH,w,lidH,lidH*0.55);ctx.fillStyle=T.body;ctx.fill();ctx.strokeStyle=T.dark;ctx.stroke();
+  ctx.fillStyle=T.band;ctx.fillRect(-w*0.32-3,-lidH+2,6,lidH-2);ctx.fillRect(w*0.32-3,-lidH+2,6,lidH-2);
+  ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(-w/2+6,-lidH+4,w-12,3);
+  if(c.type==='mimic'){ctx.fillStyle='#fff';for(let i=0;i<5;i++){const x=-w/2+10+i*(w-20)/4;ctx.beginPath();ctx.moveTo(x-4,0);ctx.lineTo(x+4,0);ctx.lineTo(x,6);ctx.closePath();ctx.fill()}
+    for(const s of[-1,1]){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s*w*0.17,-lidH*0.5,5,0,6.29);ctx.fill();ctx.fillStyle='#000';ctx.beginPath();ctx.arc(s*w*0.17+Math.sin(G.t*2)*1.5,-lidH*0.5+1.5,2.4,0,6.29);ctx.fill()}}
+  ctx.restore();
+  // 錠前
+  if(c.state!=='open'&&c.type!=='mimic'){ctx.fillStyle=T.band;rr(-6,-h/2+lidH-6,12,13,2);ctx.fill();ctx.fillStyle=T.dark;ctx.beginPath();ctx.arc(0,-h/2+lidH,2,0,6.29);ctx.fill();ctx.fillRect(-1,-h/2+lidH,2,5)}
+  // 宝石
+  if(c.state==='open'&&c.gem>=0){const gm=GEMS[c.gem];ctx.save();ctx.translate(0,-h/2-Math.min(1,c.openT*2)*(state==='title'?30:20));ctx.rotate(G.t*2);poly(ctx,gm.s,10);ctx.fillStyle=gm.c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
+  // くっついた泡：どの箱の泡か分かるように、箱ごとの色で描き、箱のふちへ細い糸でつなぐ（少し小さめに描いて箱どうしの泡が重なって見えないように）
+  if(c.bubs.length){const hc=c.hc||'#5affc8',bk=c.bubs.length>=3?0.8:0.9;
+    ctx.strokeStyle=hc;ctx.lineWidth=2;ctx.globalAlpha=0.85;ctx.beginPath();
+    for(const a of c.bubs){const px=Math.max(-w/2,Math.min(w/2,a.dx)),py=Math.max(-h/2,Math.min(h/2,a.dy)),dd=Math.hypot(a.dx-px,a.dy-py);if(dd<1)continue;const ke=Math.max(0,1-a.r*(a.ice?1:bk)/dd);ctx.moveTo(px,py);ctx.lineTo(px+(a.dx-px)*ke+(a.dx-px)/dd*2,py+(a.dy-py)*ke+(a.dy-py)/dd*2)}
+    ctx.stroke();ctx.globalAlpha=1;
+    bubFillK=c.bubs.length>=3?0.4:0.75;
+    for(const a of c.bubs)drawBubble(a.dx+(a.ice?0:Math.sin(G.t*4+a.ph)*0.8),a.dy+(a.ice?0:Math.cos(G.t*3+a.ph)*0.8),a.r*(a.ice?1:bk),1,a.sq,a.ice,a.rb,hc);
+    bubFillK=1;
+    // 泡が箱にかぶっているときは、箱の輪郭と錠前を泡の上からもう一度なぞる（傾いた箱の形が泡ごしでも読める）
+    if(c.state==='live'&&c.bubs.some(a=>Math.abs(a.dx)<w/2+a.r*0.85&&Math.abs(a.dy)<h/2+a.r*0.85)){
+      ctx.globalAlpha=0.9;ctx.lineWidth=3;ctx.strokeStyle=T.dark;rr(-w/2,-h/2+lidH,w,h-lidH,5);ctx.stroke();
+      rr(-w/2,-h/2,w,lidH,lidH*0.55);ctx.stroke();
+      ctx.globalAlpha=0.75;ctx.lineWidth=1.2;ctx.strokeStyle=T.band;rr(-w/2+2,-h/2+lidH+2,w-4,h-lidH-4,4);ctx.stroke();
+      if(c.type!=='mimic'){ctx.globalAlpha=0.95;ctx.fillStyle=T.band;rr(-6,-h/2+lidH-6,12,13,2);ctx.fill();ctx.fillStyle=T.dark;ctx.beginPath();ctx.arc(0,-h/2+lidH,2,0,6.29);ctx.fill()}
+      ctx.globalAlpha=1}
+    // 箱のふちの「つなぎ目」に小さな点
+    ctx.fillStyle=hc;for(const a of c.bubs){const px=Math.max(-w/2,Math.min(w/2,a.dx)),py=Math.max(-h/2,Math.min(h/2,a.dy));if(Math.hypot(a.dx-px,a.dy-py)<1)continue;ctx.beginPath();ctx.arc(px,py,2.5,0,6.29);ctx.fill()}}
+  ctx.restore();
+  // 浮きはじめた瞬間：箱の色の輪がふわっと広がる（「この箱が浮いた！」が一目で分かる）
+  if(c.upT>0&&c.state==='live'){const k=1-c.upT/0.55;ctx.save();ctx.globalAlpha=(1-k)*0.8;ctx.strokeStyle=c.hc||'#6bff9a';ctx.lineWidth=1+3*(1-k);ctx.beginPath();ctx.ellipse(c.x,c.y,w*(0.6+k*0.6),h*(0.6+k*0.6),0,0,6.29);ctx.stroke();ctx.restore()}
+  // 性格・ねむり
+  // 性格の名札は、操作していない（うすい）箱では出さない（箱まわりの文字を減らす）
+  // 泡がついて%札が出ている箱・しゃべっている箱も名札を出さない（箱まわりは「ゲージ＋1つ」まで）
+  if(c.state==='live'&&c.per&&!(c.dimF&&state==='play')&&!(state==='play'&&(c.bubs.length>0||c.sayR||c.drop))){
+    ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,30,60,.75)';
+    const ly=Math.min(H-4,c.y+h/2+12),pa0=ctx.globalAlpha;if(c.dimF&&state==='play')ctx.globalAlpha=pa0*0.4;ctx.strokeText(PER[c.per].label,c.x,ly);ctx.fillStyle=c.per==='tickle'?'#ffd0e8':'#d0d8ff';ctx.fillText(PER[c.per].label,c.x,ly);ctx.globalAlpha=pa0;
+  }
+  if(c.sleep&&c.state==='live'){
+    ctx.textAlign='left';ctx.fillStyle='#d0d8ff';
+    for(let i=0;i<3;i++){const k=((G.t*0.7+i/3)%1);ctx.globalAlpha=1-k;ctx.font='bold '+(10+k*10)+'px sans-serif';ctx.fillText('Z',c.x+w/2-4+k*16,c.y-h/2-k*30)}
+    ctx.globalAlpha=1;
+  }
+  // 浮力ゲージ
+  if(c.state==='live'){
+    // 風船箱はゲージの棒も左へずらして、右上の風船に重ならないように
+    const ratio=buoy(c)/WT(c),bw=Math.max(40,w*0.8),bx=Math.max(3,Math.min(W-bw-3,c.x-bw/2-(c.bal?18*(c.bs||1):0)));
+    // 海に宝箱が2つ以上あるときは、いま操作している箱（ねらい中・コンボのねらい目・さっき泡をつけた箱）以外のゲージと%札をうすく
+    const fcC=state==='play'?focusChest():null,dimF=!!fcC&&fcC!==c&&c.predR==null&&ratio<1;c.dimF=dimF;c.rat=ratio;
+    // 箱の上にくっついた泡とゲージが重ならないよう、泡の上へなめらかに逃がす（最大46px）
+    let gTop=c.y-h/2-14;
+    for(const a of c.bubs){const p=world(c,a);if(Math.abs(p.x-c.x)<bw/2+a.r&&p.y-a.r-9<gTop)gTop=p.y-a.r-9}
+    gTop=Math.max(c.y-h/2-60,gTop);
+    // 海面近くまで浮いた箱は、ゲージと札が上のHUD（スコア）にかぶるので箱の下へまわす（行ったり来たりしないよう余裕をもたせる）
+    // 上の案内帯（コンボの説明など）が出ている間は、その帯の下までをHUDとみなす（ゲージの%が帯の裏に隠れないように）
+    const topLim=G.hintUp?(G.grace!=null?150:126)+18:SURF;
+    if(c.drop)c.gF=0;else if(gTop-24<topLim)c.gF=1;else if(gTop-24>topLim+14)c.gF=0;
+    if(c.gF){let gB=c.y+h/2+10;for(const a of c.bubs){const p=world(c,a);if(Math.abs(p.x-c.x)<bw/2+a.r&&p.y+a.r+6>gB)gB=p.y+a.r+6}gTop=Math.min(c.y+h/2+50,gB)}
+    const gOff=gTop-c.y;c.gO=c.gO==null?gOff:c.gO+(gOff-c.gO)*0.2;c.gY=c.y+c.gO;
+    const by=c.gY;
+    // 落ちてくる途中で海面近くにいる間はゲージと札を出さない（上のHUDにかぶらないように）
+    // 2箱目からは、泡がまだ付いていない落下中の箱もゲージを出さない（着地してから。宝箱まわりの「0%」札を減らす）
+    // 泡を割られて海の途中を沈んでいく箱（泡0個・風船なし）も、着地するまで空のゲージを出さない（海の中に空の棒が浮いて見えないように）
+    const sinkHide=!c.drop&&!c.bal&&!c.chain&&G.lifted>=1&&!c.light&&c.bubs.length===0&&c.predR==null&&state==='play'&&G.comboTgt!==c&&c.y+h/2<BED-24&&ratio<=0.01;
+    const dropHide=sinkHide||c.drop&&(by<SURF+44||(G.lifted>=1&&!c.light&&c.bubs.length===0&&c.predR==null&&state==='play'));
+    // 浮いて1秒ほどたった箱は、ゲージと「UP!」札をふわっと消す（あとは海面へ上がるだけ。泡がわれて沈みはじめたらまた出る）
+    const upK=ratio>=1&&!c.chain&&state==='play'&&!(c.gainT>0)?Math.min(1,Math.max(0,((c.upAge||0)-1.1)/0.35)):0;
+    // 操作していない（うすい）箱で泡が0個のときは、空のゲージの棒も出さない（数字のない空の棒が海に浮いて見えるのを防ぐ）
+    const emptyDim=dimF&&c.bubs.length===0&&ratio<=0.01&&state==='play'||(state==='play'&&c.bubs.length===0&&ratio<=0.01&&c.predR==null&&!c.bal&&!c.chain&&c.y+h/2<BED-24);
+    // ゲージは「今の値」へなめらかに伸びる。伸びた分は白く光り、泡がくっついた直後はゲージ全体がふちごと光る（進み具合が目で追える）
+    const rN=Math.min(1,ratio);if(c.dR==null||state!=='play')c.dR=rN;else c.dR+=(rN-c.dR)*0.12;if(Math.abs(rN-c.dR)<0.002)c.dR=rN;
+    // %札が出ている箱は、札そのものがゲージになる（棒と札を1つにまとめる。棒は札を出すかどうか決めたあとで描く）
+    const pr=c.predR;
+    const drawBar=()=>{
+    if(!dropHide&&upK<1&&!emptyDim&&!c.pillG){const ga0=ctx.globalAlpha;if(dimF)ctx.globalAlpha=ga0*0.45;if(upK>0)ctx.globalAlpha*=1-upK;
+    const glow=c.gainT>0?Math.min(1,c.gainT/0.6):0;
+    if(glow>0){ctx.save();ctx.globalAlpha=0.55*glow;ctx.fillStyle=c.hc||'#5affc8';rr(bx-5,by-5,bw+10,15,7);ctx.fill();ctx.restore()}
+    ctx.fillStyle='rgba(0,0,0,.45)';rr(bx-1,by-1,bw+2,7,3);ctx.fill();
+    // ゲージのふちを箱の色に（くっついた泡と同じ色＝この箱のゲージ）
+    ctx.strokeStyle=glow>0?'#fff':(c.hc||'#5affc8');ctx.lineWidth=1.5+glow;rr(bx-2,by-2,bw+4,9,4);ctx.stroke();
+    ctx.fillStyle=ratio>=1?'#6bff9a':(ratio>0.75?'#ffe27a':'#7df9ff');if(c.dR>0.003){rr(bx,by,bw*Math.min(c.dR,rN),5,2.5);ctx.fill()}
+    if(rN>c.dR+0.003){ctx.fillStyle='#ffffff';rr(bx+bw*c.dR,by,bw*(rN-c.dR),5,2.5);ctx.fill()}
+    else if(rN<c.dR-0.003){ctx.fillStyle='rgba(255,80,90,.9)';rr(bx+bw*rN,by,bw*(c.dR-rN),5,2.5);ctx.fill()}
+    // 伸びている先端のきらめき
+    if(glow>0&&c.dR>0.01){ctx.save();ctx.globalAlpha=glow;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx+bw*c.dR,by+2.5,3.5+glow*2,0,6.29);ctx.fill();ctx.restore()}
+    ctx.globalAlpha=ga0}
+    // ねらい中の見込み（点滅するゴースト）
+    if(pr!=null&&ratio<1&&state==='play'&&!dropHide&&!c.pillG){const x0=bw*Math.min(1,ratio),x1=bw*Math.min(1,pr);
+      ctx.globalAlpha=0.45+Math.sin(G.t*14)*0.3;ctx.fillStyle=pr>=1?'#6bff9a':'#ffffff';if(x1>x0){rr(bx+x0,by,x1-x0,5,2.5);ctx.fill()}ctx.globalAlpha=1}
+    };
+    ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,30,60,.75)';
+    let lt=null;
+    if(pr!=null&&ratio<1&&state==='play'){
+      if(pr>=1){ctx.fillStyle='#6bff9a';lt=(pr<1.22?'うく！ぴったり':'うく！');ctx.font='bold '+(16+Math.sin(G.t*12)*1.5).toFixed(1)+'px sans-serif'}
+      else{ctx.fillStyle='#fff';lt=Math.floor(ratio*100)+'→'+Math.floor(pr*100)+'%'}}
+    else if(c.chain&&ratio>=1){ctx.fillStyle='#ffd0a0';lt='鎖をちぎれ！ '+Math.min(100,Math.round(c.chainT/1.3*100))+'%'}
+    else if(ratio>=1){ctx.fillStyle='#6bff9a';lt=ratio<1.22?'うく！ぴったり':'うく！'}
+    else if(ratio>0.01){ctx.fillStyle=c.gainT>0?'#bffcff':'#fff';lt=Math.floor((c.dR!=null&&state==='play'?Math.max(0.01,c.dR):ratio)*100)+'%'}
+    else if(c.light&&G.lifted===0&&state==='play'){if(G.blown>0){ctx.fillStyle='#ffe27a';lt='ここに泡を！';ctx.font='bold 17px sans-serif'}}
+    // 泡がまだ0個の箱も「0%」をうすく出す（空の黒い棒だけだと何のバーか分からないため）
+    else if(state==='play'){ctx.fillStyle='rgba(255,255,255,.6)';lt='0%'}
+    // くっついた分の浮力 +N%：いちばん新しい1枚だけ、ゲージの真上に「+N% → 今の%」の札で出す
+    // （%の文字と札を1つにまとめて、宝箱まわりに文字が散らばらないように）
+    const gvv=Math.floor(Math.min(9.99,ratio)*100)-Math.floor(Math.min(9.99,c.gainB||0)*100);
+    // 「+1%」のような小さすぎる札は出さない（宝箱の上をすっきり。ゲージの%だけで伝わる）
+    // 泡が3個以上ついた箱は札を出さずゲージの%だけ（宝箱のまわりをすっきり）。浮いた瞬間の「UP!」だけは札で出す
+    const showG=c.gainT>0&&c.gainV&&(gvv>=3||(ratio>=1&&gvv>0))&&(c.bubs.length<3||ratio>=1)&&G.gainC===c&&pr==null&&!(c.chain&&ratio>=1)&&!(G.hintUp&&ratio<1);
+    c.gainUp=0;c.lblUp=0;c.busy=showG||(pr!=null&&state==='play');
+    // ゲージの文字は背景の帯つき（海の色に負けず、%がすぐ読める）。コンボのねらい目の箱は🔥とピンクのふち
+    // 「ここに泡を！」は大きめの黄色い札で脈打たせる（開始直後に宝箱へ目が行くように）
+    if(lt==='ここに泡を！'&&!showG&&!dropHide){const pz=1+Math.sin(G.t*5)*0.06;ctx.save();ctx.font='bold 20px sans-serif';const tw=ctx.measureText(lt).width+22,lx=Math.max(tw*0.56+8,Math.min(W-tw*0.56-8,c.x)),ly=by-20;
+      ctx.translate(lx,ly);ctx.scale(pz,pz);ctx.fillStyle='rgba(3,25,50,.88)';rr(-tw/2,-15,tw,30,15);ctx.fill();ctx.strokeStyle='#ffe27a';ctx.lineWidth=2.5;rr(-tw/2,-15,tw,30,15);ctx.stroke();
+      ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.moveTo(-7,14);ctx.lineTo(7,14);ctx.lineTo(0,19);ctx.closePath();ctx.fill();
+      ctx.textAlign='center';ctx.fillText(lt,0,7);ctx.restore();lt=null}
+    // 上の案内帯が出ている間は、ねらい目以外の箱の%札をうすく（画面の文字は「帯＋ねらい目のゲージ」の2つまで）
+    const dimL=state==='play'&&G.hintUp&&G.comboTgt!==c&&pr==null&&ratio<1&&(G.comboTgt?true:(!c.light&&ratio<=0.01));
+    const dA=showG?1:(dimL?0.3:(dimF?0.4:1))*(1-upK);
+    // 操作していない箱（うすくしている箱）は%札を出さず、うすいゲージだけ（箱まわりの文字を「ねらい中の箱」1つに絞る）
+    // ほかの箱に「+N%」札が出ている間（約1秒）は、この箱の%札を待たせてゲージの棒だけに（海の中の札を1枚にしぼる）
+    const othG=state==='play'&&G.gainC&&G.gainC!==c&&G.gainC.state==='live'&&G.gainC.gainT>0&&pr==null&&G.comboTgt!==c;
+    // 「+N%」は別の札にせず、ゲージ札そのものの文字を約1秒「+N%」に変えてポンと弾ませる（箱の上の札を常に1枚に）
+    const pillOn=!!(lt&&!dropHide&&upK<1&&(showG||!othG&&!(dimF&&G.comboTgt!==c)));c.pillG=pillOn;
+    {const tcS=ctx.fillStyle,tsS=ctx.strokeStyle,lwS=ctx.lineWidth;drawBar();ctx.fillStyle=tcS;ctx.strokeStyle=tsS;ctx.lineWidth=lwS}
+    if(pillOn){if(showG){lt='+'+gvv+'%'+(ratio>=1?(ratio<1.22?' ぴったり':' うく！'):'');ctx.font=ratio>=1?'bold 15px sans-serif':'bold 16px sans-serif';ctx.fillStyle=ratio>=1?'#6bff9a':'#bffcff'}
+      const tc=ctx.fillStyle,cb=G.comboTgt===c&&state==='play'&&!showG;if(cb)lt='🔥'+lt;if(dA<1)ctx.globalAlpha=dA;
+      // 札の幅はゲージの棒と同じ以上。札の中が左から色で満ちていく＝%とゲージが1つの札（箱まわりの部品を1つ減らす）
+      const tw=Math.max(ctx.measureText(lt).width+16,bw+6),lx=Math.max(tw/2+8,Math.min(W-tw/2-8,c.x-(c.bal?(c.bs||1)*Math.max(0,tw/2-8):0)));let ly=c.gF?by+10:by+4-(showG&&ratio>=1?6:0);// ゲージの棒があった場所に札を置く／風船箱は風船をよけて反対側へ寄せる
+      // 浮いた瞬間の「+N% ぴったり」札は、札の幅の下にある泡の上まで少し持ち上げる（泡や箱の絵を隠さない。最大18px・海面より下）
+      if(!c.gF&&showG&&ratio>=1){let tp=ly;for(const a of c.bubs){const p=world(c,a);if(p.x+a.r>lx-tw/2&&p.x-a.r<lx+tw/2&&p.y-a.r<ly+9)tp=Math.min(tp,p.y-a.r-9)}ly=Math.min(ly,Math.max(ly-18,SURF+24,tp))}
+      // となりの宝箱の%札と重なるときは、1段ずらす（同じ高さに2枚並んで数字が読めなくなるのを防ぐ）
+      const LB=G.lbl||(G.lbl=[]);for(let k=0;k<3;k++){if(!LB.some(r=>lx-tw/2<r[0]+r[2]+3&&lx+tw/2>r[0]-3&&ly-15<r[1]+r[3]+2&&ly+5>r[1]-2))break;ly+=c.gF?23:-23}
+      LB.push([lx-tw/2,ly-15,tw,20]);c.lblUp=c.gF?0:Math.max(0,by+4-ly);
+      const gAge=1.2-(c.gainT||0),pp=showG?(gAge<0.12?0.8+gAge/0.12*0.38:(gAge<0.3?1.18-(gAge-0.12)/0.18*0.18:1)):1;
+      if(pp!==1){ctx.save();ctx.translate(lx,ly-5);ctx.scale(pp,pp);ctx.translate(-lx,-(ly-5))}
+      const em=ratio<=0.01&&pr==null&&!c.light,gx0=lx-tw/2,rN2=Math.min(1,ratio),dR2=c.dR==null?rN2:c.dR,glw=c.gainT>0?Math.min(1,c.gainT/0.6):0;
+      if(glw>0){ctx.save();ctx.globalAlpha=0.5*glw*dA;ctx.fillStyle=c.hc||'#5affc8';rr(gx0-4,ly-19,tw+8,28,14);ctx.fill();ctx.restore()}
+      ctx.fillStyle=em?'rgba(3,25,50,.6)':'rgba(3,25,50,.9)';rr(gx0,ly-15,tw,20,10);ctx.fill();
+      ctx.save();rr(gx0,ly-15,tw,20,10);ctx.clip();
+      const fc=ratio>=1?'#6bff9a':(ratio>0.75?'#ffe27a':'#7df9ff'),fw=tw*Math.min(dR2,rN2);
+      if(fw>0.5){ctx.globalAlpha=0.36*dA;ctx.fillStyle=fc;ctx.fillRect(gx0,ly-15,fw,20);ctx.globalAlpha=dA;ctx.fillRect(gx0,ly+1,fw,4)}
+      if(rN2>dR2+0.003){ctx.fillStyle='#fff';ctx.globalAlpha=dA;ctx.fillRect(gx0+tw*dR2,ly+1,tw*(rN2-dR2),4);ctx.globalAlpha=0.3*dA;ctx.fillRect(gx0+tw*dR2,ly-15,tw*(rN2-dR2),16)}
+      else if(rN2<dR2-0.003){ctx.fillStyle='#ff505a';ctx.globalAlpha=0.9*dA;ctx.fillRect(gx0+tw*rN2,ly+1,tw*(dR2-rN2),4)}
+      if(pr!=null&&ratio<1&&state==='play'){const p0=tw*rN2,p1=tw*Math.min(1,pr);if(p1>p0){ctx.globalAlpha=(0.45+Math.sin(G.t*14)*0.3)*dA;ctx.fillStyle=pr>=1?'#6bff9a':'#fff';ctx.fillRect(gx0+p0,ly-15,p1-p0,20)}}
+      ctx.restore();if(dA<1)ctx.globalAlpha=dA;
+      // ふち：くっついた直後は白く光る／泡がついた箱は箱の色（泡とゲージの色をそろえる）／ねらい目はピンク／それ以外はうすい白
+      if(glw>0){ctx.strokeStyle='#fff';ctx.lineWidth=1.5+glw}
+      else if(c.bubs.length){ctx.strokeStyle=c.hc||'#5affc8';ctx.lineWidth=cb?1.8:1.4}
+      else if(cb){ctx.strokeStyle='rgba(255,130,200,.95)';ctx.lineWidth=1.5}
+      else{ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=1}
+      rr(gx0,ly-15,tw,20,10);ctx.stroke();
+      ctx.lineWidth=3;ctx.strokeStyle='rgba(0,30,60,.85)';ctx.strokeText(lt,lx,ly-1);ctx.fillStyle=tc;ctx.fillText(lt,lx,ly-1);if(pp!==1)ctx.restore();ctx.globalAlpha=1}
+  }
+  // ふきだし（ゲージの文字と重ならないよう上に出す）
+  // 宝箱の上に同時に出すのはゲージ＋1つまで：「+N%」札やねらい中の見込みが出ている間はふきだしを待たせる
+  if(c.state!=='live')c.busy=false;
+  c.sayR=null;
+  // 最初の1箱を上げるまでは吹き出しを出さない（案内とゲージに集中できるように）
+  // 上の案内帯が出ている間も吹き出しは待たせる（画面の文字は「案内＋ゲージ」まで）
+  // 海底でゲージと%札が出ている箱（泡2個以上）や、うすくしている箱もしゃべらない（宝箱のまわりに文字を縦に積まない）
+  // 開いた箱（海面の下）もしゃべらない：開封の瞬間は宝石の札・得点・HUDが上部に集まるので、吹き出しまで重ねない
+  const quiet=G&&state==='play'&&(c.state==='open'||c.state==='live'&&(c.dimF||((c.rat||0)<1&&c.bubs.length>=1)||c.predR!=null));
+  if(c.talkT>0&&c.talk&&!c.busy&&!quiet&&!(G&&state==='play'&&(G.hintUp||G.blown===0||(G.lifted===0&&G.mode!=='one')))){
+    ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+    const tw=ctx.measureText(c.talk).width+14,tx=Math.max(tw/2+8,Math.min(W-tw/2-8,c.x-(c.bal?(c.bs||1)*Math.max(0,tw/2-8):0))),ty=Math.max(SURF+6,Math.min(c.y-h/2-72,(c.gY!=null&&c.state==='live'?c.gY:c.y)-58)-(c.gainT>0&&c.gainUp?30:0)-(c.state==='live'?(c.lblUp||0):0));
+    // トゲ魚が吹き出しの場所を泳いでいる間は吹き出しを出さない（魚と文字が重なって読めなくなるのを防ぐ）
+    const fishOn=G&&G.fish&&G.fish.some(f=>{const fy=f.y+Math.sin(f.ph*0.5)*8;return f.x+f.r+14>tx-tw/2&&f.x-f.r-14<tx+tw/2&&fy+f.r+12>ty&&fy-f.r-12<ty+28});
+    if(!fishOn){
+    ctx.globalAlpha=Math.min(1,c.talkT*3);c.sayR=[tx-tw/2,ty,tw,28];
+    ctx.fillStyle='#fff';rr(tx-tw/2,ty,tw,22,10);ctx.fill();
+    const kx=Math.max(tx-tw/2+10,Math.min(tx+tw/2-10,c.x));ctx.beginPath();ctx.moveTo(kx-5,ty+21);ctx.lineTo(kx+5,ty+21);ctx.lineTo(kx,ty+28);ctx.fill();
+    ctx.fillStyle='#173a5a';ctx.fillText(c.talk,tx,ty+16);ctx.globalAlpha=1;
+    }
+  }
+}
+
+function drawFish(f){
+  const y=f.y+Math.sin(f.ph*0.5)*8;
+  // まだ画面の外：入ってくる側の端に小さな「⚠」の予告（近づくほど濃く・ドクドク）
+  const off=f.vx>0?-(f.x+f.r+8):f.x-f.r-8-W;
+  if(off>0){
+    // 予告マークは大きく・はっきり（直径約1.5倍、赤＋黄色のふち、来る方向の三角も大きく）
+    const sp=Math.abs(f.vx)||1,left=off/sp,s=1+Math.sin(G.t*14)*0.1,d=f.vx>0?-1:1,ex=f.vx>0?32:W-32;
+    // 出ていくところの別のトゲ魚と同じ場所に重なるときは、予告マークを少し透かす（魚の絵とマークがごちゃつかないように）
+    let a=Math.max(0.85,Math.min(1,1.3-left*0.6));if(G&&G.fish&&G.fish.some(o=>o!==f&&Math.abs(o.x-ex)<o.r+28&&Math.abs(o.y-y)<o.r+28))a*=0.5;
+    ctx.save();ctx.globalAlpha=a;ctx.translate(ex,y);ctx.scale(s,s);
+    ctx.shadowColor='#ff3030';ctx.shadowBlur=lowQ?0:10;
+    ctx.fillStyle='#e8202c';ctx.beginPath();ctx.arc(0,0,16,0,6.29);ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle='#ffe27a';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.moveTo(d*27,0);ctx.lineTo(d*18,-9);ctx.lineTo(d*18,9);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(60,0,0,.6)';ctx.lineWidth=1.5;ctx.stroke();
+    // 中にはミニのトゲ魚（画面の内側を向く）＋右上に「!」のバッジ＝何が来るかが絵で分かる
+    const fd=-d;ctx.save();ctx.scale(fd,1);
+    ctx.strokeStyle='#5a3a10';ctx.lineWidth=1.5;ctx.beginPath();
+    for(let i=0;i<10;i++){const an=i/10*6.283;ctx.moveTo(Math.cos(an)*6,Math.sin(an)*6);ctx.lineTo(Math.cos(an)*11,Math.sin(an)*11)}ctx.stroke();
+    ctx.fillStyle='#ffc65a';ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(-12,-5);ctx.lineTo(-12,5);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.arc(0,0,8,0,6.29);ctx.fill();
+    ctx.fillStyle='#000';ctx.beginPath();ctx.arc(3.5,-2.5,1.7,0,6.29);ctx.fill();ctx.restore();
+    ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.arc(fd*12,-13,7.5,0,6.29);ctx.fill();
+    ctx.fillStyle='#c00010';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('!',fd*12,-12);
+    ctx.restore();ctx.textBaseline='alphabetic';
+    // 1プレイの最初の3匹だけ、マークの下に「トゲ魚」と名前を出す（慣れたら絵だけ）
+    if(G&&!f.warned){f.warned=1;G.fwN=(G.fwN||0)+1;f.lab=G.fwN<=3}
+    // 名前の札が宝箱（ゲージ・泡を含むあたり）にかかるときは、マークの上へ出す
+    let ly2=y+34;if(f.lab&&G&&G.chests&&G.chests.some(c=>c.state==='live'&&Math.abs(c.x-ex)<c.T.w/2+34&&(Math.abs(c.y-(y+30))<c.T.h/2+24||(c.gY!=null&&Math.abs(c.gY-(y+30))<18))))ly2=y-28;
+    if(f.lab){ctx.save();ctx.globalAlpha=a;ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(60,0,0,.85)';ctx.strokeText('トゲ魚',ex,ly2);ctx.fillStyle='#ffe27a';ctx.fillText('トゲ魚',ex,ly2);ctx.restore()}
+    return;
+  }
+  ctx.save();
+  // 宝箱のゲージ（%の帯）やしゃべる吹き出しに重なっている間は少し透かす（魚の向こうの文字が読めるように）
+  if(G&&G.chests.some(c=>c.state==='live'&&c.gY!=null&&Math.abs(f.x-c.x)<f.r+48&&Math.abs(y-(c.gY+(c.pillG?(c.gF?0:-1):(c.gF?14:-10))))<f.r+16||(c.sayR&&f.x+f.r+8>c.sayR[0]&&f.x-f.r-8<c.sayR[0]+c.sayR[2]&&y+f.r+8>c.sayR[1]&&y-f.r-8<c.sayR[1]+c.sayR[3])))ctx.globalAlpha=0.5;
+  // 宝箱の本体に重なっている間も少しだけ透かす（箱とくっついた泡が見えるように。キケンは赤い輪で伝わる）
+  else if(G&&G.chests.some(c=>c.state==='live'&&Math.abs(f.x-c.x)<f.r+c.T.w/2&&Math.abs(y-c.y)<f.r+c.T.h/2))ctx.globalAlpha=0.72;
+  ctx.translate(f.x,y);ctx.scale(f.vx>0?1:-1,1);
+  // 泡を割った直後はトゲが赤く長く逆立つ。泡が近くにいる間は赤い「キケン」の輪がドクドク（文字なし）
+  const hk=f.hitT>0?f.hitT/0.5:0;
+  let near=false;if(G&&f.x>-f.r&&f.x<W+f.r)for(const b of G.bubs){if(!b.dead&&Math.abs(b.x-f.x)<b.r+70&&Math.abs(b.y-y)<b.r+70){near=true;break}}
+  if(near||hk>0){const pk=(G.t*3)%1;ctx.save();ctx.globalAlpha=(hk>0?0.6*hk:0.45*(1-pk));ctx.strokeStyle='#ff3040';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(0,0,f.r+10+(hk>0?(1-hk)*14:pk*14),0,6.29);ctx.stroke();ctx.restore()}
+  if(hk>0){const s=1+hk*0.25;ctx.scale(s,s)}
+  ctx.strokeStyle=hk>0?'#e8202c':(near?'#8a2a10':'#5a3a10');ctx.lineWidth=hk>0?2.6:2;
+  for(let i=0;i<12;i++){const a=i/12*Math.PI*2+Math.sin(f.ph)*0.05;ctx.beginPath();ctx.moveTo(Math.cos(a)*f.r*0.8,Math.sin(a)*f.r*0.8);ctx.lineTo(Math.cos(a)*(f.r+7+hk*6+(near?2:0)),Math.sin(a)*(f.r+7+hk*6+(near?2:0)));ctx.stroke()}
+  ctx.fillStyle='#e8b04a';ctx.beginPath();ctx.moveTo(-f.r+2,0);ctx.lineTo(-f.r-12,-9+Math.sin(f.ph)*3);ctx.lineTo(-f.r-12,9+Math.sin(f.ph)*3);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,f.r,0,6.29);ctx.fill();
+  ctx.fillStyle='#f6dca0';ctx.beginPath();ctx.ellipse(0,f.r*0.35,f.r*0.7,f.r*0.45,0,0,6.29);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(f.r*0.45,-f.r*0.25,4.5,0,6.29);ctx.fill();
+  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(f.r*0.55,-f.r*0.25,2.2,0,6.29);ctx.fill();
+  ctx.strokeStyle='#5a3a10';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(f.r*0.75,f.r*0.15,3,0.2,2.5);ctx.stroke();
+  ctx.restore();
+}
+
+// 万華鏡
+function makePieces(list){
+  const out=[];let seed=7;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return(seed%10000)/10000};
+  list.forEach((gi,idx)=>{const g=GEMS[gi];const k=g.r===2?3:2;for(let j=0;j<k;j++){out.push({c:g.c,s:g.s,a:rnd()*Math.PI*2,d:0.1+rnd()*0.85,size:0.07+rnd()*0.11+(g.r*0.03),spin:(rnd()-.5)*2,sp:0.15+rnd()*0.35})}});
+  return out;
+}
+function drawKalei(c,cx,cy,R,pieces,t,alpha){
+  c.save();c.translate(cx,cy);c.globalAlpha=alpha==null?1:alpha;
+  const seg=12,half=Math.PI/seg;
+  for(let i=0;i<seg;i++){
+    c.save();c.rotate(i*2*half);if(i%2)c.scale(1,-1);
+    c.beginPath();c.moveTo(0,0);c.arc(0,0,R,-half-0.01,half+0.01);c.closePath();c.clip();
+    for(const p of pieces){c.save();c.rotate(t*p.sp+p.a);c.translate(p.d*R,0);c.rotate(t*p.spin);poly(c,p.s,p.size*R);c.fillStyle=p.c;c.globalAlpha=(alpha==null?1:alpha)*0.8;c.fill();c.globalAlpha=alpha==null?1:alpha;c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=1.5;c.stroke();c.restore()}
+    c.restore();
+  }
+  c.restore();
+}
+
+// HUDの帯（スコア・空気バー）の上に来た宝箱・風船・泡・輪は、空の色をうすく重ねて透かす（スコアの数字を必ず読めるように）
+function drawHudVeil(){
+  const hb=Math.min(SURF-6,84);
+  const g=ctx.createLinearGradient(0,0,0,SURF);g.addColorStop(0,'#6cc8f5');g.addColorStop(1,'#d2f3ff');
+  // 下のふちは2段にして、境目の線が目立たないように
+  ctx.save();ctx.fillStyle=g;ctx.globalAlpha=0.82;ctx.fillRect(-12,-12,W+24,hb+4);ctx.globalAlpha=0.34;ctx.fillRect(-12,hb-8,W+24,8);ctx.restore();
+}
+function drawHUD(){
+  ctx.textAlign='left';ctx.font='bold 25px sans-serif';
+  {const sp=G.scP||0,s=1+sp*0.28;ctx.save();ctx.translate(12,29);ctx.scale(s,s);
+    {ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='rgba(255,255,255,'+Math.max(0.55,sp*0.9).toFixed(2)+')';ctx.strokeText((G.dScore!=null?G.dScore:G.score).toLocaleString(),0,0)}
+    ctx.fillStyle=sp>0.05?'#c07000':'#0b3a5c';ctx.fillText((G.dScore!=null?G.dScore:G.score).toLocaleString(),0,0);ctx.restore()}
+  ctx.fillStyle='#0b3a5c';ctx.font='bold '+(W<360?15:16)+'px sans-serif';
+  // 「最高」は記録があるときだけ（はじめてのプレイはスコアと同じ数字が並ぶだけなので省く＝上部の文字を減らす）
+  if(G.mode==='one'){if(bestOne>0)ctx.fillText('最高 '+bestOne.toLocaleString(),12,48)}
+  else{const bb=G.mode==='ta'?bestTA:best;if(bb>0)ctx.fillText('最高 '+Math.max(bb,G.score).toLocaleString(),12,48)}
+  const HR=W-104;
+  if(G.mode==='one'){ctx.textAlign='right';ctx.font='bold 15px sans-serif';ctx.fillText('使った空気 '+Math.floor(G.maxAir-G.air),HR,24);ctx.font='bold 13px sans-serif';ctx.fillText('残り空気×100点',HR,44)}
+  else{
+  if(G.mode==='ta'){const tl=Math.ceil(G.timeLeft),hurry=G.timeLeft<=10;ctx.textAlign='center';ctx.font='bold '+(hurry?24:20)+'px sans-serif';
+    const sc=hurry?1+Math.max(0,(G.timeLeft%1)-0.7)*1.2:1;ctx.save();ctx.translate(Math.min(W*0.52,HR-92),30);ctx.scale(sc,sc);ctx.fillStyle=hurry?'#d0204a':'#0b3a5c';ctx.fillText('⏱'+tl,0,0);ctx.restore();ctx.fillStyle='#0b3a5c'}
+  ctx.textAlign='right';ctx.font='bold 18px sans-serif';
+  ctx.fillText('📦 '+G.lifted+'箱',HR,26);
+  // コンボは空気バーの右はしの札にまとめる（上部の文字の段を減らす）。残り時間は光る宝箱のまわりの輪＋札の下線
+  }
+  // 空気
+  const bx=12,by=58,bw=W-24,bh=20;
+  ctx.fillStyle='rgba(11,58,92,.45)';rr(bx,by,bw,bh,10);ctx.fill();
+  const a=Math.max(0,G.air)/G.maxAir,low=G.air<25;
+  const fv=G.fever>0;
+  ctx.fillStyle=fv?'hsl('+Math.floor(G.t*200)%360+',90%,60%)':(low?(Math.floor(G.t*6)%2?'#ff4060':'#ff9aa8'):'#2fd0ff');rr(bx,by,Math.max(0,bw*a),bh,10);ctx.fill();
+  // 空気が回復した瞬間、バーが白く光る（回復した手ごたえ）
+  if(G.pAir!=null&&G.air>G.pAir+0.5)G.airUpT=G.t;G.pAir=G.air;
+  if(G.airUpT!=null&&G.t-G.airUpT<0.6&&G.t>=G.airUpT){const k=1-(G.t-G.airUpT)/0.6;ctx.save();ctx.shadowColor='#bfffe0';ctx.shadowBlur=lowQ?0:14*k;ctx.strokeStyle='rgba(220,255,240,'+(0.9*k).toFixed(2)+')';ctx.lineWidth=2+2*k;rr(bx,by,bw,bh,10);ctx.stroke();ctx.restore()}
+  ctx.font='bold 16px sans-serif';ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,30,60,.6)';
+  const at='空気 '+Math.ceil(G.air)+(fv?'  🌈泡タダ '+G.fever.toFixed(1):(low?'  あぶない！':(G.tideOn?'  🌊':'')));ctx.strokeText(at,bx+8,by+15);ctx.fillStyle='#fff';ctx.fillText(at,bx+8,by+15);
+  // ぴったり連続中（1回目は宝箱の上の「ぴったり浮上！」だけで伝える。常時の帯は2連続から・短く）
+  if(G.mode!=='one'&&G.pstreak>=2&&!(G.fever>0)&&G.grace==null){ctx.textAlign='left';ctx.font='bold 14px sans-serif';const pm=Math.min(2.5,1.5+0.25*G.pstreak),ps='🎯ぴったり'+G.pstreak+'連続 ×'+pm;ctx.strokeText(ps,bx+4,by+40);ctx.fillStyle='#9fffbf';ctx.fillText(ps,bx+4,by+40)}
+  // ハイスコアまであと少し
+  // （小さい画面で「ぴったり連続」と並ぶときは出さない＝重なり防止）
+  if(G.mode!=='one'&&!G.beatBest&&G.score>0&&state!=='over'&&!(W<360&&G.pstreak>=2&&!(G.fever>0)&&G.grace==null)){const bs=G.mode==='ta'?bestTA:best,rest=bs-G.score;
+    if(bs>0&&rest>0&&rest<=Math.max(1000,bs*0.3)){ctx.textAlign='right';ctx.font='bold 13px sans-serif';const s3='🏆ベストまで あと'+rest.toLocaleString();ctx.strokeText(s3,bx+bw-4,by+40);ctx.fillStyle=rest<300&&Math.floor(G.t*4)%2?'#fff':'#ffe27a';ctx.fillText(s3,bx+bw-4,by+40)}}
+  // 深さ（バーの右側）
+  // 浅瀬では出さない（深海・海溝に入ってから倍率つきで出す＝上部の文字を減らす）
+  const cmbOn=G.mode!=='one'&&G.combo>1&&G.t-G.lastLift<CW&&state!=='over';
+  if(cmbOn){const cs='🔥'+G.combo+(W<360?'':'コンボ')+' ×'+(1+(G.combo-1)*0.5).toFixed(1);ctx.font='bold 14px sans-serif';ctx.textAlign='right';
+    const tw=ctx.measureText(cs).width+16,px=bx+bw-tw-2,rem=Math.max(0,Math.min(1,1-(G.t-G.lastLift)/CW)),pp=G.t-G.lastLift<0.45?1+(0.45-(G.t-G.lastLift))*0.7:1;
+    ctx.save();ctx.translate(px+tw,by+bh/2);ctx.scale(pp,pp);ctx.translate(-(px+tw),-(by+bh/2));
+    if(pp>1.01){ctx.fillStyle='rgba(255,140,190,'+((pp-1)*1.6).toFixed(2)+')';rr(px-6,by-5,tw+12,bh+10,14);ctx.fill()}
+    ctx.fillStyle='#d0306a';rr(px,by+1,tw,bh-2,9);ctx.fill();ctx.strokeStyle='rgba(255,220,240,.9)';ctx.lineWidth=1.5;rr(px,by+1,tw,bh-2,9);ctx.stroke();
+    ctx.fillStyle=rem<0.3&&Math.floor(G.t*6)%2?'#ffd0e0':'#fff';ctx.fillText(cs,px+tw-8,by+15);
+    ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(px+8,by+bh-4,(tw-16)*rem,2);ctx.restore()}
+  if(G.mode!=='one'&&stageOf()>0&&!cmbOn){const st=stageOf();ctx.textAlign='right';const s2='📍'+STG[st].n+(st?' ×'+STG[st].mul:'');ctx.strokeText(s2,bx+bw-8,by+15);ctx.fillStyle=st===2?'#ffb0ff':(st===1?'#b0e0ff':'#fff');ctx.fillText(s2,bx+bw-8,by+15)}
+}
+// 「ここで押せば届く」場所：泡がはずれたとき／はずれる位置で長押ししている間だけ、宝箱の横〜下をうすく光らせる（文字なし・指マーク）
+function drawReachZone(){
+  let a=0;const mt=G.t-G.missT;if(mt<2.2)a=mt<1.6?1:(2.2-mt)/0.6;
+  for(const k in G.held){const b=G.held[k];if(b&&!b.dead&&b.pred&&!b.pred.c&&b.r>=10)a=Math.max(a,0.85)}
+  if(a<=0)return;
+  ctx.save();
+  for(const c of G.chests){if(c.state!=='live'||c.drop)continue;
+    const zw=c.T.w/2+46,x0=Math.max(4,c.x-zw),x1=Math.min(W-4,c.x+zw),y0=Math.max(SURF+20,c.y-c.T.h/2-6),y1=Math.min(BED+4,c.y+c.T.h/2+190);if(y1-y0<20)continue;
+    const p=0.55+0.45*Math.sin(G.t*6),hc=c.hc||'#5affc8';
+    ctx.globalAlpha=a*0.16*p;ctx.fillStyle=hc;rr(x0,y0,x1-x0,y1-y0,14);ctx.fill();
+    ctx.globalAlpha=a*0.85;ctx.strokeStyle=hc;ctx.lineWidth=2.5;ctx.setLineDash([7,6]);ctx.lineDashOffset=-G.t*20;rr(x0,y0,x1-x0,y1-y0,14);ctx.stroke();ctx.setLineDash([]);
+    // 宝箱の横（空いているほう）に、上向きの矢印つきの指マーク
+    const sx=c.x<W/2?1:-1,fx=Math.max(x0+16,Math.min(x1-16,c.x+sx*(c.T.w/2+24))),fy=Math.min(y1-18,c.y+6)+Math.sin(G.t*6)*3;
+    ctx.globalAlpha=a;ctx.font='22px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('👆',fx,fy);ctx.textBaseline='alphabetic';
+  }
+  ctx.restore();
+}
+// 1箱目を上げるまで：宝箱の上から海面へ、うすい矢印が流れる（「ここまで上げる」を文字なしで。空いた上半分も使う）
+function drawGoalPath(){
+  // 1発目までは案内の1ブロックに集中させる（矢印は1発目のあとから）
+  if(G.mode==='one'||G.lifted>0||G.grace!=null||G.blown===0)return;
+  const c=G.chests.find(c=>c.state==='live');if(!c)return;
+  if(buoy(c)/WT(c)>=1||(!c.drop&&c.y<BED-c.T.h/2-30))return;
+  const gy=c.gY!=null&&!c.drop?c.gY:BED-c.T.h-14;
+  const bot=G.blown===0?Math.max(SURF+46,gy-42-54-10)-10:gy-54,top=SURF+76;
+  if(bot-top<60)return;
+  const fa=Math.min(1,G.t*0.8)*(G.blown===0?0.55:0.4),sp=36,off=(G.t*42)%sp,x=c.x;
+  ctx.save();ctx.strokeStyle='#fff3b0';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round';
+  for(let y=bot-off;y>top;y-=sp){
+    // 下から上へ流れながら、両端ではふわっと消える
+    const e=Math.min(1,(bot-y)/40,(y-top)/50);if(e<=0)continue;
+    ctx.globalAlpha=fa*e;ctx.beginPath();ctx.moveTo(x-11,y+7);ctx.lineTo(x,y-4);ctx.lineTo(x+11,y+7);ctx.stroke();
+  }
+  ctx.restore();
+}
+// 最初の数秒だけ出す操作ヒント
+function drawHint(){
+  if(G.blown===0){
+    // 最初は1行だけ（👆長押し → ✋離す）。くわしい説明は1発目のあとに上の帯で
+    // 案内は宝箱のすぐ上に小さめに出し、しっぽで宝箱を指す（長押し→離すが宝箱の上で完結して見える）
+    // 落ちてくる途中の箱も、着地する位置を先回りして案内を出す（開始直後に案内だけ画面の真ん中に浮かないように）
+    const live=G.chests.find(c=>c.state==='live');
+    // パネルは文字の幅ぴったりに（大きすぎて宝箱より目立たないように）
+    // 宝箱の上に出す文字はこの1ブロックだけ（「ここに泡を！」札は1発目のあとだけ）
+    // 文字は「👆長押し → ✋離す」の1行だけ。下の指アニメと同じタイミングで、いまの手順が光る
+    const S1='👆長押し',S2='✋離す',SA='→';ctx.font='bold 20px sans-serif';const w1=ctx.measureText(S1).width,w2=ctx.measureText(S2).width,wa=ctx.measureText(SA).width+16;
+    const pw=Math.min(W-16,w1+w2+wa+34),ph=40,pz=1+Math.sin(G.t*5)*0.03,kk=(G.t*0.8)%1,rel=kk>=0.75;
+    let py=H*0.56-40,tx=W/2,ly=0;
+    // 落下中は「着地後の位置」と「今のゲージの位置」の高いほうに合わせる
+    if(live){ly=live.drop?BED-live.T.h/2:live.y;let gy=live.gY!=null&&!live.drop?live.gY:ly-live.T.h/2-14;if(live.drop&&live.gY!=null)gy=Math.min(gy,live.gY);py=Math.max(SURF+46,gy-ph-18);tx=live.x}
+    const px=Math.max(10,Math.min(W-10-pw,tx-pw/2));
+    ctx.save();ctx.translate(px+pw/2,py+ph);ctx.scale(pz,pz);ctx.translate(-(px+pw/2),-(py+ph));
+    ctx.fillStyle='rgba(3,25,50,.9)';rr(px,py,pw,ph,14);ctx.fill();ctx.strokeStyle='#ffe27a';ctx.lineWidth=2.5;rr(px,py,pw,ph,14);ctx.stroke();
+    if(live){const kx=Math.max(px+18,Math.min(px+pw-18,tx));ctx.fillStyle='#ffe27a';ctx.beginPath();ctx.moveTo(kx-9,py+ph);ctx.lineTo(kx+9,py+ph);ctx.lineTo(kx,py+ph+10);ctx.closePath();ctx.fill()}
+    {const sc=Math.min(1,(pw-34)/(w1+w2+wa)),x0=px+pw/2-(w1+w2+wa)*sc/2,yy=py+27;ctx.save();ctx.translate(x0,yy);ctx.scale(sc,sc);ctx.textAlign='left';ctx.font='bold 20px sans-serif';
+      ctx.fillStyle=rel?'rgba(255,255,255,.45)':'#ffe27a';ctx.fillText(S1,0,0);
+      ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText(SA,w1+8,0);
+      ctx.fillStyle=rel?'#6bff9a':'rgba(255,255,255,.45)';ctx.fillText(S2,w1+wa,0);ctx.restore()}
+    ctx.restore();
+    // 指アニメ：押している間は泡がふくらみ、離すと泡が宝箱へすっと動いてくっつく
+    // 落下中も着地する位置の横で見せる（静止画でも「箱の横を押す」と分かるように、押す場所の点線の輪はずっと出す）
+    if(live){const sd=live.x+live.T.w/2+28>W-10?-1:1,fx0=live.x+sd*(live.T.w/2+24),fy0=Math.min(ly+4,BED-34),k=kk,r=10+Math.min(1,k*1.4)*16;
+      const m=rel?Math.min(1,(k-0.75)/0.2):0,fx=fx0-sd*m*10,fy=fy0-m*16;
+      ctx.save();ctx.globalAlpha=0.55+0.3*Math.sin(G.t*5);ctx.setLineDash([5,4]);ctx.strokeStyle='#ffe27a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(fx0,fy0,30,0,6.29);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+      ctx.globalAlpha=rel?Math.max(0,1-Math.max(0,k-0.9)*10):0.9;drawBubble(fx,fy,r,ctx.globalAlpha,0);
+      if(!rel){ctx.strokeStyle='#ffe27a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(fx,fy,r+6,0,6.29);ctx.stroke()}
+      // 指のマーク：押している間は👆（黄色い輪）、離したら✋が少し下へ離れる
+      ctx.globalAlpha=0.95;ctx.font='20px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(rel?'✋':'👆',fx0+2,Math.min(BED-4,fy0+r+18+m*6));ctx.globalAlpha=1}
+  }else if(G.lifted===0&&G.t<60&&G.mode!=='one'){
+    // 案内はHUDのすぐ下に1本だけ（宝箱のゲージや%の文字、くっついた泡と重ならない）。
+    // 宝箱が浮き始めたら消す（浮いている箱のゲージが読めるように）
+    let tr=-1,up=false;for(const c of G.chests){if(c.state!=='live')continue;if(!c.drop){const r=buoy(c)/WT(c);if(r>tr)tr=r;if(r>=1||c.y<BED-c.T.h/2-30)up=true}}
+    const longT=G.tiny>=3&&!G.bigOnce&&G.t-G.tinyT<5; // ちょんちょんタップの人へ（5秒で消える）
+    if(!up&&tr>=0){const s=longT?'👆 長く押すと大きい泡に！':(tr>0.02?'ゲージ100%で浮く！「うく！」で離そう':'点線の先の宝箱に泡がくっつくよ');
+      topHint(s,'',longT?'#fff':'#ffe27a')}
+  }
+  else if(G.lowHint!=null&&G.t-G.lowHint<3.5&&G.air>0&&G.grace==null&&!(G.fever>0)){
+    topHint('💨 空気ピンチ！宝箱を上げると回復','','#ffb0bc')}
+  else if(G.mode!=='one'&&plays<3&&G.fevers===0&&G.lifted>=1&&G.lifted<=2&&G.combo<3&&G.t-G.lastLift>1.2&&G.t-G.lastLift<(G.lifted<=1?CW-1:4)&&G.comboTgt){
+    topHint('🔥 光る箱を'+CW+'秒で上げるとコンボ','','#ffc0dc')}
+  // はじきは慣れてから（4箱目以降、まだ一度もはじいていない人に）
+  else if(G.mode!=='one'&&G.lifted>=4&&G.lifted<=12&&!G.flicks&&G.t-G.lastLift>0.8&&G.t-G.lastLift<4&&!(G.fever>0)){
+    topHint('👆 長押しのまま横にはじくと泡が横へ','','#bfe8ff')}
+  // しばらく何もしていない人へ：ねらい目の宝箱の横で泡がふくらむ見本を出す（文字は増やさない）
+  const idle=G.t-(G.lastTap||0);
+  if(G.blown>0&&G.air>0&&idle>5&&!Object.keys(G.held).length){
+    let tc=G.comboTgt,tr=-1;
+    if(!tc){for(const c of G.chests){if(c.state!=='live'||c.drop)continue;const r=buoy(c)/WT(c);if(r>=1)continue;if(r>tr){tr=r;tc=c}}}
+    if(tc){const fx=tc.x+tc.T.w/2+28>W-10?tc.x-tc.T.w/2-24:tc.x+tc.T.w/2+24,fy=Math.min(BED-30,tc.y+4),k=(G.t*0.8)%1,r=6+Math.min(1,k*1.4)*20;
+      const fa=Math.min(1,(idle-5)*1.5)*(k<0.75?0.8:Math.max(0,(1-k)*3.2));
+      ctx.save();ctx.globalAlpha=fa;drawBubble(fx,fy,r,fa,0);
+      ctx.globalAlpha=fa;ctx.strokeStyle='#ffe27a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(fx,fy,r+6,0,6.29);ctx.stroke();
+      ctx.font='20px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('👆',fx+2,fy+r+18);ctx.restore()}
+  }
+}
+// いま操作している宝箱（海に2つ以上あるときだけ）：ねらい中の箱 → コンボのねらい目 → さっき泡をつけた箱 → いちばん浮きそうな箱
+function focusChest(){
+  if(!G||!G.chests)return null;
+  if(G.fcT===G.t)return G.fcF;
+  let f=null,n=0;for(const c of G.chests)if(c.state==='live'&&!c.drop&&buoy(c)/WT(c)<1)n++;
+  if(n>=2){
+    for(const k in G.held){const b=G.held[k];if(b&&!b.dead&&b.pred&&b.pred.c){f=b.pred.c;break}}
+    if(!f&&G.comboTgt&&G.comboTgt.state==='live')f=G.comboTgt;
+    if(!f&&G.gainC&&G.gainC.state==='live'&&!G.gainC.drop&&buoy(G.gainC)/WT(G.gainC)<1)f=G.gainC;
+    if(!f){let tr=-1;for(const c of G.chests){if(c.state!=='live'||c.drop)continue;const r=buoy(c)/WT(c);if(r>=1)continue;if(r>tr){tr=r;f=c}}}
+  }
+  G.fcT=G.t;G.fcF=f;return f}
+// コンボ受付中：次にいちばん浮きそうな宝箱をうしろから光らせ、残り時間を箱のまわりの輪で見せる（文字は増やさない）
+function drawComboGlow(){
+  G.comboTgt=null;
+  if(state!=='play'||G.mode==='one'||G.lifted<1)return;
+  const left=CW-(G.t-G.lastLift);if(left<=0)return;
+  let tc=null,tr=-1;for(const c of G.chests){if(c.state!=='live'||c.drop)continue;const r=buoy(c)/WT(c);if(r>=1)continue;if(r>tr){tr=r;tc=c}}
+  if(!tc)return;G.comboTgt=tc;
+  const k=left/CW,urgent=k<0.3,p=0.5+0.5*Math.sin(G.t*(urgent?16:6)),w=tc.T.w,h=tc.T.h,col=urgent?'255,70,100':'255,130,200';
+  ctx.save();ctx.translate(tc.x,tc.y);ctx.rotate(tc.ang||0);
+  const g=ctx.createRadialGradient(0,0,h*0.25,0,0,w*0.8);g.addColorStop(0,'rgba('+col+','+(0.3+0.2*p)+')');g.addColorStop(1,'rgba('+col+',0)');
+  ctx.fillStyle=g;ctx.fillRect(-w,-w,w*2,w*2);
+  const rx=w/2+9,ry=h/2+5;
+  ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,6.29);ctx.stroke();
+  ctx.strokeStyle='rgba('+col+','+(0.65+0.3*p)+')';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,-Math.PI/2,-Math.PI/2+6.283*k);ctx.stroke();ctx.lineCap='butt';
+  ctx.restore()}
+// HUDのすぐ下に出す、背景つきの小さな案内
+function topHint(s1,s2,c1){
+  if(toastBusy)return;
+  // 宝石の札（HUDのすぐ下）が出ている間は案内帯を待たせる（同じ高さで重なるため）
+  if(G.banner&&G.banner.pw&&G.banner.t>0)return;
+  G.hintNow=true;
+  // 実績のお知らせ（画面上部）と重ならないよう、出ている間は下へ
+  const y=(G.grace!=null?150:126)+(toastBusy?48:0);ctx.textAlign='center';
+  if(!s2){ // 1行だけ・大きめの文字で（泡や魚と重なる面積を小さく）
+    let fs=17;ctx.font='bold '+fs+'px sans-serif';while(fs>13&&ctx.measureText(s1).width>W-40){fs--;ctx.font='bold '+fs+'px sans-serif'}
+    const tw=Math.min(W-12,ctx.measureText(s1).width+28);ctx.globalAlpha=0.94;ctx.fillStyle='rgba(3,25,50,.85)';rr(W/2-tw/2,y-18,tw,32,16);ctx.fill();
+    ctx.fillStyle=c1;ctx.fillText(s1,W/2,y+4);ctx.globalAlpha=1;return}
+  ctx.font='bold 14px sans-serif';const w1=ctx.measureText(s1).width;ctx.font='bold 13px sans-serif';
+  const tw=Math.min(W-12,Math.max(w1,ctx.measureText(s2).width)+24);
+  ctx.globalAlpha=0.92;ctx.fillStyle='rgba(3,25,50,.82)';rr(W/2-tw/2,y-18,tw,46,12);ctx.fill();
+  ctx.font='bold 14px sans-serif';ctx.fillStyle=c1;ctx.fillText(s1,W/2,y);ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff27a';ctx.fillText(s2,W/2,y+19);ctx.globalAlpha=1}
+
+// おねがい（画面下の砂の上に3つ並べる）
+function drawMis(){
+  if(G.misT==null)return;
+  const n=G.mis.length,gap=6,cw=(W-24-gap*(n-1))/n,ch=38,ms=G.t-G.misT,slide=Math.max(0,1-ms*3),y0=H-ch-6+slide*(ch+10);
+  // 登場直後の案内：チップの列と同じ場所に1枚の札で出して、そのあと3つのチップに分かれる（海底の宝箱にかぶらない）
+  const annT=2.6,annA=state==='play'?Math.max(0,Math.min(1,(annT-ms)*4)):0;
+  // 泡をふくらませている指が近いときは薄くする
+  let near=false;for(const k in G.held){const b=G.held[k];if(b&&!b.dead&&b.y>y0-70)near=true}
+  if(annA>0){ctx.globalAlpha=annA*(near?0.5:1);ctx.fillStyle='rgba(3,25,50,.9)';rr(12,y0,W-24,ch,10);ctx.fill();
+    ctx.strokeStyle='#ffe27a';ctx.lineWidth=2;rr(12,y0,W-24,ch,10);ctx.stroke();ctx.textAlign='center';
+    let fs=14;ctx.font='bold '+fs+'px sans-serif';const s1='🙏 おねがい登場！',s2='かなえると 空気+5・真珠';
+    ctx.fillStyle='#ffe27a';ctx.fillText(s1,W/2,y0+16);fs=12;ctx.font='bold '+fs+'px sans-serif';ctx.fillStyle='#d8f2ff';ctx.fillText(s2,W/2,y0+32);ctx.globalAlpha=1}
+  if(annA>=1)return;
+  const baseA=(near?0.35:1)*(state==='play'?Math.min(1,Math.max(0,(ms-annT+0.25)*4)):1);
+  for(let i=0;i<n;i++){const o=G.mis[i],x=12+i*(cw+gap);
+    ctx.globalAlpha=o.fl>0&&ms>annT?1:baseA;
+    const v=Math.min(o.n,o.m.f(G)),k=o.done?1:v/o.n;
+    ctx.save();
+    if(o.fl>0){const s=1+Math.sin(o.fl*12)*0.08*Math.min(1,o.fl);ctx.translate(x+cw/2,y0+ch/2);ctx.scale(s,s);ctx.translate(-(x+cw/2),-(y0+ch/2))}
+    ctx.fillStyle=o.done?'rgba(255,214,90,.92)':'rgba(3,25,50,.68)';rr(x,y0,cw,ch,9);ctx.fill();
+    if(o.fl>0){ctx.strokeStyle='rgba(255,255,255,'+Math.min(1,o.fl)+')';ctx.lineWidth=3;rr(x,y0,cw,ch,9);ctx.stroke()}
+    ctx.textAlign='center';let fs=15;ctx.font='bold '+fs+'px sans-serif';
+    const lab=(o.done?'✅':'')+o.s;while(fs>11&&ctx.measureText(lab).width>cw-8){fs--;ctx.font='bold '+fs+'px sans-serif'}
+    ctx.fillStyle=o.done?'#4a2a00':'#fff';ctx.fillText(lab,x+cw/2,y0+16);
+    if(o.done){let ds=o.fl>0?'空気+5 真珠+8':'達成！',dfs=13;ctx.font='bold '+dfs+'px sans-serif';while(dfs>10&&ctx.measureText(ds).width>cw-6){dfs--;ctx.font='bold '+dfs+'px sans-serif'}ctx.fillText(ds,x+cw/2,y0+32)}
+    else{const big=o.n>=100,num=big?Math.floor(k*100)+'%':v+'/'+o.n;ctx.font='bold 13px sans-serif';const nw=ctx.measureText(num).width,bw=Math.max(10,cw-16-nw-6);
+      ctx.fillStyle='rgba(255,255,255,.22)';rr(x+8,y0+24,bw,7,3);ctx.fill();if(k>0){ctx.fillStyle='#7df9ff';rr(x+8,y0+24,Math.max(6,bw*k),7,3);ctx.fill()}
+      ctx.textAlign='right';ctx.fillStyle='#bfe8ff';ctx.fillText(num,x+cw-8,y0+32)}
+    ctx.restore()}
+  ctx.globalAlpha=1;
+}
+function drawBanner(){
+  const b=G.banner;if(!b)return;
+  // 宝石の札：HUDのすぐ下に小さく（開いた宝箱と反対側に寄せて、宝箱・ゲージ・得点の文字にかぶらない）
+  if(b.g!=null&&b.pw){const g=GEMS[b.g],x=b.px-b.pw/2,y=b.py-b.ph/2;
+    // 札は不透明のまま出して、消えるときは一瞬で（半透明の札がほかの絵と重なって読みにくくならないように）
+    // 半透明の時間をなくす：出るときは不透明のまま小さく→ポン、消えるときは最後の0.12秒で縦につぶれて消える（うすい札が写りこまない）
+    if(b.t<0.02)return;
+    const a=1;
+    const sc=Math.min(1,0.75+(b.T0-b.t)*2.5),sy=Math.min(1,b.t/0.12);
+    ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,a));ctx.translate(b.px,b.py);ctx.scale(sc,sc*sy);ctx.translate(-b.px,-b.py);
+    const rc=g.r===2?'#ff7ad9':(g.r===1?'#7df9ff':'rgba(255,255,255,.55)');
+    ctx.fillStyle='#04203e';rr(x,y,b.pw,b.ph,b.ph/2);ctx.fill();ctx.strokeStyle=rc;ctx.lineWidth=2;rr(x,y,b.pw,b.ph,b.ph/2);ctx.stroke();
+    ctx.save();ctx.translate(x+17,b.py);ctx.rotate(G.t*1.5);poly(ctx,g.s,9);ctx.fillStyle=g.c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
+    const tag=b.isNew?'NEW':('×'+(gemCount[b.g]||1));ctx.font='bold 12px sans-serif';const tw=ctx.measureText(tag).width+12;
+    ctx.fillStyle=b.isNew?'#ff7ad9':'rgba(255,255,255,.2)';rr(x+b.pw-tw-6,b.py-9,tw,18,9);ctx.fill();
+    ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(tag,x+b.pw-6-tw/2,b.py+4.5);
+    ctx.textAlign='left';ctx.font='bold 15px sans-serif';ctx.fillStyle=g.r===2?'#ff9ae4':(g.r===1?'#9ffbff':'#fff');
+    ctx.fillText(g.n,x+31,b.py+5.5,Math.max(20,b.pw-tw-46));
+    ctx.restore();return}
+  let a=Math.min(1,b.t*2,(2.6-b.t)*5+0.2);
+  const y=bannerY();
+  // 宝石の帯の裏に宝箱やふくらませ中の泡があるときは、帯を薄くして見えるように
+  if(b.g!=null){let hid=false;for(const c of G.chests)if(c.state==='live'&&Math.abs(c.y-y)<c.T.h/2+40)hid=true;
+    for(const k in G.held){const hb=G.held[k];if(hb&&!hb.dead&&Math.abs(hb.y-y)<hb.r+40)hid=true}
+    b.dim=(b.dim||0)+((hid?1:0)-(b.dim||0))*0.2;a*=1-b.dim*0.6}
+  ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,a));
+  if(b.one){ctx.fillStyle='rgba(20,70,30,.8)';ctx.fillRect(0,y-30,W,60);ctx.fillStyle='#c8ffb0';ctx.font='bold 19px sans-serif';ctx.textAlign='center';ctx.fillText('⚖ ずっしり大箱（重さ13000）',W/2,y+2);ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';ctx.fillText('なるべく少ない空気で浮かせろ！',W/2,y+22);ctx.restore();return}
+  if(b.stage){const st=STG[b.stage];ctx.fillStyle=b.stage===2?'rgba(50,10,70,.85)':'rgba(5,20,70,.85)';ctx.fillRect(0,y-34,W,68);
+    ctx.fillStyle=b.stage===2?'#ff9af0':'#7df9ff';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('▼ '+st.n+'ゾーン 到達！',W/2,y);
+    ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';ctx.fillText(b.stage===2?'得点×1.5・⚡でんきクラゲの放電に注意！':'得点×'+st.mul+'・🏮アンコウにはでっかい泡を！',W/2,y+22);ctx.restore();return}
+  if(b.boss){ctx.fillStyle='rgba(120,0,30,.75)';ctx.fillRect(0,y-30,W,60);ctx.fillStyle='#ffe27a';ctx.font='bold 24px sans-serif';ctx.textAlign='center';ctx.fillText('⚠ 海底の大金庫 出現',W/2,y+2);ctx.font='bold 13px sans-serif';ctx.fillStyle='#fff';ctx.fillText('鎖つき！浮かせ続けて鎖をちぎれ！',W/2,y+22);ctx.restore();return}
+  const g=GEMS[b.g];
+  ctx.fillStyle='rgba(3,25,50,.86)';rr(W/2-150,y-34,300,68,14);ctx.fill();ctx.strokeStyle=g.r===2?'rgba(255,122,217,.8)':(g.r===1?'rgba(125,249,255,.7)':'rgba(255,255,255,.25)');ctx.lineWidth=2;rr(W/2-150,y-34,300,68,14);ctx.stroke();
+  ctx.save();ctx.translate(W/2-118,y);ctx.rotate(G.t*1.5);poly(ctx,g.s,16);ctx.fillStyle=g.c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+  ctx.textAlign='left';ctx.fillStyle=g.r===2?'#ff7ad9':(g.r===1?'#7df9ff':'#fff');ctx.font='bold 17px sans-serif';
+  ctx.fillText(g.n,W/2-92,y-6);
+  ctx.font='13px sans-serif';ctx.fillStyle='#cfefff';ctx.fillText(RARN[g.r]+(b.isNew?'  ★NEW！図鑑に登録':'  （'+gemCount[b.g]+'個目）'),W/2-92,y+14);
+  ctx.restore();
+}
+
+function render(){
+  const t=G?G.t:performance.now()/1000;
+  ctx.save();
+  if(G&&G.shake>0)ctx.translate((Math.random()-.5)*10*G.shake,(Math.random()-.5)*10*G.shake);
+  drawBG(t);
+  if(G){
+    G.hintUp=!!G.hintNow;G.hintNow=false;G.lbl=[];
+    if(G.streaks.length){ctx.strokeStyle='rgba(200,250,255,.35)';ctx.lineWidth=2;ctx.beginPath();for(const s of G.streaks){ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-Math.sign(s.v)*s.l,s.y)}ctx.stroke()}
+    for(const e of G.eels)drawEel(e);
+    for(const m of G.clams)drawClam(m);
+    drawComboGlow();
+    // タイトルの見本は、枠を先に描いてから宝箱・泡・札をまとめて大きめに描く（スマホ幅でも細かくならないように）
+    if(state==='title'){if(demoOn()){drawDemoFrame();const c=G.chests[0];if(c)demoT(c,()=>drawChest(c))}else tbClip(null)}
+    else{
+      // 最初の1発までは、宝箱のうしろをうすく照らすスポット（視線を宝箱へ）
+      // 落ちてくる途中から照らして、箱が着く前から視線を集める。照らす範囲もひとまわり大きく
+      if(state==='play'&&G.blown===0){const live=G.chests.find(c=>c.state==='live'&&(!c.drop||c.y>SURF+60));
+        if(live){const sr=Math.max(100,live.T.w*1.9),sg=ctx.createRadialGradient(live.x,live.y,10,live.x,live.y,sr);sg.addColorStop(0,'rgba(255,240,170,'+(0.3+Math.sin(G.t*4)*0.08).toFixed(3)+')');sg.addColorStop(1,'rgba(255,240,170,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(live.x,live.y,sr,0,6.29);ctx.fill()}}
+      if(state==='play')drawGoalPath();
+      if(state==='play')drawReachZone();
+      for(const c of G.chests)drawChest(c)}
+    if(state==='play')for(const k in G.held){const b=G.held[k];if(b&&!b.dead)drawAim(b)}
+    for(const b of G.bubs){
+      if(b.flick>0&&b.vx){const s=Math.sign(b.vx);ctx.globalAlpha=Math.min(1,b.flick*2)*0.6;ctx.strokeStyle='#e8fbff';ctx.lineWidth=2;ctx.beginPath();
+        for(let i=-1;i<=1;i++){const yy=b.y+i*b.r*0.5;ctx.moveTo(b.x-s*(b.r+4),yy);ctx.lineTo(b.x-s*(b.r+4+Math.abs(b.vx)*0.12*(1-Math.abs(i)*0.4)),yy)}ctx.stroke();ctx.globalAlpha=1}
+      // ふくらませ中の泡は、ねらっている宝箱の色に先に染まる（くっついた泡の色＝どの箱の分か、が見て分かる）
+      const aimC=(b.held&&state==='play'&&b.pred&&b.pred.c&&b.pred.c.hc)?b.pred.c.hc:null;
+      drawBubble(b.x,b.y,b.r,b.held?0.75+Math.sin(G.t*20)*0.15:1,b.sq,false,b.rb,aimC);
+      if(b.held){const mx=b.r>=MAXR;ctx.strokeStyle=mx?'#ffe27a':'rgba(255,255,255,.5)';ctx.lineWidth=mx?2.5:1.5;ctx.setLineDash(mx?[]:[3,4]);ctx.beginPath();ctx.arc(b.x,b.y,MAXR+2,0,6.29);ctx.stroke();ctx.setLineDash([]);
+        if(mx){ctx.fillStyle='#ffe27a';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText('MAX',b.x,b.y-MAXR-6)}}}
+    if(state==='title'&&G.chests[0]&&demoOn())demoT(G.chests[0],drawDemo);
+    for(const f of G.fish)drawFish(f);
+    for(const j of G.jels)drawJelly(j);
+    for(const a of G.angs)drawAngler(a);
+    if(G.rings)for(const g of G.rings){const k=g.t/g.dur;ctx.save();ctx.globalAlpha=(1-k)*0.9;ctx.strokeStyle='#ff3040';ctx.lineWidth=g.big?4:2.5;ctx.beginPath();ctx.arc(g.x,g.y,g.r*(1+k*(g.big?1.6:0.9)),0,6.29);ctx.stroke();
+      // 最初の1回だけ「×」のしるし（割られた！）
+      if(g.big){const s=10+k*6;ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(g.x-s,g.y-s);ctx.lineTo(g.x+s,g.y+s);ctx.moveTo(g.x+s,g.y-s);ctx.lineTo(g.x-s,g.y+s);ctx.stroke()}ctx.restore()}
+    for(const f of G.fx){const k=f.t/f.dur;drawKalei(ctx,f.x,f.y,f.R*(0.3+k*0.9),f.pieces,f.t*3,(1-k)*0.85)}
+    for(const p of G.parts){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.c;if(p.r<2.2)ctx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);else{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.29);ctx.fill()}}
+    ctx.globalAlpha=1;
+    for(const m of G.clams)drawClamLabel(m);
+    // 浮かぶ文字が宝箱やゲージ（箱の上60px）に重なるときは薄くして、箱と%が読めるように
+    for(const tx of G.texts){let hid=false;const tcy=tx.y-tx.size*0.35;
+      if(!tx.keep)for(const c of G.chests){if(c.state!=='live')continue;if(Math.abs(c.x-tx.x)<c.T.w/2+(tx.w||60)/2&&tcy>c.y-c.T.h/2-60&&tcy<c.y+c.T.h/2+8){hid=true;break}}
+      tx.dim=(tx.dim||0)+((hid?1:0)-(tx.dim||0))*0.25;
+      ctx.globalAlpha=Math.min(1,tx.life*3.5)*(1-tx.dim*0.6);ctx.font='bold '+(tx.pop?tx.size*(1+Math.max(0,tx.life-1.12)*1.6):tx.size).toFixed(1)+'px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,30,60,.8)';ctx.strokeText(tx.s,tx.x,tx.y,W-16);ctx.fillStyle=tx.c;ctx.fillText(tx.s,tx.x,tx.y,W-16)}
+    ctx.globalAlpha=1;
+    if(state==='play'||state==='over'||state==='pause'){drawHudVeil();drawHUD();if(G.mis)drawMis()}
+    drawBanner();
+    if(state==='play'&&!G.banner)drawHint();
+    if(G.bossFx>0){const a=Math.min(1,G.bossFx)*(0.35+Math.sin(G.t*12)*0.15);const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.25,W/2,H/2,Math.max(W,H)*0.7);g.addColorStop(0,'rgba(180,0,40,0)');g.addColorStop(1,'rgba(180,0,40,'+a+')');ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40)}
+    // 空気が少ないとき：画面のふちがうっすら赤く脈打つ（文字を増やさずにピンチを伝える）
+    if(state==='play'&&G.grace==null&&!(G.fever>0)&&G.air>0&&G.air<25&&G.mode!=='one'){const lk=(25-G.air)/25,a=(0.08+0.22*lk)*(0.6+0.4*Math.sin(G.t*(5+lk*5)));
+      const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.72);g.addColorStop(0,'rgba(200,0,40,0)');g.addColorStop(1,'rgba(200,0,40,'+Math.max(0,a).toFixed(3)+')');ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40)}
+    if(G.grace!=null&&state==='play'){const p=Math.max(0,1-((0.55-G.graceBeat)/0.55)*2.2);const a=0.3+p*0.3;const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.2,W/2,H/2,Math.max(W,H)*0.7);g.addColorStop(0,'rgba(120,0,20,0)');g.addColorStop(1,'rgba(120,0,20,'+a+')');ctx.fillStyle=g;ctx.fillRect(-20,-20,W+40,H+40);
+      ctx.textAlign='center';ctx.font='bold 17px sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(60,0,10,.8)';const s='💓 ラストブレス '+Math.max(0,G.grace).toFixed(1);ctx.strokeText(s,W/2,104);ctx.fillStyle='#ffb0c0';ctx.fillText(s,W/2,104)}
+    if(G.fever>0&&state==='play'){const h=Math.floor(G.t*200)%360,ea=Math.min(1,G.fever)*(0.55+0.25*Math.sin(G.t*10));
+      ctx.globalAlpha=ea;ctx.lineWidth=7;for(let i=0;i<4;i++){ctx.strokeStyle='hsl('+((h+i*90)%360)+',100%,65%)';ctx.beginPath();
+        if(i===0){ctx.moveTo(3,SURF);ctx.lineTo(W-3,SURF)}else if(i===1){ctx.moveTo(W-3,SURF);ctx.lineTo(W-3,H-3)}else if(i===2){ctx.moveTo(W-3,H-3);ctx.lineTo(3,H-3)}else{ctx.moveTo(3,H-3);ctx.lineTo(3,SURF)}ctx.stroke()}
+      ctx.globalAlpha=1}
+    if(G.flash>0){ctx.fillStyle='rgba(255,255,240,'+Math.min(0.8,G.flash*1.5)+')';ctx.fillRect(-20,-20,W+40,H+40)}
+    if(state==='over'){ctx.fillStyle='rgba(0,0,0,'+Math.min(0.5,G.overT*0.4)+')';ctx.fillRect(0,0,W,H);const er=G.endReason,oy=H*0.45;
+      // 大きな文字がポンと出てくる（縁取りつきで海の上でも読める）
+      {const k=Math.min(1,G.overT/0.35),sc=k<1?0.6+0.4*k+0.25*Math.sin(k*Math.PI):1;
+        ctx.save();ctx.translate(W/2,oy);ctx.scale(sc,sc);ctx.globalAlpha=Math.min(1,k*2);ctx.font='bold 32px sans-serif';ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=6;ctx.strokeStyle='rgba(0,20,40,.9)';
+        const ts=er==='clear'?'サルベージ完了！':(er==='time'?'タイムアップ！':'空気切れ…');ctx.strokeText(ts,0,0);ctx.fillStyle=er==='clear'?'#6bff9a':(er==='time'?'#ffe27a':'#ff9aa8');ctx.fillText(ts,0,0);ctx.restore()}
+      const ns=nearText();if(ns&&G.overT>0.35){ctx.globalAlpha=Math.min(1,(G.overT-0.35)*4);ctx.textAlign='center';ctx.font='bold '+(W<360?15:17)+'px sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,20,40,.85)';ctx.strokeText(ns,W/2,oy+32,W-20);ctx.fillStyle='#fff';ctx.fillText(ns,W/2,oy+32,W-20);ctx.globalAlpha=1}
+      // 今回のスコアと「タップで結果へ」（すぐやり直したい人向けの早送りを見える形に）
+      if(G.overT>0.5){const yy=oy+(ns?70:48);ctx.globalAlpha=Math.min(1,(G.overT-0.5)*4);ctx.textAlign='center';ctx.font='bold 20px sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,20,40,.85)';
+        const pbO=G.mode==='ta'?bestTA:best,nbO=G.mode!=='one'&&pbO>0&&G.score>pbO;
+        const ss=(G.mode==='one'&&er!=='clear')?'':(nbO?'🏆 新記録 ':'スコア ')+G.score.toLocaleString();if(ss){if(nbO){const k2=1+0.05*Math.sin(G.overT*7);ctx.save();ctx.translate(W/2,yy);ctx.scale(k2,k2);ctx.shadowColor='#ffd060';ctx.shadowBlur=lowQ?0:14;ctx.strokeText(ss,0,0);ctx.fillStyle='#ffe27a';ctx.fillText(ss,0,0);ctx.restore()}else{ctx.strokeText(ss,W/2,yy);ctx.fillStyle='#ffe27a';ctx.fillText(ss,W/2,yy)}}ctx.globalAlpha=1;
+        if(G.overT>0.6&&!G.resShown){ctx.globalAlpha=0.55+0.45*Math.sin(G.overT*6);ctx.font='bold 16px sans-serif';const tt='タップで結果へ ▶';ctx.strokeText(tt,W/2,yy+(ss?30:0));ctx.fillStyle='#fff';ctx.fillText(tt,W/2,yy+(ss?30:0));ctx.globalAlpha=1}}}
+  }
+  ctx.restore();
+}
+
+// ---------- タイトル用デモ ----------
+function demoTick(dt){
+  // タイトル中は飾りの宝箱を浮かせておく
+  if(!G){newGame();spawnDemo()}
+  G.t+=dt;
+  const D=G.dm||(G.dm={ph:0,t:-0.6,n:0,g:0,b:null}),c0=G.chests[0];
+  for(const c of G.chests){if(!(c===c0&&D.ph>=2))c.y=dBed()-c.T.h/2;c.ang=Math.sin(G.t+c.x)*0.05;c.jig=Math.max(0,(c.jig||0)-dt*2.5);for(const a of c.bubs)a.sq=Math.max(0,a.sq-dt*2.2)}
+  for(const b of G.bubs){b.y-=(30+b.r*2)*dt;if(b.y<SURF)b.dead=true}
+  // 背景の泡は見本の枠の外から出す（見本と重ならないように）
+  if(Math.random()<dt*3){const F=demoBox(),sx=Math.random()*W,r=4+Math.random()*14;if((sx+r<F.x-6||sx-r>F.x+F.w+6)&&sx-r>0&&sx+r<W)G.bubs.push({x:sx,y:BED-10,r,ph:0,held:false})}
+  G.bubs=G.bubs.filter(b=>!b.dead);
+  for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;p.life-=dt}G.parts=G.parts.filter(p=>p.life>0);
+  if(c0)demoLift(c0,D,dt);
+}
+// タイトルの見本：長押し→泡がふくらむ→離す→くっつく→ゲージ100%で浮いて海面でパカッ（遊び方を見て分かるように）
+function demoPts(c){const w=c.T.w,h=c.T.h;return[{dx:w/2+9,dy:2,s:1},{dx:-w/2-9,dy:0,s:-1},{dx:w/2-4,dy:-h/2-9,s:1}]}
+function demoLift(c,D,dt){
+  D.t+=dt;const P=demoPts(c);if(D.pop>0)D.pop=Math.max(0,D.pop-dt*3);
+  if(D.ph===0){ // ふくらませ中
+    if(D.t<0){D.b=null;return}
+    const p=P[D.n],sx=c.x+p.dx+p.s*16,sy=c.y+p.dy+(demoK()>1?12:20); // 枠の下の端に泡と輪がかからない高さ（拡大時は少し上）
+    D.b={x:sx,y:sy,r:5+Math.min(1,D.t/0.9)*11,sx,sy};
+    if(D.t>=1.05){D.ph=1;D.t=0}
+  }else if(D.ph===1){ // 離して上へ→くっつく
+    const p=P[D.n],k=Math.min(1,D.t/0.32),b=D.b,tx=c.x+p.dx,ty=c.y+p.dy;
+    b.x=b.sx+(tx-b.sx)*k;b.y=b.sy+(ty-b.sy)*k*k;
+    if(k>=1){c.bubs.push({dx:p.dx,dy:p.dy,r:b.r,ph:Math.random()*6,sq:1});c.jig=1;D.b=null;D.g+=0.36;D.pop=1;D.n++;
+      if(D.n>=P.length){D.ph=2;D.t=0;c.vy=0}else{D.ph=0;D.t=-0.35}}
+  }else if(D.ph===2){ // 浮上
+    if(D.t>0.35){c.vy=Math.max(-150,(c.vy||0)-170*dt);c.y+=c.vy*dt}
+    if(c.y-c.T.h/2<=SURF+6){D.ph=3;D.t=0;c.state='open';c.openT=0;c.gem=Math.floor(Math.random()*GEMS.length);c.bubs=[];
+      for(let i=0;i<14;i++){const a=Math.random()*6.28,v=60+Math.random()*90;G.parts.push({x:c.x,y:c.y-10,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,life:0.9,max:0.9,c:i%2?'#ffe27a':'#fff',r:2+Math.random()*2,g:120})}}
+  }else{ // 開封→フェード→海底にもどってくり返し
+    c.openT+=dt;
+    if(D.t>2.1){c.state='demo';c.openT=0;c.gem=-1;c.vy=0;c.y=dBed()-c.T.h/2;D.ph=0;D.t=-0.9;D.n=0;D.g=0}
+  }
+}
+// 見本の枠（背景の飾りと見分けがつくように、点線の枠＋「見本」の札）
+// 枠の下は画面の端から32px以上あける（下が切れて見えないように・砂を見せる）
+// 見本の拡大率（縦に余裕のある画面だけ大きく。宝箱の底を支点にして上へ大きくする）
+// 背の低い画面（スマホの横向きなど）では、見本がタイトルの文字やボタンと重なるので出さない（CSSの下の余白も600px以上だけ）
+// タイトルのボタンが増えて（モード解放後など）見本の枠の「見本」札まで届くときも出さない（0.5秒ごとに確かめる）
+// 見本が出ている間はタイトルの「👆長押し → ✋離す」の帯を隠す（操作の説明を見本アニメ1つにまとめる。見本が出ない画面では帯で説明）
+function demoOn(){
+  const on=demoOn0();
+  try{const hw=$('howT');if(hw){const v=on?'none':'';if(hw.style.display!==v)hw.style.display=v}}catch(e){}
+  return on}
+// 拡大した見本は宝箱を少し上に置いて、箱の底と枠の下の線のあいだに「長押し…」札の余白をつくる（箱の下には砂の台）
+function dLift(){return demoK()>1?16:0}
+function dBed(){return BED-dLift()}
+function demoOn0(){
+  if(H<600)return false;try{if($('title').classList.contains('tight'))return false}catch(e){}if(!G)return true;
+  if(G.dmChk==null||G.t-G.dmChk>0.5||G.t<G.dmChk){G.dmChk=G.t;const was=G.dmOk!==false;
+    // ボタンの脈打ちで出たり消えたりしないよう、一度消したら余裕ができるまで消したまま
+    try{const el=$('title');if(el&&!el.classList.contains('hide')){let b=0;for(const ch of el.children){if(ch.id==='tbubs')continue;const r=ch.getBoundingClientRect();if(r.height>0)b=Math.max(b,r.bottom)}const F=demoBox();G.dmOk=b<F.y-(was?18:34)}}catch(e){G.dmOk=true}}
+  return G.dmOk!==false}
+// 縦に余裕があるほど大きく（高さ740px以上で最大1.4倍・700px以上で1.2倍・それ未満は等倍＝640px前後でも「もぐる」と重ならない）
+function demoK(){const m=H>=740?1.4:(H>=700?1.2:1);return Math.min(m,Math.max(1,(W-30)/230))}
+function demoT(c,fn){const k=demoK(),px=c.x,py=c.y+c.T.h/2;ctx.save();ctx.translate(px,py);ctx.scale(k,k);ctx.translate(-px,-py);fn();ctx.restore()}
+function demoBox(){const c=G.chests[0],h=c?c.T.h:42,k=demoK(),bw=Math.min(W-16,230*k),y0=dBed()-(h+72)*k-10,y1=Math.min(H-24,BED+32);return{x:W/2-bw/2,y:y0,w:bw,h:y1-y0}}
+// タイトルの背景の泡（#tbubs）は見本の枠の中を通らないよう、枠の形にくりぬく（枠の裏を通って見える）
+let tbK='';
+function tbClip(F){try{const el=$('tbubs');if(!el)return;let s='none';
+  if(F){const ox=parseFloat(cv.style.left)||0,iw=Math.ceil(window.innerWidth),ih=Math.ceil(window.innerHeight),x=Math.round(ox+F.x-4),y=Math.round(F.y-18),x2=Math.round(ox+F.x+F.w+4),y2=Math.round(F.y+F.h+4);
+    s='path(evenodd, "M0 0H'+iw+'V'+ih+'H0Z M'+x+' '+y+'H'+x2+'V'+y2+'H'+x+'Z")'}
+  if(s!==tbK){tbK=s;el.style.clipPath=s;el.style.webkitClipPath=s}}catch(e){}}
+function drawDemoFrame(){
+  const F=demoBox();tbClip(F);ctx.fillStyle='rgba(2,18,38,.55)';rr(F.x,F.y,F.w,F.h,16);ctx.fill();
+  ctx.setLineDash([8,5]);ctx.strokeStyle='rgba(255,226,122,.95)';ctx.lineWidth=2.5;rr(F.x,F.y,F.w,F.h,16);ctx.stroke();ctx.setLineDash([]);
+  // 少し上に置いた見本の宝箱の下に砂の台（浮いて見えないように）
+  {const L=dLift(),c=G.chests[0];if(L>0&&c){const rx=c.T.w*demoK()*0.62,cy=BED;ctx.fillStyle='#b89458';ctx.beginPath();ctx.moveTo(W/2-rx-14,cy);ctx.quadraticCurveTo(W/2-rx*0.7,cy-L-3,W/2,cy-L-3);ctx.quadraticCurveTo(W/2+rx*0.7,cy-L-3,W/2+rx+14,cy);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,240,200,.25)';ctx.beginPath();ctx.ellipse(W/2,cy-L-1,rx*0.8,3,0,0,6.29);ctx.fill()}}
+  // 札のまわりは枠の点線を切って、線と文字がくっついて見えないように（札は角から離して置く）
+  ctx.font='bold 14px sans-serif';ctx.textAlign='center';const ts='▶ 見本：あそびかた',tw=ctx.measureText(ts).width+18,lx=F.x+22+tw/2;
+  // 札の左右は点線を広めに切る（線が札にくっついてごちゃついて見えないように）
+  ctx.fillStyle='rgba(4,30,56,.98)';rr(lx-tw/2-13,F.y-15,tw+26,30,15);ctx.fill();
+  ctx.fillStyle='#ffe27a';rr(lx-tw/2,F.y-12,tw,24,12);ctx.fill();ctx.fillStyle='#4a2a00';ctx.fillText(ts,lx,F.y+5);
+  // 手順の目じるし（枠の左にたてに 👆→✋→⬆️→💎。いまの手順だけ光る。静止画でも順番が分かるように・文字なし）
+  // 光っていない手順も明るめの丸にして、暗い背景でも絵が読めるように
+  {const D=G.dm;if(D){const big=F.h>180,st=D.ph===0?(D.t<0&&D.n===0?-1:0):Math.min(3,D.ph),ic=['👆','✋','⬆️','💎'],x=F.x+32,y0=F.y+(big?47:38),sp=Math.min(43,(F.h-(big?86:72))/3),Ro=Math.min(20,sp*0.44),Rn=Math.min(23,Ro+2.5);
+    // 手順の列の下じき（太い帯にして、列としてまとまって見えるように。大きい枠では「見本」札の下から始める）
+    ctx.fillStyle='rgba(255,226,122,.18)';rr(x-29,y0-(big?27:24),58,sp*3+(big?54:48),29);ctx.fill();ctx.strokeStyle='rgba(255,226,122,.5)';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.textAlign='center';ctx.strokeStyle='rgba(255,226,122,.8)';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y0+sp*3);ctx.stroke();
+    for(let i=0;i<4;i++){const y=y0+i*sp,on=i===st,R=on?Rn:Ro;ctx.globalAlpha=1;
+      if(on&&!lowQ){ctx.fillStyle='rgba(255,226,122,.3)';ctx.beginPath();ctx.arc(x,y,R+5+Math.sin(G.t*6)*1.5,0,6.29);ctx.fill()}
+      ctx.fillStyle=on?'#ffe27a':'#4f9bd6';ctx.beginPath();ctx.arc(x,y,R,0,6.29);ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=on?3:2;ctx.stroke();
+      ctx.font=Math.round(R*1.15)+'px sans-serif';ctx.fillStyle='#fff';ctx.fillText(ic[i],x,y+R*0.4)}
+    ctx.globalAlpha=1}}}
+function drawDemo(){
+  const D=G.dm,c=G.chests[0];if(!D||!c)return;
+  const w=c.T.w,h=c.T.h;
+  ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,30,60,.8)';
+  if(D.ph<=2){ // ゲージ
+    const bw=Math.max(40,w*0.8),bx=c.x-bw/2,by=c.y-h/2-(D.n>=3?40:14),r=Math.min(1,D.g);
+    ctx.fillStyle='rgba(0,0,0,.45)';rr(bx-1,by-1,bw+2,7,3);ctx.fill();
+    if(r>0){ctx.fillStyle=D.g>=1?'#6bff9a':(D.g>0.7?'#ffe27a':'#7df9ff');rr(bx,by,bw*r,5,2.5);ctx.fill()}
+    const s=D.g>=1?'うく！':Math.round(D.g*100)+'%';ctx.font='bold '+(19+(D.pop||0)*5).toFixed(1)+'px sans-serif';
+    const tw=ctx.measureText(s).width+16;ctx.fillStyle='rgba(3,25,50,.88)';rr(c.x-tw/2,by-27,tw,25,12);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.5;rr(c.x-tw/2,by-27,tw,25,12);ctx.stroke();
+    ctx.fillStyle=D.g>=1?'#6bff9a':'#fff';ctx.fillText(s,c.x,by-8)}
+  if(D.b){const b=D.b;drawBubble(b.x,b.y,b.r,0.9,0);
+    if(D.ph===0){ctx.globalAlpha=0.85;ctx.strokeStyle='#ffe27a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.sx,b.sy,b.r+6,0,6.29);ctx.stroke();ctx.globalAlpha=1}
+    // 指のマーク：押している間は泡の上に指、離した瞬間に指が下へ抜ける（「押して離す」が絵で分かる）
+    const fk=D.ph===0?Math.min(1,D.t*5):(D.ph===1?Math.max(0,1-D.t*5):0);
+    if(fk>0){ctx.save();ctx.globalAlpha=fk;ctx.font='26px sans-serif';ctx.textAlign='center';ctx.fillText('👆',b.sx+2,Math.min(H-38,b.sy+20+(D.ph===1?D.t*30:Math.sin(G.t*10)*1.5)));ctx.restore()}}
+  // ひとことラベル（いま何をしているか）
+  let lb=null,lc='#ffe27a';
+  if(D.ph===0&&D.t>=0)lb='長押し…';else if(D.ph===1)lb='離す！';else if(D.ph===2){lb='100%で浮く！';lc='#6bff9a'}else if(D.ph===3&&D.t<1.4){lb='パカッ！';lc='#ffe27a'}
+  if(lb){const sm=demoK()>1;ctx.font=sm?'bold 13px sans-serif':'bold 15px sans-serif';const lo=sm?21:20;let ly=D.ph>=2?c.y+h/2+Math.min(21,lo):Math.min(H-40,c.y+h/2+lo); // 拡大時は札を上げて枠の下の線にかけない
+    // 「長押し…」「離す！」はふくらむ泡と反対側へずらす（泡と札が重ならないように）
+    const P=demoPts(c),pp=D.ph<=1?P[Math.min(D.n,P.length-1)]:null,ox=pp?-pp.s*28:0;
+    // 札の下の端が見本の枠の下の線から10px以上はなれるように（拡大の中心は箱の底なので、画面の座標から戻して計算）
+    // 拡大時は札を小さく（13px・高さ17px）して、宝箱の底と枠の下の線のあいだに収める
+    {const F=demoBox(),py=c.y+h/2;ly=Math.min(ly,py+(F.y+F.h-(sm?6:10)-py)/demoK()-(sm?4:5))}
+    // 札の左の端は手順アイコンの列から約30px以上はなす（見本は拡大して描くので、画面の座標から戻して計算）
+    const tw=ctx.measureText(lb).width+16,F2=demoBox(),lmin=c.x+(F2.x+92-c.x)/demoK()+tw/2,lx=Math.max(tw/2+4,lmin,Math.min(W-tw/2-4,c.x+ox));
+    ctx.fillStyle='rgba(0,25,50,.72)';rr(lx-tw/2,ly-(sm?13:15),tw,sm?17:20,sm?8.5:10);ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle='rgba(0,30,60,.9)';ctx.strokeText(lb,lx,ly);ctx.fillStyle=lc;ctx.fillText(lb,lx,ly)}
+}
+function spawnDemo(){
+  // 見本の宝箱は1つだけ（ほかの箱は飾りに見えて紛らわしいので置かない）
+  const types=['wood'];types.forEach((t,i)=>{const T=CT[t];G.chests.push({type:t,T,x:W/2,y:dBed()-T.h/2,vy:0,drop:false,age:9,bubs:[],ang:0,state:'demo',openT:0,talk:null,talkT:0,biteT:9,bite:0,shake:0,gem:-1,talkCD:0,jig:0,bal:t==='balloon',chain:false,chainT:0})});
+}
+
+// ---------- 画面切り替え ----------
+function show(id){['title','result','zukan','shop','pause'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
+function startGame(mode){initAudio();lastMode=(mode==='ta'||mode==='one')?mode:'normal';newGame(lastMode);state='play';show(null);
+  // 確認用：URLの末尾に #air=5 をつけると空気が少ない状態で始まる（ゲームオーバー→結果→もう一回の流れをすぐ見られる）
+  try{const m=/air=(\d+)/.exec(location.hash||'');if(m&&lastMode!=='one')G.air=Math.max(1,Math.min(G.air,+m[1]))}catch(e){}
+  $('sideTips').classList.toggle('hide',lastMode==='one');
+  const sb=lastMode==='one'?bestOne:(lastMode==='ta'?bestTA:best);
+  $('sideBest').innerHTML=(lastMode==='one'?'⚖ じっくり：残り空気×100点':(lastMode==='ta'?'⏱ 60秒で何箱あげられる？':'💨 上げると空気が回復'))+(sb?'<br>🏆ベスト '+Math.floor(sb).toLocaleString():'')}
+// 一時停止
+function pauseGame(){
+  if(state!=='play'||!G)return;
+  state='pause';for(const k in G.held){G.held[k].held=false}G.held={};
+  try{if(navigator.vibrate)navigator.vibrate(0)}catch(e){}
+  const info=[];info.push('スコア <b>'+G.score.toLocaleString()+'</b>　📦'+G.lifted+'箱');
+  info.push(G.mode==='ta'?'残り時間 '+Math.ceil(G.timeLeft)+'秒':'空気 '+Math.ceil(Math.max(0,G.air)));
+  if(G.mis&&G.misT!=null)info.push('🙏おねがい '+G.mis.filter(o=>o.done).length+'/3');
+  $('pInfo').innerHTML=info.join('<br>')+'<br><span style="color:#9fffbf">💡 '+TIPS[Math.floor(Math.random()*TIPS.length)]+'</span><br><span style="opacity:.75;font-size:13px">右上の🔊で 音と振動をオン・オフ</span>';
+  show('pause');tone(660,440,0.1,'sine',0.08);
+}
+function resumeGame(){if(state!=='pause')return;state='play';show(null);tone(440,880,0.1,'sine',0.08)}
+function toTitle(){state='title';G=null;show('title');
+  // はじめての人には「もぐる」だけ。1回遊ぶと ほかのあそびが解放される
+  {const fresh=!plays&&!best&&!bestTA&&!bestOne&&!pearls;
+    $('olab').classList.toggle('hide',fresh);$('brow').classList.toggle('hide',fresh);$('lockT').classList.add('hide');
+    if(newUnlock&&!fresh){newUnlock=false;$('olab').textContent='🔓 ほかのあそび 解放！';const b=$('brow');b.classList.remove('unl');void b.offsetWidth;b.classList.add('unl');setTimeout(()=>tone(660,1320,0.18,'triangle',0.08),250)}
+    else{$('olab').textContent='ほかのあそび';$('brow').classList.remove('unl')}
+    $('bestT').classList.toggle('hide',fresh);}
+  const p=[];if(best)p.push('ハイスコア '+best.toLocaleString());if(bestTA)p.push('タイムアタック '+bestTA.toLocaleString());if(bestOne)p.push('じっくり '+bestOne.toLocaleString());p.push('真珠 '+pearls+'個');p.push('実績 '+achCount()+'/'+ACH.length);
+  $('bestT').innerHTML=p.join('　');fitTitle();}
+// タイトルの中身（ボタン・ほかのあそび）が見本の余白のせいで画面からはみ出すときは、余白をやめて見本を出さない
+function fitTitle(){try{const el=$('title');if(el.classList.contains('hide'))return;el.classList.remove('tight');
+  const hw=$('howT');const d0=hw.style.display;hw.style.display='';
+  if(el.scrollHeight>el.clientHeight+1)el.classList.add('tight');
+  hw.style.display=d0;if(G)G.dmChk=null}catch(e){}}
+const ONER=[[0,'D','泡まみれ'],[1500,'C','ふつうのダイバー'],[3500,'B','けちけち潜水士'],[5000,'A','空気の節約家'],[6500,'S','一息サルベージャー'],[8000,'SS','泡の仙人']];
+function showResult(){
+  const ta=G.mode==='ta',one=G.mode==='one',endT=G.endReason==='clear'?'サルベージ完了！':(G.endReason==='time'?'タイムアップ！':'空気切れ！');
+  {const pb=one?bestOne:(ta?bestTA:best),el=$('rBest');
+    if(one&&G.endReason!=='clear')el.textContent=pb?'じっくり最高 '+pb.toLocaleString():'';
+    else if(pb<=0&&G.score<=0)el.textContent='';
+    else if(G.score>pb)el.textContent=pb>0?'🏆 前のベストを '+(G.score-pb).toLocaleString()+'点 更新！':'🏆 はじめての記録！';
+    else el.textContent='🏆 ベストまで あと '+(pb-G.score).toLocaleString()+'点'+(pb-G.score<=500?'（おしい！）':'');}
+  if(one){if(G.endReason==='clear'&&G.score>bestOne){bestOne=G.score;save('abuku_best_one',bestOne);$('rTitle').textContent='新記録！（じっくり）'}else $('rTitle').textContent=endT}
+  else if(ta){if(G.score>bestTA){bestTA=G.score;save('abuku_best_ta',bestTA);$('rTitle').textContent='新記録！（タイムアタック）'}else $('rTitle').textContent=endT}
+  else if(G.score>best){best=G.score;save('abuku_best',best);$('rTitle').textContent='新記録！';}else $('rTitle').textContent=endT;
+  $('bRetry').textContent=ta?'もう一回 60秒':(one?'もう一回 じっくり':'もう一回もぐる');
+  $('rScore').textContent='0';resCount={t:-0.15,v:G.score,tk:0,rec:/新記録/.test($('rTitle').textContent)};$('rScore').classList.remove('rec');
+  $('rTitle').classList.toggle('newrec',resCount.rec);
+  if(one){
+    if(G.endReason!=='clear'){$('rRank').textContent='評価：ー（浮かなかった…）';$('rNext').textContent='泡を大きく・まとめて・魚に気をつけて'}
+    else{let ri=0;for(let i=0;i<ONER.length;i++)if(G.score>=ONER[i][0])ri=i;
+      $('rRank').textContent='評価 '+ONER[ri][1]+'：'+ONER[ri][2];if(ri>=4)unlock('oneS');
+      $('rNext').textContent=ri<ONER.length-1?'次の評価'+ONER[ri+1][1]+'まで あと'+(ONER[ri+1][0]-G.score).toLocaleString():'これ以上の節約は呼吸をやめるしかない'}
+  }else{
+  let ri=0;for(let i=0;i<RANKS.length;i++)if(G.score>=RANKS[i][0])ri=i;
+  $('rRank').textContent='称号：'+RANKS[ri][1];
+  $('rNext').textContent=ri<RANKS.length-1?'次の「'+RANKS[ri+1][1]+'」まで あと'+(RANKS[ri+1][0]-G.score).toLocaleString():'最高の称号！海があなたにひれ伏した';
+  }
+  // 称号ゲージ：スコアのカウントアップに合わせて伸び、称号が上がるたびにポン！
+  {let L=null,pre='称号：';if(one){if(G.endReason==='clear'){L=ONER.map(r=>[r[0],r[1]+'：'+r[2]]);pre='評価 '}}else L=RANKS;
+    resCount.L=L;resCount.pre=pre;resCount.ri=-1;resCount.fin=$('rRank').textContent;
+    $('rBar').classList.toggle('hide',!L);$('rBarI').style.width='0%';
+    if(L){$('rRank').textContent=pre+L[0][1];let fr=0;for(let i=0;i<L.length;i++)if(G.score>=L[i][0])fr=i;resCount.dur=Math.min(2.3,1.1+fr*0.2)}}
+  // 真珠
+  let pg=one?(G.endReason==='clear'?15+Math.floor(G.score/250):4):Math.floor(G.score/80)+G.lifted*2+(G.blown>0?1:0)+G.choked*3+(G.clamPearl||0)+(G.misPearl||0);
+  G.pearlGot=pg;pearls+=pg;save('abuku_pearl',pearls);
+  if(!plays)newUnlock=true;plays++;save('abuku_plays',plays);
+  pearlLine();
+  ['rScore','rRank'].forEach(id=>{const el=$(id);el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')});
+  if(one){$('rInfo').innerHTML=(G.endReason==='clear'?'使った空気 <b>'+Math.floor(G.usedAir)+'</b>　残り空気 <b>'+Math.floor(G.maxAir-G.usedAir)+'</b>'+(G.perfOne?'<br>ぴったり浮上ボーナス <b>+1500</b>':''):'大箱はまだ海の底…')+'<br>ふいた泡 '+G.blown+'個　割られた泡 '+G.popped+'個'+(G.eaten?'　ウツボに '+G.eaten+'個':'')+'<br>じっくり最高 '+bestOne.toLocaleString()}
+  else $('rInfo').innerHTML='引き上げた宝箱 <b>'+G.lifted+'</b>箱　最大コンボ <b>'+G.maxCombo+'</b><br>ぴったり浮上 <b>'+G.perfect+'</b>回　泡がっちゃん '+G.merged+'回<br>ふいた泡 '+G.blown+'個　割られた泡 '+G.popped+'個'+(G.eaten?'　ウツボに '+G.eaten+'個':'')+(G.zapped?'<br>⚡クラゲにしびれた泡 '+G.zapped+'個':'')+(G.angEat||G.choked?'<br>🏮アンコウに食べられた泡 '+G.angEat+'個　むせさせた <b>'+G.choked+'</b>回':'')+(G.secrets?'<br>ひみつの小箱 <b>'+G.secrets+'</b>個':'')+(G.clamGot||G.saves?'<br>'+(G.clamGot?'🦪空気の貝 <b>'+G.clamGot+'</b>回　':'')+(G.saves?'💓ラストブレス生還 <b>'+G.saves+'</b>回':''):'')+'<br>'+(ta?'タイムアタック ハイスコア '+bestTA.toLocaleString():'ハイスコア '+best.toLocaleString());
+  const box=$('rGems');box.innerHTML='';
+  const seen={};
+  G.gotGems.forEach(gi=>{seen[gi]=(seen[gi]||0)+1});
+  Object.keys(seen).forEach(k=>{const g=GEMS[k];const d=document.createElement('div');d.className='chip';const cv2=document.createElement('canvas');cv2.width=36;cv2.height=36;cv2.style.width='18px';cv2.style.height='18px';drawIcon(cv2,+k,true);d.appendChild(cv2);const s=document.createElement('span');s.textContent=g.n+(seen[k]>1?'×'+seen[k]:'');d.appendChild(s);if(G.newGems.indexOf(+k)>=0){const b=document.createElement('b');b.textContent='NEW';d.appendChild(b)}box.appendChild(d)});
+  if(!G.gotGems.length)box.innerHTML='<div class="chip">宝石は0個…次こそ！</div>';
+  // 今回の宝石だけで作る万華鏡
+  const uq=Object.keys(seen).map(Number);rkPieces=uq.length?makePieces(uq.concat(uq.length<3?uq:[]).slice(0,10)):null;rkT=0;
+  $('rk').classList.toggle('hide',!rkPieces);
+  if(G.fevers)$('rInfo').innerHTML+='<br>🌈あわフィーバー <b>'+G.fevers+'</b>回';
+  if(G.oneShot)$('rInfo').innerHTML+='<br>💥一発浮上 <b>'+G.oneShot+'</b>回';
+  if(!one&&(G.maxPS>=2||G.flicks))$('rInfo').innerHTML+='<br>'+(G.maxPS>=2?'🎯ぴったり最大 <b>'+G.maxPS+'</b>連続　':'')+(G.flicks?'👆はじいた泡 '+G.flicks+'個':'');
+  $('rAch').textContent=G.achNew.length?'🏆 実績解除：'+G.achNew.join('、')+'（真珠+'+G.achNew.length*20+'）':'実績 '+achCount()+' / '+ACH.length;
+  if(G.mode!=='one'&&G.bosses>0)$('rInfo').innerHTML+='<br>到達した深さ <b>'+STG[Math.min(2,G.bosses)].n+'</b>';
+  // もぐっていた時間（タイムアタックは60秒固定なので出さない）
+  if(!ta&&G.playT>0){const s=Math.floor(G.playT);$('rInfo').innerHTML+='<br>⏱ もぐった時間 <b>'+(s>=60?Math.floor(s/60)+'分'+(s%60)+'秒':s+'秒')+'</b>'}
+  // 要点だけを上に（細かい記録は「くわしい記録」にたたむ）
+  {const m=[];
+    if(one)m.push(G.endReason==='clear'?'使った空気 <b>'+Math.floor(G.usedAir)+'</b>'+(G.perfOne?'　🎯ぴったり':''):'大箱はまだ海の底…（浮力 <b>'+Math.floor((G.nearMiss||0)*100)+'%</b>まで）');
+    else m.push('📦 <b>'+G.lifted+'</b>箱　🔥最大 <b>'+G.maxCombo+'</b>コンボ'+(G.bosses>0?'　📍'+STG[Math.min(2,G.bosses)].n:''));
+    if(!one&&G.top&&G.lifted>=2){const t=G.top,tags=[];if(t.cb>1)tags.push(t.cb+'コンボ');if(t.pf)tags.push('🎯');if(t.sh)tags.push('💥');if(t.fv)tags.push('🌈');
+      m.push('<span style="color:#fff3a0">⭐ベスト引き上げ：'+t.n+' <b>+'+t.p.toLocaleString()+'</b>'+(tags.length?'（'+tags.join(' ')+'）':'')+'</span>')}
+    {const ns=nearText();if(ns&&!(one&&!G.nearUp&&G.nearMiss<0.7))m.push('<span style="color:#ffd0a0">'+ns+'</span>')}
+    if(G.mis){const nd=G.mis.filter(o=>o.done).length;
+      m.push('🙏おねがい <b>'+nd+'/3</b>'+(G.misPearl?'（真珠+'+G.misPearl+'）':''));
+      m.push(G.mis.map(o=>'<span class="'+(o.done?'ok':'ng')+'">'+(o.done?'✅':'❌')+o.s+'</span>').join('　'))}
+    $('rMain').innerHTML=m.join('<br>')}
+  $('rTip').textContent='💡 '+pickTip();
+  $('rDet').open=false;
+  // シェア用テキスト（宝石を色つき絵文字の列で）
+  const gemDots=G.gotGems.slice(0,12).map(gi=>['🔴','🔵','🟡','⚪','🟢','🟣','🔴','🩵','⚪','🟢','🟣','💎','🟠','🩵','👑','💖','🌅','🫧'][gi]||'💎').join('');
+  lastShare='🫧あぶく宝箱サルベージ'+(ta?'（60秒）':(one?'（じっくり）':''))+'\n'+
+    'スコア '+G.score.toLocaleString()+'　'+resCount.fin+'\n'+
+    (one?(G.endReason==='clear'?'使った空気 '+Math.floor(G.usedAir):'大箱は浮かなかった…'):'引き上げ '+G.lifted+'箱'+(G.bosses>0?'・'+STG[Math.min(2,G.bosses)].n+'到達':'')+(G.fevers?'・🌈フィーバー'+G.fevers+'回':'')+(G.mis?'・🙏おねがい'+G.mis.filter(o=>o.done).length+'/3':''))+
+    (gemDots?'\n'+gemDots:'');
+  $('bCopy').textContent='📋 結果をコピー';
+  // 連打していた指で「タイトルへ」などを誤タップしないよう、出てすぐは少しだけ押せなくする
+  $('rBtns').classList.add('wait');$('bRetry').classList.remove('go');setTimeout(()=>{try{$('rBtns').classList.remove('wait')}catch(e){}},650);
+  show('result');
+}
+// 結果画面の真珠の行（強化できるときは「強化する」ボタンを出す）
+function pearlLine(){
+  if(!G)return;const canBuy=UPS.some(u=>U[u.k]<3&&pearls>=u.cost[U[u.k]]);
+  let nextC=1e9;UPS.forEach(u=>{if(U[u.k]<3)nextC=Math.min(nextC,u.cost[U[u.k]])});
+  $('rPearl').textContent='🐚 真珠 +'+G.pearlGot+'（所持 '+pearls+'）'+(canBuy?'':(nextC<1e9?'　次の強化まで あと'+(nextC-pearls):''))+(newUnlock?'\n🔓 タイトルに新しいあそびが出たよ':'');
+  $('rPearl').style.whiteSpace='pre-line';
+  $('bRShop').classList.toggle('hide',!canBuy);
+}
+function drawIcon(c2,gi,owned){const x=c2.getContext('2d');const s=c2.width;x.clearRect(0,0,s,s);x.save();x.translate(s/2,s/2);poly(x,GEMS[gi].s,s*0.38);x.fillStyle=owned?GEMS[gi].c:'#445566';x.fill();x.strokeStyle=owned?'#fff':'#889';x.lineWidth=s*0.05;x.stroke();x.restore()}
+
+// ---------- 真珠ショップ ----------
+function openShop(flash){
+  initAudio();
+  $('pearlT').textContent='所持している真珠：'+pearls+'個';
+  const list=$('shopList');list.innerHTML='';
+  UPS.forEach(u=>{const lv=U[u.k],mx=lv>=3,cost=mx?0:u.cost[lv];
+    const d=document.createElement('div');d.className='si'+(flash===u.k?' buy':'');
+    const tx=document.createElement('div');tx.className='tx';tx.textContent=u.n+' ';
+    const pip=document.createElement('span');pip.className='pip';pip.textContent='●'.repeat(lv)+'○'.repeat(3-lv);tx.appendChild(pip);
+    const ds=document.createElement('div');ds.textContent=u.d+(mx?'（最大まで強化ずみ）':'（Lv'+lv+' → Lv'+(lv+1)+'）');tx.appendChild(ds);d.appendChild(tx);
+    const b=document.createElement('button');b.textContent=mx?'MAX':'🐚'+cost;b.disabled=mx||pearls<cost;
+    b.addEventListener('click',()=>{if(U[u.k]>=3||pearls<cost)return;pearls-=cost;U[u.k]++;save('abuku_pearl',pearls);save('abuku_up',U);
+      SFX.open(U[u.k]>=3);SFX.gem();if(UPS.reduce((s,x)=>s+U[x.k],0)>=3)unlock('shop');openShop(u.k)});
+    d.appendChild(b);list.appendChild(d)});
+  show('shop');
+}
+
+let resCount=null;
+let rkPieces=null,rkT=0;const rkC=$('rk'),rkX=rkC.getContext('2d');
+let zukanPieces=[],zukanOpen=false,zSel=-1,zRot=0,zVel=0,zT=0,zDrag=null;
+function zukanBase(){const owned=[];GEMS.forEach((g,i)=>{if(gemCount[i]>0)owned.push(i)});
+  if(zSel>=0)return makePieces([zSel,zSel,zSel,zSel,zSel]);
+  return owned.length?makePieces(owned.concat(owned.length<4?owned:[])):makePieces([3,3,7]).map(p=>Object.assign(p,{c:'#5a7a90'}))}
+function zukanCountText(){const n=GEMS.filter((g,i)=>gemCount[i]>0).length;
+  if(zSel>=0){const g=GEMS[zSel];return g.n+'（'+RARN[g.r]+'）：'+g.d}
+  return '集めた宝石 '+n+' / '+GEMS.length+(n?'　（集めるほど模様がにぎやかに）':'　宝箱を開けて宝石を集めよう')}
+function openZukan(){
+  initAudio();zSel=-1;
+  const owned=[];GEMS.forEach((g,i)=>{if(gemCount[i]>0)owned.push(i)});
+  zukanPieces=zukanBase();
+  $('zcount').textContent=zukanCountText();
+  const grid=$('grid');grid.innerHTML='';
+  GEMS.forEach((g,i)=>{const own=gemCount[i]>0;const d=document.createElement('div');d.className='gi'+(own?'':' lock')+(g.r?' r'+g.r:'');
+    if(own)d.addEventListener('click',()=>{zSel=zSel===i?-1:i;zukanPieces=zukanBase();$('zcount').textContent=zukanCountText();
+      grid.querySelectorAll('.gi').forEach((el,j)=>el.classList.toggle('sel',j===zSel));zVel+=zSel>=0?4:-4;
+      tone(900+i*60,1400+i*60,0.12,'sine',0.08);tone(1800+i*60,1800+i*60,0.1,'triangle',0.04,0.06)});
+    const c2=document.createElement('canvas');c2.width=64;c2.height=64;c2.style.width='32px';c2.style.height='32px';drawIcon(c2,i,own);d.appendChild(c2);
+    const n=document.createElement('div');n.textContent=own?g.n:'？？？';d.appendChild(n);
+    const ds=document.createElement('div');ds.className='ds';ds.textContent=own?(RARN[g.r]+'・'+gemCount[i]+'個｜'+g.d):RARN[g.r];d.appendChild(ds);grid.appendChild(d)});
+  $('achT').textContent='🏆 実績 '+achCount()+' / '+ACH.length+'（1つにつき真珠+20）';
+  const al=$('achList');al.innerHTML='';
+  ACH.forEach(a=>{const on=!!ACHD[a.k];const d=document.createElement('div');d.className='ac '+(on?'on':'off');
+    const ic=document.createElement('div');ic.className='ic';ic.textContent=on?a.i:'🔒';d.appendChild(ic);
+    const tx=document.createElement('div');tx.textContent=on?a.n:'？？？';const dd=document.createElement('div');dd.className='dd';dd.textContent=a.d;tx.appendChild(dd);d.appendChild(tx);al.appendChild(d)});
+  zukanOpen=true;show('zukan');
+}
+const kc=$('kc'),kctx=kc.getContext('2d');
+function kAng(e){const r=kc.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)}
+kc.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();zDrag={a:kAng(e),t:performance.now()};zVel=0;try{kc.setPointerCapture(e.pointerId)}catch(err){}});
+kc.addEventListener('pointermove',e=>{if(!zDrag)return;const a=kAng(e);let d=a-zDrag.a;if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;
+  const now=performance.now(),ddt=Math.max(1,now-zDrag.t)/1000;zRot+=d;zVel=zVel*0.5+(d/ddt)*0.5;zDrag.a=a;zDrag.t=now;
+  if(Math.abs(d)>0.08&&Math.random()<0.5)tone(1200+Math.random()*1200,1600+Math.random()*1200,0.05,'sine',0.03)});
+function kUp(){zDrag=null}
+kc.addEventListener('pointerup',kUp);kc.addEventListener('pointercancel',kUp);
+function renderZukan(dt){
+  if(!zDrag){zRot+=zVel*dt;zVel*=Math.max(0,1-dt*1.2)}
+  zVel=Math.max(-20,Math.min(20,zVel));
+  zT+=dt*(0.6+Math.min(6,Math.abs(zVel))*0.5);
+  const s=kc.width;kctx.clearRect(0,0,s,s);
+  const g=kctx.createRadialGradient(s/2,s/2,10,s/2,s/2,s/2);g.addColorStop(0,zSel>=0?GEMS[zSel].c+'55':'#1a2a4a');g.addColorStop(1,'#050a18');
+  kctx.fillStyle=g;kctx.beginPath();kctx.arc(s/2,s/2,s/2,0,6.29);kctx.fill();
+  kctx.save();kctx.translate(s/2,s/2);kctx.rotate(zRot);
+  drawKalei(kctx,0,0,s/2,zukanPieces,zT,1);
+  kctx.restore();
+}
+
+// ---------- ループ ----------
+let last=performance.now(),pbVis=false,fpsAcc=0,fpsN=0,hitStop=0;
+function loop(now){
+  let dt=(now-last)/1000;last=now;if(!(dt>0))dt=0;const rawDt=dt;if(dt>0.05)dt=0.05;
+  // ヒットストップ（開封の瞬間に一瞬止まる）とゲームオーバー直後のスローモーション
+  if(hitStop>0){hitStop-=dt;dt*=0.12}
+  else if(state==='over'&&G&&G.overT<0.3)dt*=0.4;
+  try{
+    if(state==='title')demoTick(dt);else if(state!=='pause')update(dt);
+    render();
+    if((state==='play')!==pbVis){pbVis=state==='play';$('pauseB').classList.toggle('hide',!pbVis)}
+    {const so=sideOK&&(state==='play'||state==='pause'||state==='over'||state==='title');if(so!==sideOn){sideOn=so;$('sideL').classList.toggle('hide',!so);$('sideR').classList.toggle('hide',!so)}}
+    // 自動軽量化：プレイ中に重い（40fps未満が続く）と描画解像度とパーティクルを減らす
+    // それでも重い（30fps未満）ときは、背景の光の筋・光るプランクトンも止めてさらに軽く
+    if(state==='play'&&!vLowQ&&rawDt>0&&rawDt<0.5){fpsAcc+=rawDt;fpsN++;
+      if(fpsAcc>=3){const av=fpsAcc/fpsN;if(!lowQ){if(av>1/40){lowQ=true;PCAP=130;resize()}}else if(av>1/30){vLowQ=true;PCAP=70}fpsAcc=0;fpsN=0}}
+    if(zukanOpen&&!$('zukan').classList.contains('hide'))renderZukan(dt);
+    if(rkPieces&&!$('result').classList.contains('hide')){rkT+=dt;const s=rkC.width;rkX.clearRect(0,0,s,s);const g=rkX.createRadialGradient(s/2,s/2,6,s/2,s/2,s/2);g.addColorStop(0,'#1a2a4a');g.addColorStop(1,'#050a18');rkX.fillStyle=g;rkX.beginPath();rkX.arc(s/2,s/2,s/2,0,6.29);rkX.fill();drawKalei(rkX,s/2,s/2,s/2,rkPieces,rkT*0.8,Math.min(1,rkT*1.5))}
+    // 結果のスコアをカウントアップ
+    if(resCount&&!$('result').classList.contains('hide')){const rc=resCount;rc.t+=dt;const k=Math.max(0,Math.min(1,rc.t/(rc.dur||1.1))),e=1-Math.pow(1-k,3),cv=Math.round(rc.v*e);
+      $('rScore').textContent=cv.toLocaleString();
+      if(rc.L){const L=rc.L;let ri=0;for(let i=0;i<L.length;i++)if(cv>=L[i][0])ri=i;
+        if(ri!==rc.ri){if(rc.ri>=0){const el=$('rRank');el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');const b=$('rBar');b.classList.remove('up');void b.offsetWidth;b.classList.add('up');
+            [660,880,1320].forEach((f,i)=>tone(f,f,0.1,'triangle',0.07,i*0.05));buzz(20,true)}
+          rc.ri=ri;$('rRank').textContent=rc.pre+L[ri][1]}
+        const nx=L[ri+1];$('rBarI').style.width=(nx?Math.max(0,Math.min(100,(cv-L[ri][0])/(nx[0]-L[ri][0])*100)):100)+'%';
+        if(k>=1)$('rRank').textContent=rc.fin}
+      if(k<1&&rc.v>0){rc.tk-=dt;if(rc.tk<=0){rc.tk=0.06;tone(900+e*900,900+e*900,0.04,'square',0.03)}}
+      if(k>=1){resCount=null;$('bRetry').classList.add('go');$('rScore').classList.remove('pop');void $('rScore').offsetWidth;$('rScore').classList.add('pop');
+        if(rc.rec){$('rScore').classList.add('rec');[784,988,1175,1568].forEach((f,i)=>tone(f,f,0.16,'triangle',0.09,i*0.08))}else if(rc.v>0)tone(1319,1319,0.12,'triangle',0.07)}}
+    musicTick();
+  }catch(e){try{ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1}catch(e2){}}
+  // 保険：ゲームオーバーのまま4秒たっても結果が出ていなければ、ここで結果画面を開く（更新処理のエラーで止まらないように）
+  if(state==='over'&&G&&!G.resShown){G.overW=(G.overW||0)+Math.min(0.1,rawDt);if(G.overW>4)openResult()}
+  requestAnimationFrame(loop);
+}
+
+// ---------- ボタン ----------
+function setMute(){$('mute').innerHTML=muted?'🔇<small>音オフ</small>':'🔊<small>音</small>'}
+$('mute').addEventListener('click',()=>{initAudio();muted=!muted;save('abuku_mute',muted);setMute()});
+$('bStart').addEventListener('click',()=>startGame('normal'));
+// タイトルはボタン以外のどこをタップしても「もぐる」（すぐ遊べるように）
+$('title').addEventListener('click',e=>{if(state!=='title'||e.target.closest('button'))return;startGame('normal')});
+$('bTA').addEventListener('click',()=>startGame('ta'));
+$('bOne').addEventListener('click',()=>startGame('one'));
+$('bShop').addEventListener('click',()=>openShop());
+let shopFrom=null;
+$('bSClose').addEventListener('click',()=>{if(shopFrom==='result'&&G&&state==='over'){shopFrom=null;pearlLine();show('result')}else{shopFrom=null;toTitle()}});
+$('bRShop').addEventListener('click',()=>{shopFrom='result';openShop()});
+$('bRetry').addEventListener('click',()=>startGame(lastMode));
+$('bBack').addEventListener('click',toTitle);
+// 結果画面：ボタン以外をタップするとスコアのカウントアップを最後まで早送り
+$('result').addEventListener('pointerdown',e=>{if(!resCount||e.target.closest('button,summary,details'))return;resCount.t=Math.max(resCount.t,(resCount.dur||1.1)-0.02)});
+$('pauseB').addEventListener('click',e=>{e.stopPropagation();initAudio();pauseGame()});
+$('bResume').addEventListener('click',resumeGame);
+$('bPRetry').addEventListener('click',()=>startGame(lastMode));
+$('bPTitle').addEventListener('click',toTitle);
+let lastShare='';
+$('bCopy').addEventListener('click',()=>{
+  const btn=$('bCopy');const done=ok=>{btn.textContent=ok?'✅ コピーしました！':'コピーできませんでした';setTimeout(()=>{btn.textContent='📋 結果をコピー'},1800)};
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastShare).then(()=>done(true),()=>done(fallbackCopy(lastShare)))}
+    else done(fallbackCopy(lastShare));
+  }catch(e){done(false)}
+});
+function fallbackCopy(s){try{const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');document.body.removeChild(ta);return ok}catch(e){return false}}
+$('bZukan').addEventListener('click',openZukan);
+$('bZClose').addEventListener('click',()=>{zukanOpen=false;show('title')});
+window.addEventListener('resize',resize);
+window.addEventListener('resize',()=>{if(state==='title')fitTitle()});
+document.addEventListener('pointerdown',()=>initAudio(),true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pauseGame();if(!AC)return;try{const p=document.hidden?AC.suspend():AC.resume();if(p&&p.catch)p.catch(()=>{})}catch(e){}});
+window.addEventListener('keydown',e=>initAudio(),true);
+window.addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){muted=!muted;save('abuku_mute',muted);setMute()}
+  if(e.key==='Escape'||e.key==='p'||e.key==='P'){if(state==='play')pauseGame();else if(state==='pause')resumeGame();else if(e.key==='Escape'&&state==='over'&&!e.repeat&&!$('result').classList.contains('hide')&&!$('rBtns').classList.contains('wait')){e.preventDefault();toTitle();return}}if((e.key==='Enter'||e.key===' ')&&state!=='play'&&!$('title').classList.contains('hide')){e.preventDefault();startGame('normal')}
+  else if((e.key==='Enter'||e.key==='r'||e.key==='R')&&state==='over'&&!e.repeat&&!$('result').classList.contains('hide')&&!$('rBtns').classList.contains('wait')){e.preventDefault();startGame(lastMode)}
+  else if((e.key==='Enter'||e.key===' ')&&state==='over'&&G&&!G.resShown&&G.overT>0.6){e.preventDefault();openResult()}});
+
+try{const dc=document.getElementById('deco');
+  for(let i=0;i<16;i++){const b=document.createElement('div');b.className='tbub';const s=6+Math.random()*22;b.style.width=b.style.height=s+'px';b.style.left=(Math.random()*98)+'%';b.style.animationDuration=(10+Math.random()*10)+'s';b.style.animationDelay=(-Math.random()*20)+'s';dc.appendChild(b)}
+  for(let i=0;i<14;i++){const w=document.createElement('div');w.className='dw';w.style.left=(Math.random()*98)+'%';w.style.height=(40+Math.random()*90)+'px';w.style.animationDelay=(-Math.random()*4)+'s';w.style.animationDuration=(3+Math.random()*3)+'s';dc.appendChild(w)}
+}catch(e){}
+try{const tb=document.getElementById('tbubs');for(let i=0;i<14;i++){const b=document.createElement('div');b.className='tbub';const s=8+Math.random()*30;b.style.width=b.style.height=s+'px';
+  // タイトルの泡は下の「見本」の枠（中央・幅230px）をさけて左右から出す（見本とかぶらないように）
+  const u=Math.random().toFixed(3);b.style.left=i%2?'calc(max(0px,50% - '+(125+10+s)+'px) * '+u+')':'calc(50% + 125px + 10px + max(0px,50% - '+(125+10+10+s)+'px) * '+u+')';b.style.animationDuration=(6+Math.random()*8)+'s';b.style.animationDelay=(-Math.random()*12)+'s';tb.appendChild(b)}}catch(e){}
+resize();setMute();toTitle();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
