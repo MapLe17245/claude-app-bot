@@ -121,5 +121,20 @@
   "verdict": null,
   "tweet_id": "2132777693917888962",
   "status": "posted"
+ },
+ {
+  "number": 8,
+  "title": "冷蔵庫のぼるカビ",
+  "description": "しゃべるカビになって冷蔵庫の棚迷路を増殖しながら登れ。ドアが開く前に天井へ！",
+  "category": "game",
+  "hours": 8,
+  "post_at": "2026-12-16T19:00:00+09:00",
+  "data_bytes": 180657,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]
