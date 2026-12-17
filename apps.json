@@ -139,5 +139,20 @@
   "verdict": null,
   "tweet_id": "2133140121293918360",
   "status": "posted"
+ },
+ {
+  "number": 9,
+  "title": "らくがき島アリ文明",
+  "description": "指で描いた島にアリが漂着し、道やビル、信号機まで建てて勝手に文明を築く。",
+  "category": "other",
+  "hours": 4,
+  "post_at": "2026-12-17T19:00:00+09:00",
+  "data_bytes": 147909,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]

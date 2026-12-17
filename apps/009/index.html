@@ -1,0 +1,2429 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>らくがき島アリ文明</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1d6fa5;touch-action:none;
+  font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{display:block;position:fixed;left:0;top:0;width:100%;height:100%}
+#hud{position:fixed;left:0;right:0;top:0;padding:8px 8px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;
+  color:#fff;font-size:13px;font-weight:bold;text-shadow:0 1px 2px #0009;pointer-events:none}
+.chip{background:rgba(255,252,244,.92);color:#23364a;text-shadow:none;border-radius:12px;padding:3px 7px;white-space:nowrap;
+  box-shadow:0 1px 4px #0003;font-size:13px}
+#rank{background:#ffc83c;color:#4a2c00}
+#btns{position:fixed;right:8px;bottom:44px;display:flex;flex-direction:column;gap:8px}
+#lbls{position:fixed;right:56px;bottom:44px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+body:not(.pre) #lbls{animation:lblIn .4s ease-out,lblOut .6s 10s forwards}
+@keyframes lblIn{from{opacity:0;transform:translateX(10px)}}
+#lbls span{height:42px;display:flex;align-items:center;justify-content:flex-end}
+#lbls b{background:rgba(20,30,50,.82);color:#fff;font-size:12px;border-radius:10px;padding:4px 9px;white-space:nowrap;
+  box-shadow:0 2px 6px #0004;position:relative}
+#lbls b:after{content:'';position:absolute;right:-5px;top:50%;margin-top:-5px;border:5px solid transparent;border-right:0;
+  border-left-color:rgba(20,30,50,.82)}
+@keyframes lblOut{to{opacity:0;transform:translateX(10px)}}
+body.pre #btns,body.pre #sandWrap,body.pre #lbls{visibility:hidden}
+#btns button{width:42px;height:42px;border-radius:50%;border:2px solid #fff8;background:rgba(0,30,60,.5);color:#fff;
+  font-size:18px;padding:0;cursor:pointer}
+#sandWrap{position:fixed;left:10px;right:60px;bottom:12px;height:22px;border-radius:11px;background:rgba(255,250,238,.92);
+  overflow:hidden;border:2px solid #fff;pointer-events:none;box-shadow:0 2px 6px #0004}
+#sand{height:100%;width:100%;background:linear-gradient(90deg,#e0a640,#f2cc6a);transition:width .1s}
+#sandTxt{position:absolute;left:0;right:0;top:0;text-align:center;font-size:12px;line-height:18px;color:#3a2200;font-weight:bold}
+:root{--tb:36px}
+#toast{position:fixed;left:10px;right:62px;bottom:40px;margin:0 auto;width:fit-content;max-width:calc(100vw - 72px);
+  background:rgba(255,255,255,.95);color:#333;box-sizing:border-box;
+  padding:8px 14px;border-radius:14px;font-size:14px;font-weight:bold;box-shadow:0 3px 10px #0004;
+  opacity:0;transform:translateY(8px);transition:opacity .3s, transform .3s;pointer-events:none;text-align:center}
+#toast.show{opacity:1;transform:none}
+#toast small{display:block;font-size:11.5px;font-weight:bold;color:#7a5a20;margin-top:2px;white-space:nowrap}
+#toast.lng{font-size:12.5px;padding:8px 10px}
+#ticker{position:fixed;left:0;right:0;top:var(--tb);height:20px;background:rgba(150,20,30,.85);color:#fff;font-size:12px;
+  font-weight:bold;line-height:20px;overflow:hidden;pointer-events:none;display:none;box-shadow:0 2px 6px #0003}
+#ticker .lab{position:absolute;left:0;top:0;bottom:0;background:#ffcc33;color:#7a1010;padding:0 7px;z-index:1;
+  box-shadow:3px 0 6px #0005}
+#tkTxt{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
+#btns button.on{background:#f0a030;border-color:#fff;animation:pul .8s infinite}
+#btns button.ff{background:#3aa0e0;border-color:#fff;font-size:14px;font-weight:bold}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s;z-index:10}
+#photo{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(10,20,40,.75);gap:10px;padding:10px;box-sizing:border-box}
+#pimg{max-width:88vw;max-height:72vh;max-height:min(72vh,calc(100vh - 220px));
+  max-height:min(72vh,calc(100dvh - 220px));border-radius:6px;box-shadow:0 10px 30px #000a;transform:rotate(-1.5deg);
+  animation:drop .5s ease-out;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+@keyframes drop{from{transform:translateY(-40px) rotate(-8deg) scale(1.1);opacity:0}}
+#photo .ph{color:#fff;font-size:12px;opacity:.85}
+#photo .pb{display:flex;gap:10px}
+#disc{color:#fff;font-size:12px;font-weight:bold;text-align:center;line-height:1.45;max-width:92vw;
+  background:rgba(255,255,255,.1);border-radius:12px;padding:6px 10px}
+#disc .ic{display:inline-block;width:23px;height:23px;line-height:23px;border-radius:50%;background:rgba(255,255,255,.2);
+  margin:2px 1px 0;font-size:13px}
+#disc .ic.no{filter:grayscale(1);opacity:.3}
+#disc .hint{display:block;color:#ffe9a8;font-size:11.5px;margin-top:2px}
+#photo button{border:0;border-radius:20px;padding:10px 18px;font-weight:bold;font-size:15px;cursor:pointer;
+  background:#fffaf0;color:#3a2a10;font-family:inherit}
+#photo button.main{background:#f0a030;color:#fff}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,50,90,.3)}
+#card{background:#fffaf0;border-radius:18px;padding:22px 20px;width:min(84vw,360px);text-align:center;color:#3a2a10;
+  box-shadow:0 8px 30px #0006}
+#card h1{margin:0 0 4px;font-size:26px;letter-spacing:1px}
+#card .sub{font-size:12px;color:#8a6a40;margin-bottom:12px}
+#card ol{text-align:left;font-size:14px;line-height:1.7;margin:0 0 12px;padding-left:22px}
+#card .go{display:inline-block;background:#f0a030;color:#fff;border-radius:22px;padding:10px 26px;font-weight:bold;font-size:17px;
+  animation:pul 1.2s infinite}
+#card .best{font-size:12px;color:#8a6a40;margin-top:10px}
+@keyframes pul{50%{transform:scale(1.07)}}
+#hero{display:block;width:100%;max-width:280px;height:auto;margin:-6px auto 6px;overflow:visible}
+#hero .walk{animation:walk 6s linear infinite}
+#hero .walk.w2{animation-delay:-2s}#hero .walk.w3{animation-delay:-4s}
+#hero .ant{animation:wob .25s ease-in-out infinite alternate}
+@keyframes walk{0%{transform:translate(60px,62px)}48%{transform:translate(176px,62px) scaleX(1)}50%{transform:translate(176px,64px) scaleX(-1)}98%{transform:translate(60px,64px) scaleX(-1)}100%{transform:translate(60px,62px) scaleX(1)}}
+@keyframes wob{to{transform:translateY(-1px) rotate(4deg)}}
+#hero .sigR{animation:sigR 3s steps(1) infinite}#hero .sigG{animation:sigG 3s steps(1) infinite}
+@keyframes sigR{0%{opacity:1}50%{opacity:.15}}@keyframes sigG{0%{opacity:.15}50%{opacity:1}}
+#hero .surf{animation:surf 2.4s ease-in-out infinite alternate}#hero .surf.s2{animation-delay:-1.2s}
+@keyframes surf{to{transform:translateX(6px);opacity:.3}}
+#hero .finger{animation:fing 3.2s ease-in-out infinite}
+@keyframes fing{0%{transform:translate(196px,30px)}50%{transform:translate(214px,48px)}100%{transform:translate(196px,30px)}}
+@media (max-height:600px){#hero{display:none}}
+#sandWrap.shk{animation:shk .12s linear infinite;border-color:#ff7a5a}
+@media (min-width:700px){ /* wide PC screen: keep the sand gauge a readable size in the middle instead of a full-width strip */
+  #sandWrap{left:0;right:0;margin:0 auto;width:min(520px,calc(100vw - 140px))}
+  #toast{left:0;right:0;max-width:min(560px,calc(100vw - 140px))}}
+@keyframes shk{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+</style>
+</head>
+<body class="pre">
+<canvas id="c"></canvas>
+<div id="hud">
+  <span class="chip" id="pop">🐜 0匹</span>
+  <span class="chip" id="wav">🌊 波の強さ1</span>
+  <span class="chip" id="env">🌸☀</span>
+  <span class="chip" id="rank">無人島</span>
+</div>
+<div id="lbls"><span><b>集合旗</b></span><span><b>記念写真</b></span><span><b>早送り</b></span><span><b>音</b></span><span><b>やり直し</b></span></div>
+<div id="ticker"><span class="lab">アリ速報</span><span id="tkTxt"></span></div>
+<div id="btns">
+  <button id="flagB" aria-label="集合旗">🚩</button>
+  <button id="photoB" aria-label="記念写真">📷</button>
+  <button id="ffB" aria-label="早送り">⏩</button>
+  <button id="mute" aria-label="音">🔊</button>
+  <button id="reset" aria-label="やり直し">↺</button>
+</div>
+<div id="sandWrap"><div id="sand"></div><div id="sandTxt">砂</div></div>
+<div id="toast"></div>
+<div id="flash"></div>
+<div id="photo"><img id="pimg" alt="記念写真"><div class="ph">画像を長押し（PCは右クリック）で保存できます</div><div id="disc"></div>
+  <div class="pb"><button id="pClose" class="main">つづける</button><button id="pNew">新しい島へ</button></div></div>
+<div id="ov"><div id="card">
+  <svg id="hero" viewBox="0 0 240 86" aria-hidden="true">
+    <ellipse cx="120" cy="58" rx="112" ry="22" fill="#7fd0c8" opacity=".55"/>
+    <path class="surf" d="M14 60 Q30 50 46 60 T78 60" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>
+    <path class="surf s2" d="M162 62 Q178 52 194 62 T226 62" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>
+    <path d="M30 58 Q40 34 80 36 Q120 26 160 36 Q205 38 212 58 Q190 72 120 72 Q50 74 30 58Z" fill="#f0d7a0" stroke="#c9a464" stroke-width="2"/>
+    <path d="M70 52 Q86 38 120 40 Q160 38 172 52 Q150 60 120 60 Q86 62 70 52Z" fill="#8ccf6a"/>
+    <g transform="translate(86 30)"><rect x="0" y="8" width="16" height="12" fill="#fff" stroke="#3a2a10" stroke-width="1.5"/><path d="M-3 9 L8 -1 L19 9Z" fill="#e0503a" stroke="#3a2a10" stroke-width="1.5"/><rect x="6" y="13" width="4" height="7" fill="#8a5a30"/></g>
+    <g transform="translate(140 20)"><rect x="5" y="14" width="2" height="20" fill="#555"/><rect x="0" y="0" width="12" height="16" rx="3" fill="#333"/><circle class="sigR" cx="6" cy="5" r="3" fill="#ff4a3a"/><circle class="sigG" cx="6" cy="11" r="3" fill="#3ad06a"/></g>
+    <g transform="translate(116 36)"><path d="M-8 0 Q0 -12 8 0Z" fill="#8a5a30" stroke="#3a2a10" stroke-width="1.2"/><rect x="-0.6" y="-18" width="1.2" height="10" fill="#3a2a10"/><path d="M0.6 -18 L8 -15 L0.6 -12Z" fill="#e0503a"/></g>
+    <g class="walk"><g class="ant a1"><ellipse cx="0" cy="0" rx="2.6" ry="2" fill="#2a1a10"/><ellipse cx="4" cy="0" rx="2" ry="1.7" fill="#2a1a10"/><ellipse cx="-4" cy="0" rx="3" ry="2.2" fill="#2a1a10"/><circle cx="7" cy="-2" r="1.6" fill="#ff6aa8"/></g></g>
+    <g class="walk w2"><g class="ant"><ellipse cx="0" cy="0" rx="2.6" ry="2" fill="#2a1a10"/><ellipse cx="4" cy="0" rx="2" ry="1.7" fill="#2a1a10"/><ellipse cx="-4" cy="0" rx="3" ry="2.2" fill="#2a1a10"/></g></g>
+    <g class="walk w3"><g class="ant"><ellipse cx="0" cy="0" rx="2.6" ry="2" fill="#2a1a10"/><ellipse cx="4" cy="0" rx="2" ry="1.7" fill="#2a1a10"/><ellipse cx="-4" cy="0" rx="3" ry="2.2" fill="#2a1a10"/></g></g>
+    <g class="finger"><text x="0" y="0" font-size="20">👆</text></g>
+  </svg>
+  <h1>らくがき島アリ文明</h1>
+  <div class="sub">あなたが描いた島に、アリが勝手に文明を築く</div>
+  <ol>
+    <li>海を指でなぞると<b>島</b>ができる</li>
+    <li>アリが漂着して、勝手に増えて、信号機まで建てる</li>
+    <li>波が島を削る。<b>描き足して</b>守ろう</li>
+  </ol>
+  <div class="go">タップではじめる</div>
+  <div class="best" id="bestTxt"></div>
+</div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,CS=6,COLS=0,ROWS=0,dprCap=2;
+let land=null,trail=null,landCv,landCx,landImg;
+let eroded=null;
+let isoCv=null,isoCx=null,coastPath=null,isoN=0,isoDirty=true;
+let started=false,T=0,level=1,levelT=0;
+const SANDMAX=100;let sand=SANDMAX;
+let ants=[],foods=[],signals=[],houses=[],debris=[],floats=[],bubbles=[],parts=[];
+let nest=null,sugar=0,delivered=0,landCount=0,best=0,civ=0,homeless=false,maxPop=0;
+let tick100=0,tick500=0,tick1000=0,foodT=2,speakT=3,hintT=0,hintN=0;
+let bestCiv=0,startBest=0,recShown=false,civT=0,paused=false,flag=null,flagMode=false,tbB=56;
+try{best=+localStorage.getItem('ari009_best')||0;bestCiv=+localStorage.getItem('ari009_bestCiv')||0}catch(e){best=0;bestCiv=0}
+startBest=best;
+let FINE_PTR=false;try{FINE_PTR=!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches);}catch(e){}
+/* hidden toys the player has found (kept across "new island"; shown on the photo screen with a hint for the next one) */
+const DISC=[['reinf','🔧','削れた海岸をなぞって補強する'],['sig','🚥','信号機をタップすると赤⇔青が切り替わる'],['knock','🏠','家をタップするとノックできる'],
+  ['mail','📨','家の上の封筒をタップすると手紙が読める'],['bottle','🍾','流れてきたボトルメールはタップで開く'],['whale','🐋','クジラが来たらタップすると虹が出る'],
+  ['meet','🚩','🚩ボタンで陸に旗を立てるとアリ集会'],['fw','🎆','アリ村以上の夜、女王の巣（旗の山）をタップで花火']];
+const disc={};
+function found(k){disc[k]=1;}
+
+const CIV=[[0,'無人島'],[3,'アリ集落'],[10,'アリ村'],[25,'アリ町'],[50,'アリ市'],[90,'アリ県'],[150,'アリ国'],[240,'アリ連邦'],[350,'アリ帝国']];
+const MAXANTS=420;
+
+function resize(){
+  W=window.innerWidth;H=window.innerHeight;DPR=Math.min(dprCap,window.devicePixelRatio||1);
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  if(!land)initGrid();else try{growGrid();}catch(e){}
+  try{if(!nest&&!drawing)preAnts=[];}catch(e){} // re-place the waiting ants for the new screen shape (try: may run before they're declared)
+  isoDirty=true;
+  try{const hh=$('hud').offsetHeight||36;document.documentElement.style.setProperty('--tb',hh+'px');tbB=hh+24;}catch(e){}
+}
+function initGrid(){
+  CS=Math.max(5,Math.round(Math.min(W,520)/70));
+  COLS=Math.ceil(Math.max(W,320)/CS)+1;ROWS=Math.ceil(Math.max(H,480)/CS)+1;
+  land=new Float32Array(COLS*ROWS);trail=new Float32Array(COLS*ROWS);eroded=new Uint8Array(COLS*ROWS);
+  landCv=document.createElement('canvas');landCv.width=COLS;landCv.height=ROWS;landCx=landCv.getContext('2d');landImg=landCx.createImageData(COLS,ROWS);
+  cellR=new Float32Array(COLS*ROWS);for(let i=0;i<cellR.length;i++)cellR[i]=Math.random();
+}
+let cellR=null;
+/* the screen got bigger (rotation / wider window): extend the grid so the new area can be drawn on too (island is kept) */
+function growGrid(){
+  const nc=Math.ceil(Math.max(W,320)/CS)+1,nr=Math.ceil(Math.max(H,480)/CS)+1;
+  if(nc<=COLS&&nr<=ROWS)return;
+  const C2=Math.max(nc,COLS),R2=Math.max(nr,ROWS),N=C2*R2;
+  const nl=new Float32Array(N),nt=new Float32Array(N),ne=new Uint8Array(N),ncr=new Float32Array(N);
+  for(let i=0;i<N;i++)ncr[i]=Math.random();
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const o=y*COLS+x,n=y*C2+x;nl[n]=land[o];nt[n]=trail[o];ne[n]=eroded[o];ncr[n]=cellR[o];}
+  COLS=C2;ROWS=R2;land=nl;trail=nt;eroded=ne;cellR=ncr;
+  landCv.width=COLS;landCv.height=ROWS;landImg=landCx.createImageData(COLS,ROWS);
+  try{wave=null;}catch(e){} // a big wave in flight was sized for the old grid
+}
+window.addEventListener('resize',resize);
+resize();
+
+function cellIdx(x,y){const cx=Math.floor(x/CS),cy=Math.floor(y/CS);if(cx<0||cy<0||cx>=COLS||cy>=ROWS)return -1;return cy*COLS+cx;}
+function hAt(x,y){const i=cellIdx(x,y);return i<0?0:land[i];}
+function isLand(x,y){return hAt(x,y)>0.3;}
+function isCoast(i){
+  const x=i%COLS,y=(i/COLS)|0;
+  if(x===0||y===0||x===COLS-1||y===ROWS-1)return true;
+  return land[i-1]<0.3||land[i+1]<0.3||land[i-COLS]<0.3||land[i+COLS]<0.3;
+}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function pick(a){return a[(Math.random()*a.length)|0];}
+
+/* ---------------- audio ---------------- */
+let AC=null,master=null,muted=false,drawGain=null,lastBlip=0,lastPip=0;
+function initAudio(){
+  if(AC)return;
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain();master.gain.value=muted?0:0.6;master.connect(AC.destination);
+    const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    // ambient waves
+    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+    const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;
+    const g=AC.createGain();g.gain.value=0.05;
+    const lfo=AC.createOscillator();lfo.frequency.value=0.13;const lg=AC.createGain();lg.gain.value=0.04;
+    lfo.connect(lg);lg.connect(g.gain);lfo.start();
+    src.connect(lp);lp.connect(g);g.connect(master);src.start();
+    // drawing sand noise
+    const src2=AC.createBufferSource();src2.buffer=buf;src2.loop=true;
+    const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2600;bp.Q.value=0.8;
+    drawGain=AC.createGain();drawGain.gain.value=0;
+    src2.connect(bp);bp.connect(drawGain);drawGain.connect(master);src2.start();
+    // storm / big wave roar
+    const src3=AC.createBufferSource();src3.buffer=buf;src3.loop=true;
+    const lp3=AC.createBiquadFilter();lp3.type='lowpass';lp3.frequency.value=700;
+    stormGain=AC.createGain();stormGain.gain.value=0;
+    src3.connect(lp3);lp3.connect(stormGain);stormGain.connect(master);src3.start();
+  }catch(e){AC=null;}
+}
+let stormGain=null,stormVolNow=-1;
+function setStormVol(v){
+  if(!stormGain||!AC||Math.abs(v-stormVolNow)<0.005)return;stormVolNow=v;
+  try{stormGain.gain.setTargetAtTime(v,AC.currentTime,0.3);}catch(e){}
+}
+function tone(f,dur,type,vol,f2,delay){
+  if(!AC||muted)return;
+  try{
+    const t=AC.currentTime+(delay||0);
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+    if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.1,t+0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.05);
+  }catch(e){}
+}
+function sndBlip(){const n=performance.now();if(n-lastBlip<70)return;lastBlip=n;tone(rnd(850,1000),0.08,'triangle',0.06,1400);}
+function sndFanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,0.22,'square',0.05,0,i*0.11));}
+function sndSplash(){tone(300,0.25,'sine',0.06,90);}
+function sndPip(){const n=performance.now();if(n-lastPip<6000)return;lastPip=n;tone(1050,0.12,'sine',0.05,0,0);tone(840,0.16,'sine',0.05,0,0.18);}
+function sndTalk(){for(let i=0;i<3;i++)tone(rnd(500,900),0.05,'square',0.03,0,i*0.06);}
+function sndGull(){tone(1500,0.12,'sine',0.05,1900);tone(1350,0.16,'sine',0.05,1800,0.16);}
+function sndPop(){tone(500,0.06,'square',0.06,1300);tone(900,0.25,'triangle',0.05,600,0.08);}
+function sndHorn(){tone(196,0.45,'sawtooth',0.03);tone(147,0.6,'sawtooth',0.03,0,0.5);}
+function sndRumble(){tone(70,1.6,'sawtooth',0.05,38);}
+function sndBuild(){[392,523,659,784,1047].forEach((f,i)=>tone(f,0.16,'triangle',0.06,0,i*0.07));}
+
+/* ---------------- toast ---------------- */
+let toastQ=[],toastBusy=false,toastTm1=0,toastTm2=0;
+function toast(msg,urgent){
+  const it={m:msg,t:performance.now(),u:!!urgent};
+  if(urgent){toastQ=toastQ.filter(q=>q.m!==msg);toastQ.unshift(it);clearTimeout(toastTm1);clearTimeout(toastTm2);nextToast();return;}
+  if(toastQ.some(q=>q.m===msg)||$('toast').dataset.m===msg)return;toastQ.push(it);if(toastQ.length>3)toastQ.shift();if(!toastBusy)nextToast();}
+// a "+○㎡" label just popped up while an ordinary notice is showing: tuck the notice away and replay it right after
+// (only once per notice, so continuous drawing can't bury it forever)
+function holdToastForArea(){
+  const el=$('toast');
+  if(!el.classList.contains('show')||!el.dataset.m||el.dataset.u==='1'||el.dataset.r==='1')return;
+  const m=el.dataset.m;clearTimeout(toastTm1);clearTimeout(toastTm2);
+  el.classList.remove('show');el.dataset.m='';
+  toastQ=toastQ.filter(q=>q.m!==m);toastQ.unshift({m:m,t:performance.now(),u:false,re:true});
+  toastBusy=true;toastTm2=setTimeout(nextToast,350);
+}
+function nextToast(){
+  const el=$('toast');
+  const now=performance.now();
+  while(toastQ.length>1&&now-toastQ[0].t>9000)toastQ.shift(); // old notices that waited too long are no longer news
+  if(!toastQ.length){toastBusy=false;el.classList.remove('show');el.dataset.m='';return;}
+  // a fresh "+○㎡" label is on screen: hold ordinary notices a moment so they don't pile up together (max ~3s)
+  if(!toastQ[0].u&&now-toastQ[0].t<3000&&floats.some(f=>f.kind==='area'&&f.life>0.25)){
+    toastBusy=true;el.classList.remove('show');el.dataset.m='';clearTimeout(toastTm2);toastTm2=setTimeout(nextToast,350);return;}
+  toastBusy=true;const it0=toastQ.shift(),m=it0.m;el.dataset.m=m;el.dataset.u=it0.u?'1':'';el.dataset.r=it0.re?'1':'';
+  // "main（hint）" → main line + small hint line, so long toasts never wrap mid-word
+  const mm=/^(.+?)（([^（）]+)）$/.exec(m);
+  el.textContent='';
+  if(mm){el.appendChild(document.createTextNode(mm[1]));const s=document.createElement('small');s.textContent=mm[2];el.appendChild(s);}
+  else el.textContent=m;
+  el.classList.toggle('lng',!mm&&m.length>21);
+  el.classList.add('show');
+  toastTm1=setTimeout(()=>{el.classList.remove('show');toastTm2=setTimeout(nextToast,320);},mm?2700:2200);
+}
+
+/* ---------------- lines ---------------- */
+const L_WANDER=['この島、指で描かれたらしい','地面がまだ温かい','砂糖のにおいがする','描き足しありがとう','今日も平和','空から指が降ってきた','ここ、昨日は海だった','島の形、ちょっと雑','散歩中です','あの指、また来た','巣まで何歩だっけ','波の音がうるさい','地図を描き直さなきゃ'];
+const L_CARRY=['重い…でもうまい','女王に届けます','甘い！','ちょっと味見した','納品です','砂糖、確保！'];
+const L_SWIM=['泳げるけど泳ぎたくない','島が削れた！','浮き輪あってよかった','陸どっち？','しょっぱい','描いて！早く！'];
+const L_RED=['赤だから待つ','車はいないけど待つ','青まだかな','ルールは守る','信号長くない？'];
+const L_TAP=['なに？','くすぐったい','働いてます','さわらないで','やあ','指でかい','あなたが神？','島、もっと広くして'];
+const L_QUEEN=['女王：もっと砂糖を','女王：よくぞ来た','女王：島を広げなさい','女王：信号は守らせています','女王：波をなんとかして'];
+
+/* ---------------- entities ---------------- */
+let fullShown=false;
+function effL(){return (level<=6?level:6+(level-6)*0.45)*SEAS[seasonIdx()].ero;} // soft cap for erosion power
+/* ---------------- seasons ---------------- */
+const SEASON_LEN=140;
+const SEAS=[
+  {n:'春',e:'🌸',sand:[236,214,158],gr:[150,206,112],fo:[238,172,198],ero:1,food:1,sandR:1.35,pc:['#fff0f6','#ffe0ec','#ffd2e4'],
+    msg:'🌸 春が来た！桜が咲いて、砂の回復がはやい',talk:['花見したい','桜きれい','春眠、暁を覚えず','花びらが砂糖に見える','新生活です']},
+  {n:'夏',e:'🌻',sand:[242,218,150],gr:[104,188,84],fo:[56,140,62],ero:1,food:0.7,sandR:1,pc:['#fff6a0'],
+    msg:'🌻 夏が来た！砂糖がよく打ち上がる',talk:['あつい','砂が熱い！','かき氷たべたい','海びらきだ','セミの声がする（気のせい）']},
+  {n:'秋',e:'🍁',sand:[230,204,150],gr:[198,176,92],fo:[214,98,48],ero:1.2,food:1,sandR:1,pc:['#e0662c','#f0a030','#c8402a'],
+    msg:'🍁 秋が来た！紅葉がきれい。でも波は荒め',talk:['食欲の秋','紅葉狩りに来ました','落ち葉ふかふか','読書の秋（字が読めない）','秋の波はこわい']},
+  {n:'冬',e:'⛄',sand:[222,222,214],gr:[226,234,240],fo:[196,214,228],ero:0.65,food:1.5,sandR:1,pc:['#ffffff','#eef6ff'],
+    msg:'⛄ 冬が来た！雪が積もる。海がこごえて波はおだやか',talk:['さむい','雪だ！','巣でぬくぬくしたい','足がつめたい','雪アリ作った','こたつ…ないか']}
+];
+function seasonIdx(){return Math.floor(Math.max(0,T)/SEASON_LEN)%4;}
+let seasonCur=0,seasonParts=[];
+function lerp3(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+function seasonPal(){
+  const i=seasonIdx(),p=(i+3)%4,t=Math.min(1,(Math.max(0,T)%SEASON_LEN)/8);
+  const A=T<SEASON_LEN?SEAS[i]:SEAS[p],B=SEAS[i];
+  return {sand:lerp3(A.sand,B.sand,t),gr:lerp3(A.gr,B.gr,t),fo:lerp3(A.fo,B.fo,t)};
+}
+function sndSeason(){[659,784,988,1319].forEach((f,i)=>tone(f,0.5,'sine',0.04,0,i*0.14));}
+function updSeason(dt){
+  const i=seasonIdx();
+  if(i!==seasonCur){seasonCur=i;const S=SEAS[i];
+    if(nest){news(S.e+' '+S.n+'になりました。'+pick(i===0?['女王「花見を許可する」','新しいアリが増える季節']:i===1?['海水浴のアリでにぎわう','砂糖の豊漁が予想される']:i===2?['台風シーズンにつき海岸に注意','紅葉が見ごろ']:['積雪3mm、交通に影響','女王「こたつを描いて」']));
+      sndSeason();banner={text:S.e+' '+S.n,sub:S.msg.replace(/^\S+\s/,''),t:0};
+      const a=ants.length?pick(ants):null;if(a)talk(a,pick(S.talk));}}
+  const S=SEAS[i],want=i===1?(isNight?18:0):34;
+  if(seasonParts.length<want&&Math.random()<dt*12)seasonParts.push({x:rnd(-20,W+20),y:-10,vx:rnd(-15,25),vy:i===3?rnd(18,36):rnd(28,50),ph:rnd(0,6),r:i===3?rnd(1.5,3.2):rnd(2.5,4),c:pick(S.pc),k:i,life:i===1?rnd(3,7):99});
+  for(let k=seasonParts.length-1;k>=0;k--){const p=seasonParts[k];p.ph+=dt;
+    if(p.k===1){p.x+=Math.sin(p.ph*1.3)*20*dt;p.y+=Math.cos(p.ph*0.9)*14*dt;if(p.y<0)p.y=rnd(80,H-40);p.life-=dt;}
+    else{p.x+=(p.vx+Math.sin(p.ph*2)*22)*dt;p.y+=p.vy*dt;}
+    if(p.y>H+10||p.life<=0||p.k!==i&&Math.random()<dt*0.6)seasonParts.splice(k,1);}
+}
+/* seasonal props: 0=花見シート 1=パラソル 2=焼きいも焚き火 3=雪だるま */
+let props=[];
+const PROP_N=['花見シート','ビーチパラソル','焼きいも','雪だるま'];
+const PROP_TALK=[['花見中です','だんご（砂糖）うまい','場所取りしてました','桜の下で乾杯','もう一杯…砂糖水'],
+  ['海水浴たのしい','日焼けしちゃう','スイカ割り…スイカない','浮き輪かして','パラソルの下は天国'],
+  ['焼きいも、まだ？','あちち','けむいけどいいにおい','いもは砂糖の親戚','落ち葉、集めてきた'],
+  ['雪だるま：……','雪だるま：とけたくない','雪だるま：目は砂糖です','雪だるま：はなが寒い','雪だるま：春がこわい']];
+const PROP_MSG=['🌸 アリたちが花見を始めた','⛱ 海岸にパラソルが立った。海水浴シーズン','🍠 落ち葉で焼きいも大会','⛄ アリが雪だるまを作った（高さ8mm）'];
+function propSpot(k){
+  if(k===1)return coastSpot();
+  for(let n=0;n<60;n++){const i=(Math.random()*land.length)|0;if(land[i]<0.6)continue;const [x,y]=cellCenter(i);
+    if(x<14||x>W-14||y<70||y>H-50||!farFromBld(x,y,22)||Math.hypot(x-nest.x,y-nest.y)<22)continue;
+    if(props.some(p=>Math.hypot(p.x-x,p.y-y)<26))continue;return [x,y];}
+  return null;
+}
+function updProps(dt){
+  for(let k=props.length-1;k>=0;k--){const p=props[k];p.t+=dt;if(p.spin>0)p.spin-=dt;
+    if(p.k!==seasonCur&&p.gone<0)p.gone=0;
+    if(p.gone>=0){p.gone+=dt;if(p.gone>2.5){props.splice(k,1);continue;}}
+    if(!isLand(p.x,p.y)){props.splice(k,1);debris.push({x:p.x,y:p.y,vx:rnd(-8,8),vy:rnd(-8,8),life:4,hue:p.k===3?210:20,rot:0});sndSplash();continue;}
+    if(p.k===2&&Math.random()<dt*6)parts.push({x:p.x+rnd(-2,2),y:p.y-5,vx:rnd(-6,6),vy:rnd(-30,-16),life:0.9,c:'rgba(200,200,200,.6)',r:rnd(1.5,2.8),g:0});
+  }
+}
+function propTick(){
+  if(!nest||homeless)return;
+  // wait until the colony is a little established (early game already has demo + drift ants + first house)
+  const live=props.filter(p=>p.gone<0).length,want=ants.length<8?0:Math.min(5,1+Math.floor(ants.length/22));
+  if(live<want&&Math.random()<0.2){const s=propSpot(seasonCur);if(!s)return;
+    props.push({k:seasonCur,x:s[0],y:s[1],t:0,gone:-1,spin:0,taps:0});
+    if(!live)toast(PROP_MSG[seasonCur]); // toast only — the ticker is kept for important news
+    sndBuild();
+    for(const a of ants){if(!a.carry&&Math.random()<0.15){talk(a,pick(PROP_TALK[seasonCur]));break;}}
+  }
+}
+function tapProp(x,y){
+  for(const p of props){if(p.gone>=0||Math.hypot(p.x-x,p.y-6-y)>16)continue;
+    p.taps++;p.spin=0.8;sndTalk();
+    if(p.k===3){for(let q=0;q<14;q++)parts.push({x:p.x,y:p.y-10,vx:rnd(-50,50),vy:rnd(-70,-10),life:0.8,c:'#fff',r:2,g:1});
+      if(p.taps%5===0&&(p.big||0)<3){toast('⛄ 雪だるまが一回り大きくなった');p.big=(p.big||0)+1;}}
+    else if(p.k===2&&p.taps%4===0){sugar++;toast('🍠 焼きいもが焼けた！（砂糖+1）');tone(880,0.2,'triangle',0.05,1320);}
+    else if(p.k===0)for(let q=0;q<10;q++)parts.push({x:p.x+rnd(-10,10),y:p.y-14,vx:rnd(-30,30),vy:rnd(-40,0),life:1,c:'#ffc4dc',r:2,g:0.4});
+    talk({x:p.x,y:p.y-12,queen:true},pick(PROP_TALK[p.k]));return true;}
+  return false;
+}
+function drawProp(p){
+  const s=(p.gone>=0?Math.max(0,1-p.gone/2.5):Math.min(1,p.t*3))*(1+(p.big||0)*0.25);if(s<=0)return;
+  ctx.save();ctx.translate(p.x,p.y);ctx.scale(s,s);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,1,9,3,0,0,Math.PI*2);ctx.fill();
+  const wob=p.spin>0?Math.sin(p.spin*30)*0.25:0;
+  if(p.k===0){ // picnic mat + tiny dango
+    ctx.rotate(-0.15);ctx.fillStyle='#e04848';ctx.fillRect(-10,-5,20,10);ctx.fillStyle='#fff';
+    for(let i=-10;i<10;i+=5)for(let j=-5;j<5;j+=5)if(((i+j)/5&1)===0)ctx.fillRect(i,j,2.5,2.5);
+    ctx.fillStyle='#ffb3c8';ctx.beginPath();ctx.arc(-3,0,1.8,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,1.8,0,7);ctx.fill();ctx.fillStyle='#9c6';ctx.beginPath();ctx.arc(3,0,1.8,0,7);ctx.fill();
+  }else if(p.k===1){ // parasol
+    ctx.rotate(wob);ctx.strokeStyle='#555';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-14);ctx.stroke();
+    ctx.save();ctx.translate(0,-14);ctx.rotate(p.spin>0?p.spin*12:0);
+    for(let i=0;i<6;i++){ctx.fillStyle=i&1?'#fff':['#e8453c','#2c7be5','#f2b134'][Math.floor(p.x)%3];ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,10,i*Math.PI/3,(i+1)*Math.PI/3);ctx.closePath();ctx.fill();}
+    ctx.restore();ctx.fillStyle='#ffe08a';ctx.fillRect(3,-2,7,3);
+  }else if(p.k===2){ // leaf pile + fire
+    ctx.fillStyle='#b5562a';ctx.beginPath();ctx.ellipse(0,-1,9,4,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#e0902c';ctx.beginPath();ctx.ellipse(-3,-2,4,2.4,0.3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(3,-1,4,2.2,-0.3,0,Math.PI*2);ctx.fill();
+    const f=4+Math.sin(T*14)*1.2;ctx.fillStyle='#ff7a1a';ctx.beginPath();ctx.moveTo(-3,-3);ctx.quadraticCurveTo(0,-3-f*2,3,-3);ctx.fill();
+    ctx.fillStyle='#ffd23a';ctx.beginPath();ctx.moveTo(-1.5,-3);ctx.quadraticCurveTo(0,-3-f,1.5,-3);ctx.fill();
+    ctx.fillStyle='#8a3c8a';ctx.beginPath();ctx.ellipse(6,1,3,1.5,0.4,0,Math.PI*2);ctx.fill();
+  }else{ // snowman
+    ctx.rotate(wob);ctx.fillStyle='#fff';ctx.strokeStyle='#bcd';ctx.lineWidth=0.8;
+    ctx.beginPath();ctx.arc(0,-5,6,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.arc(0,-13.5,4.2,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#222';ctx.fillRect(-1.8,-14.5,1,1);ctx.fillRect(0.9,-14.5,1,1);ctx.fillStyle='#f80';ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(3.5,-12.5);ctx.lineTo(0,-12);ctx.fill();
+    ctx.fillStyle='#c33';ctx.fillRect(-4,-10,8,1.6);ctx.fillStyle='#333';ctx.fillRect(-3,-19.5,6,2.5);ctx.fillRect(-4.2,-17.4,8.4,1);
+  }
+  ctx.restore();
+}
+function drawSeason(){
+  for(let i=0;i<seasonParts.length;i++){const p=seasonParts[i];
+    if(lowQ&&(i&1))continue;
+    if(p.k===1){const a=Math.max(0,Math.min(1,p.life))*(0.5+0.5*Math.sin(p.ph*4));ctx.fillStyle=p.c;if(!lowQ){ctx.globalAlpha=a*0.25;ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fill();} // cheap glow (shadowBlur is slow on phones)
+      ctx.globalAlpha=a;ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();continue;}
+    ctx.globalAlpha=0.85;ctx.fillStyle=p.c;
+    if(p.k===3){ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
+    else{ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ph*2);ctx.scale(1,0.55+0.45*Math.sin(p.ph*3));ctx.beginPath();
+      if(p.k===2){ctx.moveTo(0,-p.r*1.3);ctx.lineTo(p.r,0);ctx.lineTo(0,p.r*1.3);ctx.lineTo(-p.r,0);ctx.closePath();}
+      else ctx.ellipse(0,0,p.r,p.r*0.6,0,0,Math.PI*2);
+      ctx.fill();ctx.restore();}
+  }
+  ctx.globalAlpha=1;
+}
+function newAnt(x,y){
+  if(ants.length>=MAXANTS){
+    if(!fullShown){fullShown=true;toast('🐜 島が満員！（上限'+MAXANTS+'匹）');news('人口が上限'+MAXANTS+'匹に到達。女王「もう産めない」');}
+    return null;
+  }
+  const a={x,y,a:rnd(0,Math.PI*2),ph:rnd(0,6),sp:rnd(0.8,1.2),carry:false,goal:null,swim:false,stopped:false,think:0,waitT:0,
+    fa:rnd(0,Math.PI*2),fr:Math.random(),loyal:Math.random()<0.82,atF:false};
+  ants.push(a);return a;
+}
+function talk(a,text,force){
+  // while a fresh "+○㎡" label is up, ambient chatter near it waits (taps / the drawing reaction still speak)
+  try{if(!force&&performance.now()-tapT>800&&floats.some(f=>f.kind==='area'&&f.life>0.3&&Math.abs(f.x-a.x)<130&&Math.abs(f.y-a.y)<110))return;}catch(e){}
+  for(const b of bubbles)if(b.a===a){b.text=text;b.life=2.6;return;}
+  // at most 2 bubbles; a new one near an existing one replaces it instead of stacking
+  for(let k=bubbles.length-1;k>=0;k--){const b=bubbles[k].a;if((b.x-a.x)**2+(b.y-a.y)**2<70*70)bubbles.splice(k,1);}
+  while(bubbles.length>=2)bubbles.shift();
+  bubbles.push({a,text,life:2.8});
+}
+/* floating text: one per area, max 3 on screen */
+function addFloat(x,y,text,life,kind){
+  // same-kind labels never stack: the newest one replaces the old (e.g. only one "+○㎡" on screen)
+  for(let k=floats.length-1;k>=0;k--){const f=floats[k];if((kind&&f.kind===kind)||(Math.abs(f.x-x)<80&&Math.abs(f.y-y)<40))floats.splice(k,1);}
+  while(floats.length>=2)floats.shift();
+  const f={x,y,text,life,kind};floats.push(f);return f;
+}
+function findHighest(){
+  let bi=-1,bv=0.3;
+  for(let i=0;i<land.length;i++){const v=land[i]+Math.random()*0.04;if(land[i]>0.3&&v>bv){bv=v;bi=i;}}
+  return bi;
+}
+function cellCenter(i){return [(i%COLS+0.5)*CS,(((i/COLS)|0)+0.5)*CS];}
+function placeNest(first){
+  const i=findHighest();
+  if(i<0){if(nest&&!homeless){homeless=true;toast('島が消えた…アリたちは浮き輪で待機中');}return;}
+  const [x,y]=cellCenter(i);
+  const had=!!nest;
+  nest={x,y};
+  if(homeless){homeless=false;toast('陸だ！巣を建て直した');news('アリたち、新天地に上陸。文明再建へ');}
+  else if(had&&!first){toast('巣が水没…女王がお引っ越し');news('巣が水没、女王が緊急お引っ越し');}
+  if(first){
+    toast('🐜 待ってたアリが3匹、島へ泳ぎだした！');
+    ensurePre();
+    for(const p of preAnts){
+      const a=newAnt(p.x,p.y);if(a){a.a=Math.atan2(y-p.y,x-p.x);if(p===preAnts[0])talk(a,'陸だーー！',true);}
+    }
+    preAnts=[];
+    toast('🌊 波が少しずつ島を削る（削れた所をなぞって補強しよう）');
+  }
+}
+function spawnFood(){
+  if(!nest||homeless)return;
+  const live=foods.filter(f=>!f.float).length;
+  // cap piles by how many ants can actually carry them (few ants → few piles, less pink clutter)
+  if(live>=Math.min(14,2+level+Math.floor(ants.length/5)))return;
+  const near=130+Math.sqrt(ants.length)*14; // prefer coasts the colony can actually reach
+  for(let k=0;k<220;k++){
+    let i;
+    if(k<140){const an=rnd(0,Math.PI*2),r=Math.sqrt(Math.random())*near;i=cellIdx(nest.x+Math.cos(an)*r,nest.y+Math.sin(an)*r);if(i<0)continue;}
+    else i=(Math.random()*land.length)|0;
+    if(land[i]>0.3&&isCoast(i)){
+      const [x,y]=cellCenter(i);
+      if(y<tbB||y>H-40)continue;
+      // don't stack piles on top of each other (two pink blobs read as one mess)
+      let close=false;for(const f of foods){if(!f.float&&(f.x-x)*(f.x-x)+(f.y-y)*(f.y-y)<26*26){close=true;break;}}
+      if(close)continue;
+      foods.push({x,y,n:(ants.length<10?3:4)+((Math.random()*4)|0),float:false,life:5,vx:0,vy:0,spin:rnd(0,6)});
+      return;
+    }
+  }
+}
+function deliver(a){
+  a.carry=false;sugar++;delivered++;
+  parts.push({x:nest.x,y:nest.y-8,vx:rnd(-12,12),vy:rnd(-50,-30),life:0.5,c:'#ff5fa8',r:2,g:1}); // small pink pop instead of text
+  sndBlip();
+  if(delivered%2===0||ants.length<12){ // young colonies grow faster (first minute feels alive)
+    const b=newAnt(nest.x+rnd(-4,4),nest.y+rnd(-4,4));
+    if(b){for(let q=0;q<5;q++)parts.push({x:nest.x,y:nest.y-6,vx:rnd(-35,35),vy:rnd(-70,-25),life:0.55,c:'#ffe27a',r:1.5,g:1});}
+    if(b&&!bubbles.length&&Math.random()<0.12)talk(b,pick(['生まれました','はじめまして','新入りです','ここどこ？']));
+  }
+}
+function addSignal(){
+  // busiest trail cell away from others
+  let bi=-1,bv=0.5;
+  for(let i=0;i<trail.length;i++){
+    if(trail[i]<=bv||land[i]<0.4)continue;
+    const [x,y]=cellCenter(i);
+    if(nest&&Math.hypot(x-nest.x,y-nest.y)<CS*6)continue;
+    let ok=true;
+    for(const s of signals)if(Math.hypot(s.x-x,s.y-y)<CS*10){ok=false;break;}
+    if(ok){bv=trail[i];bi=i;}
+  }
+  if(bi<0)return;
+  const [x,y]=cellCenter(bi);
+  signals.push({x,y,off:rnd(0,8),st:'g',born:0});
+  if(signals.length===1)toast('🚥 信号機が建った！（タップで赤⇔青を切り替え）');
+  else if(Math.random()<0.5)toast('🚥 信号機が増えた（'+signals.length+'基目）');
+}
+/* tap a signal: green→red (ants line up), red→green (the queue cheers) */
+let sigTapN=0,maxQueue=0;
+const L_RED_MAN=['え、今かわった？','急に赤！？','指のしわざだ','ルールはルール','待つのも仕事','おなか鳴った'];
+const L_RED_LONG=['まだ赤…','砂糖がとける…','これ壊れてない？','後ろが渋滞してる','でも渡らない','一生赤かも'];
+const L_GREEN=['青だーー！','行けーー！','待ってました！','やっと…','走れ走れ','指、ありがとう'];
+function tapSignal(s){
+  const q=ants.filter(a=>a.stopped&&(a.x-s.x)**2+(a.y-s.y)**2<24*24);
+  sigTapN++;s.bt=T;found('sig');maxQueue=Math.max(maxQueue,q.length);
+  if(s.st==='r'){
+    s.mst='g';s.mT=T+5;
+    tone(880,0.07,'square',0.05,0,0);tone(1175,0.12,'square',0.05,0,0.08);
+    if(q.length){
+      addFloat(s.x,s.y-40,'青！ '+q.length+'匹が発進',1.2);
+      talk(q[0],pick(L_GREEN));
+      for(const a of q){a.waitT=0;for(let k=0;k<2;k++)parts.push({x:a.x,y:a.y,vx:rnd(-20,20),vy:rnd(-40,-15),life:0.4,c:'#fff7c2',r:1.5});}
+      if(q.length>=8)news('交差点の大渋滞、ナゾの指により解消。'+q.length+'匹が一斉に発進');
+    }else addFloat(s.x,s.y-40,'青',0.9);
+  }else{
+    s.mst='r';s.mT=T+8;s.gr=1.2;
+    tone(330,0.1,'square',0.05,0,0);tone(262,0.16,'square',0.05,0,0.1);
+    addFloat(s.x,s.y-40,'赤！ みんな止まれ',1.1);
+    if(sigTapN===1)news('交差点の信号が突然赤に。アリたち、文句を言いつつ律儀に待機');
+  }
+  if(sigTapN===20)news('信号機の誤作動が多発。交通局「指の仕業とみて調査中」');
+}
+const HUES=[5,25,210,120,45,270];
+function addHouse(){
+  if(!nest||homeless)return;
+  const dense=civ>=3,R=(dense?20:24)+Math.sqrt(ants.length)*(dense?7:9),gap=dense?12:15; // towns pack houses tighter
+  for(let k=0;k<30;k++){
+    const ang=rnd(0,Math.PI*2),r=rnd(16,R);
+    const x=nest.x+Math.cos(ang)*r,y=nest.y+Math.sin(ang)*r;
+    if(hAt(x,y)<0.6||y<tbB+14)continue;
+    let ok=true;for(const h of houses)if(Math.hypot(h.x-x,h.y-y)<gap){ok=false;break;}
+    if(!ok)continue;
+    houses.push({x,y,hue:pick(HUES),k:(Math.random()*3)|0,g:0,t0:T});
+    for(let q=0;q<8;q++)parts.push({x,y:y+2,vx:rnd(-30,30),vy:rnd(-30,-8),life:0.5,c:'#e8d6b0',r:1.8,g:1});
+    if(!knockHint){knockHint=true;toast('🏠 アリの家が建った！（タップでノックできる）');}
+    return;
+  }
+}
+
+/* rank makes the island look different: 村=roads, 町=two-story houses packed tight, 市+=tall buildings */
+let roads=[],upHint=0;
+function upgradeHouses(){
+  if(!nest||homeless||!houses.length)return;
+  const byD=houses.slice().sort((a,b)=>((a.x-nest.x)**2+(a.y-nest.y)**2)-((b.x-nest.x)**2+(b.y-nest.y)**2));
+  let n3=0,n4=0;for(const h of houses){if(h.k===3)n3++;else if(h.k===4)n4++;}
+  const NH=houses.length;
+  if(civ>=4&&n4<Math.ceil(NH*(civ>=6?0.4:0.25))){ // downtown: closest houses become buildings
+    const h=byD.find(h=>h.k!==4);if(h){h.k=4;h.fl=3+((Math.random()*(civ>=6?6:3))|0);h.up=T;upFx(h);
+      if(upHint<2&&n4===0){upHint=2;toast('🏢 ビルが建ちはじめた！（アリ市の中心街）');}return;}
+  }
+  if(civ>=3&&n3+n4<Math.ceil(NH*0.55)){
+    const h=byD.find(h=>h.k<3);if(h){h.k=3;h.up=T;upFx(h);
+      if(upHint<1&&n3===0){upHint=1;toast('🏘 2階建ての家が増えてきた（すっかり町だ）');}}
+  }else if(civ>=6){ // empire: buildings keep growing taller
+    const h=byD.find(h=>h.k===4&&(h.fl||3)<9);if(h&&Math.random()<0.3){h.fl=(h.fl||3)+1;h.up=T;}
+  }
+}
+function upFx(h){for(let q=0;q<6;q++)parts.push({x:h.x,y:h.y-6,vx:rnd(-30,30),vy:rnd(-50,-15),life:0.5,c:'#e8d6b0',r:1.6,g:1});tone(rnd(700,900),0.08,'triangle',0.03,1200);}
+function buildRoads(){
+  roads=[];
+  if(!nest||homeless||civ<2)return;
+  const done=[{x:nest.x,y:nest.y}];
+  const hs=houses.slice().sort((a,b)=>((a.x-nest.x)**2+(a.y-nest.y)**2)-((b.x-nest.x)**2+(b.y-nest.y)**2));
+  for(const h of hs){
+    let bd=72*72,bp=null;
+    for(const p of done){const d=(p.x-h.x)**2+(p.y-h.y)**2;if(d<bd){bd=d;bp=p;}}
+    if(bp&&isLand((bp.x+h.x)/2,(bp.y+h.y)/2))roads.push([bp.x,bp.y,h.x,h.y+2]);
+    done.push(h);
+  }
+}
+function drawRoads(){
+  if(!roads.length)return;
+  const city=civ>=4;
+  ctx.lineCap='round';
+  ctx.strokeStyle=city?'rgba(60,60,66,.85)':'rgba(120,82,45,.55)';ctx.lineWidth=city?6:5;
+  ctx.beginPath();for(const r of roads){ctx.moveTo(r[0],r[1]);ctx.lineTo(r[2],r[3]);}ctx.stroke();
+  ctx.strokeStyle=city?'#8a8a92':'rgba(214,176,120,.95)';ctx.lineWidth=city?4.4:3.2;ctx.stroke();
+  if(city){ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=0.8;ctx.setLineDash([2.5,3]);ctx.stroke();ctx.setLineDash([]);}
+  ctx.lineCap='butt';
+}
+
+/* ---------------- input ---------------- */
+let knockHint=false;
+let drawing=false,lx=0,ly=0,lastStampT=0,curX=0,curY=0,sandShake=0,reinf=0,lastReinf=0,reinfN=0;
+let expN=0,expCd=6; // explorer ants: landings on far islands
+const L_EXP=['探検に行ってきます','あっちの島、気になる','地図にない島だ','冒険はしょっぱい','女王に土産話を','帽子が飛びそう'];
+const L_LAND=['新大陸だーー！','ここはわしが見つけた','旗を立てたい気分','砂糖、ありそう','だれもいない…','着いた！足が棒'];
+/* pick a land spot away from the colony (other islands) for an explorer */
+function expSpot(a){
+  for(let k=0;k<40;k++){
+    const i=(Math.random()*land.length)|0;if(land[i]<=0.45)continue;
+    const [x,y]=cellCenter(i);if(y<tbB+10||y>H-50)continue;
+    const dn=Math.hypot(x-nest.x,y-nest.y),da=Math.hypot(x-a.x,y-a.y);
+    if(dn>110&&da>80&&da<Math.max(W,H)*0.7)return {x,y,t:28};
+  }
+  return null;
+}
+function expTick(){
+  if(!nest||homeless||flag||ants.length<6)return;
+  if(--expCd>0)return;
+  expCd=(4+Math.random()*6)|0;
+  const cur=ants.filter(a=>a.exp).length;
+  if(cur>=Math.min(8,1+Math.floor(ants.length/18)))return;
+  for(let k=0;k<6;k++){
+    const a=pick(ants);if(a.exp||a.carry||a.swim||a.goal||a.post)continue;
+    const s=expSpot(a);if(!s)return;
+    a.exp=s;if(Math.random()<0.6)talk(a,pick(L_EXP));
+    return;
+  }
+}
+function stamp(px,py){
+  if(sand<1){sandShake=0.3;return false;}
+  sand-=0.8;
+  const cx=px/CS-0.5,cy=py/CS-0.5,R=3.1;
+  for(let y=Math.floor(cy-R);y<=Math.ceil(cy+R);y++){
+    if(y<0||y>=ROWS)continue;
+    for(let x=Math.floor(cx-R);x<=Math.ceil(cx+R);x++){
+      if(x<0||x>=COLS)continue;
+      const d=Math.hypot(x-cx,y-cy);
+      if(d<R){const f=1-d/R,i=y*COLS+x;
+        if(eroded[i]){eroded[i]=0;if(nest&&f>0.2)reinf++;}
+        // solid plateau on the first pass (so a single stroke survives), then build up height on repeats
+        const base=0.66*Math.min(1,f*2.6),was=land[i];
+        land[i]=Math.min(1.6,Math.max(land[i],base)+0.055*f);
+        if(was<=0.3&&land[i]>0.3)strokeNew++;}
+    }
+  }
+  if(Math.random()<0.3)parts.push({x:px+rnd(-6,6),y:py+rnd(-6,6),vx:rnd(-20,20),vy:rnd(-30,-5),life:0.5,c:'#f3dc9c',r:1.6});
+  return true;
+}
+function setDrawSound(on){
+  if(!drawGain||!AC)return;
+  try{drawGain.gain.setTargetAtTime(on&&!muted?0.07:0,AC.currentTime,0.04);}catch(e){}
+}
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  if(!started)return;
+  if(drawing&&drawId!==null&&e.pointerId!==drawId)return; // a 2nd finger while drawing: ignore (it used to draw a sand bridge between the fingers)
+  initAudio();if(AC&&AC.state==='suspended')try{const p=AC.resume();if(p&&p.catch)p.catch(()=>{});}catch(err){}
+  const x=e.clientX,y=e.clientY;
+  tapX=x;tapY=y;tapT=performance.now();tapMoved=false;
+  if(tapObjects(x,y)){tapRing(x,y);tapMoved=true;tapQueen=false;return;}
+  if(flagMode){tapMoved=true;tapQueen=false;placeFlag(x,y);return;}
+  // queen / ant tap is decided on pointerup (short tap). Nest tap doesn't draw.
+  if(nest&&!homeless&&Math.hypot(nest.x-x,nest.y-y)<14){tapQueen=true;return;}
+  tapQueen=false;
+  // sand starts only once the finger moves or holds a moment: a quick tap no longer leaves a stray dot island
+  drawing=true;drawPend=true;lx=x;ly=y;curX=x;curY=y;drawId=e.pointerId;
+  try{cv.setPointerCapture(e.pointerId);}catch(err){}
+});
+let drawPend=false,seaTaps=0,drawId=null;
+function otherPtr(e){return !!(e&&e.pointerId!==undefined&&drawing&&drawId!==null&&e.pointerId!==drawId);}
+function beginSand(){if(!drawPend)return;drawPend=false;stamp(lx,ly);setDrawSound(true);}
+let tapX=0,tapY=0,tapT=0,tapMoved=false,tapQueen=false,rings=[];
+function tapRing(x,y){rings.push({x,y,t0:performance.now()});if(rings.length>6)rings.shift();}
+function drawRings(){
+  const now=performance.now();
+  for(let k=rings.length-1;k>=0;k--){const r=rings[k],u=(now-r.t0)/420;if(u>=1){rings.splice(k,1);continue;}
+    ctx.globalAlpha=1-u;ctx.strokeStyle='#fff';ctx.lineWidth=2.2*(1-u)+0.6;ctx.beginPath();ctx.arc(r.x,r.y,5+u*16,0,Math.PI*2);ctx.stroke();}
+  ctx.globalAlpha=1;
+}
+cv.addEventListener('pointerup',e=>{
+  if(!started||otherPtr(e))return;
+  const quick=performance.now()-tapT<350&&!tapMoved;
+  if(!quick){tapQueen=false;return;}
+  if(tapQueen){tapQueen=false;if(!nest)return;tapRing(nest.x,nest.y-4);
+    if(isNight&&civ>=2&&fwCd<=0){fwCd=4;found('fw');talk({x:nest.x,y:nest.y,queen:true},'女王：花火をあげよ！');for(let q=0;q<3;q++)launchFw(q*0.35);sndTalk();return;}
+    talk({x:nest.x,y:nest.y,queen:true},pick(L_QUEEN));sndTalk();return;}
+  let ba=null,bd=18*18;
+  for(const a of ants){const d=(a.x-tapX)**2+(a.y-tapY)**2;if(d<bd){bd=d;ba=a;}}
+  if(ba){tapRing(ba.x,ba.y);ba.jump=performance.now();talk(ba,ba.exp?pick(L_EXP):ba.swim?pick(L_SWIM):ba.hat&&Math.random()<0.5?pick(L_LAND):pick(L_TAP));sndTalk();}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!drawing||otherPtr(e))return;
+  e.preventDefault();
+  const x=e.clientX,y=e.clientY;curX=x;curY=y;
+  if(Math.hypot(x-tapX,y-tapY)>10)tapMoved=true;
+  if(drawPend){if(Math.hypot(x-tapX,y-tapY)>5)beginSand();else return;}
+  const d=Math.hypot(x-lx,y-ly),step=CS*0.9;
+  if(d<step)return;
+  const n=Math.min(40,Math.floor(d/step));
+  for(let k=1;k<=n;k++){if(!stamp(lx+(x-lx)*k/n,ly+(y-ly)*k/n))break;}
+  lx=x;ly=y;
+  const now=performance.now();
+  if(reinf>10&&now-lastReinf>1300){ // feedback: you just patched an eroding coast
+    lastReinf=now;reinf=0;reinfN++;found('reinf');
+    if(reinfN===1)news('「指」が海岸を補強。女王「助かる」');addFloat(x,y-30,pick(['補強！','守った！','ナイス補強']),0.9,'reinf');
+    tone(620,0.07,'triangle',0.05,930);
+    for(let q=0;q<6;q++)parts.push({x:x+rnd(-8,8),y:y+rnd(-8,8),vx:rnd(-40,40),vy:rnd(-70,-20),life:0.5,c:'#fff6c0',r:1.8,g:1});
+  }else if(now-lastReinf>1300)reinf=Math.max(0,reinf-2);
+});
+let strokeNew=0,landTotal=0,areaSum=0,areaT=-1e9;
+const L_NEWLAND=['土地が増えた！','新しい土地だ','地価が下がる…','開拓するぞ','ここ、さっきまで海','指さん、ありがとう'];
+function endDraw(e){
+  if(otherPtr(e))return; // lifting the ignored 2nd finger doesn't stop the 1st one's stroke
+  const was=drawing,pend=drawPend;drawing=false;drawPend=false;drawId=null;setDrawSound(false);
+  if(!was||!started)return;
+  if(pend){const lr=rings[rings.length-1];if(!lr||performance.now()-lr.t0>60)tapRing(curX,curY);strokeNew=0;
+    if(!isLand(curX,curY)&&landCount<50){++seaTaps;
+      // no island yet: answer the very first tap right away instead of silently ignoring it
+      try{addFloat(curX,curY-26,FINE_PTR?'ドラッグで島！':'なぞって島！',1.0,'hint');
+        for(let q=0;q<5;q++)parts.push({x:curX+rnd(-6,6),y:curY+rnd(-6,6),vx:rnd(-40,40),vy:rnd(-60,-15),life:0.45,c:'#fff3c4',r:rnd(1.3,2),g:1});
+        tone(440,0.05,'sine',0.03,520);}catch(err){}
+      if(seaTaps===2)toast(FINE_PTR?'🖱 クリックではなく、ドラッグすると島ができる':'👆 タップではなく、指でなぞると島ができる');}
+    return;} // plain tap on the sea: just a ripple
+  // feedback: how much new island this stroke made
+  if(strokeNew>0)landTotal+=strokeNew;
+  if(strokeNew>=15){ // small dots / short strokes stay quiet
+    const m2=strokeNew,nowA=performance.now();
+    // quick successive strokes add up into ONE label instead of a pile of "+21㎡"
+    if(nowA-areaT<1800)areaSum+=m2;else areaSum=m2;
+    areaT=nowA;
+    addFloat(curX,curY-26,'+'+areaSum+'㎡ の島',1.6,'area');
+    try{holdToastForArea();}catch(e){}
+    // clear ambient bubbles right around the new label so it reads on its own
+    for(let k=bubbles.length-1;k>=0;k--){const b=bubbles[k].a;if(b&&Math.abs(b.x-curX)<130&&Math.abs(b.y-(curY-26))<110)bubbles.splice(k,1);}
+    const k=Math.min(1,m2/160);tone(520+k*400,0.12,'triangle',0.05,780+k*700);
+    for(let q=0;q<8+Math.min(10,m2/12);q++)parts.push({x:curX+rnd(-10,10),y:curY+rnd(-10,10),vx:rnd(-50,50),vy:rnd(-80,-20),life:0.6,c:'#fff3c4',r:rnd(1.4,2.4),g:1});
+    if(nest&&!homeless&&m2>=40&&Math.random()<0.6){let ba=null,bd=1e12;
+      for(const a of ants){if(a.carry)continue;const d=(a.x-curX)**2+(a.y-curY)**2;if(d<bd){bd=d;ba=a;}}
+      if(ba)talk(ba,pick(L_NEWLAND),true);}
+  }
+  strokeNew=0;
+}
+cv.addEventListener('pointerup',endDraw);
+cv.addEventListener('pointercancel',endDraw);
+cv.addEventListener('pointerleave',endDraw);
+let holdT=0;
+
+try{if(FINE_PTR){const g=document.querySelector('#card .go');if(g)g.textContent='クリックではじめる';}}catch(e){}
+$('ov').addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  initAudio();if(AC&&AC.state==='suspended')AC.resume();
+  $('ov').style.display='none';if(!started){T=0;seasonCur=0;}started=true;
+  document.body.classList.remove('pre');setTimeout(resize,30);
+  tone(660,0.12,'triangle',0.08);tone(990,0.18,'triangle',0.08,0,0.1);
+});
+$('mute').addEventListener('click',()=>{
+  muted=!muted;$('mute').textContent=muted?'🔇':'🔊';
+  initAudio();
+  if(master)try{master.gain.setValueAtTime(muted?0:0.6,AC.currentTime);}catch(e){}
+});
+/* ---------------- rally flag ---------------- */
+const TOPICS=['波をなんとかする件','信号の秒数について','女王の誕生日会','砂糖の分け方','「指」は神か','カモメ対策','島の名前を決める','夜勤の手当','泳げないアリの救済','次に建てるもの'];
+function setFlagMode(on){flagMode=on;$('flagB').classList.toggle('on',on);}
+$('flagB').addEventListener('click',()=>{
+  if(!started)return;
+  initAudio();
+  if(!nest||homeless){toast('まずは島を描いて、アリを住ませよう');return;}
+  setFlagMode(!flagMode);
+  if(flagMode)toast('🚩 陸をタップして集合旗を立てる',true);
+  tone(700,0.08,'triangle',0.06);
+});
+function placeFlag(x,y){
+  if(!isLand(x,y)){toast('🚩 旗は陸に立ててね');tone(200,0.15,'square',0.04);return;}
+  setFlagMode(false);
+  flag={x,y,life:16,met:false,born:0};
+  for(const a of ants)a.atF=false;
+  toast('🚩 集合！アリたちが集まってくる');
+  [523,659,523,784].forEach((f,i)=>tone(f,0.09,'square',0.045,0,i*0.09));
+  const rebel=ants.find(a=>!a.loyal&&!a.swim);
+  if(rebel)talk(rebel,pick(['ぼくは行かない','今いそがしい','旗とか興味ない','あとで行く']));
+  for(let q=0;q<10;q++)parts.push({x,y:y-10,vx:rnd(-50,50),vy:rnd(-80,-20),life:0.7,c:'#ff5a4a',r:1.8,g:1});
+}
+function updFlag(dt){
+  if(!flag)return;
+  flag.life-=dt;flag.born=Math.min(1,flag.born+dt*3);
+  if(!isLand(flag.x,flag.y)){toast('🚩 旗が流された…解散');flag=null;return;}
+  let cnt=0;for(const a of ants)if(!a.swim&&(a.x-flag.x)**2+(a.y-flag.y)**2<26*26)cnt++;
+  flag.cnt=cnt;
+  if(!flag.met&&cnt>=Math.max(4,Math.floor(ants.length*0.35))){
+    flag.met=true;flag.life=Math.min(flag.life,5);found('meet');
+    const topic=pick(TOPICS),r=Math.random();let res;
+    if(r<0.3){sugar+=3;delivered+=3;for(let q=0;q<2;q++)newAnt(flag.x+rnd(-6,6),flag.y+rnd(-6,6));res='みんなで砂糖を持ち寄った（+🍬3・アリ+2）';}
+    else if(r<0.55){sand=SANDMAX;res='「指に感謝する」（砂が満タン）';}
+    else if(r<0.8){
+      let ok=0;for(let k=0;k<12&&ok<2;k++){const x=flag.x+rnd(-30,30),y=flag.y+rnd(-30,30);
+        if(hAt(x,y)<0.6)continue;let f=true;for(const h of houses)if(Math.hypot(h.x-x,h.y-y)<13){f=false;break;}
+        if(f){houses.push({x,y,hue:pick(HUES),k:(Math.random()*3)|0,g:0});ok++;}}
+      res=ok?'ここに新しい家を'+ok+'軒建てる':'家を建てる…場所がなかった';
+    }else{level=Math.max(1,level-1);levelT=0;res='海に土下座した（波Lvが1下がった）';}
+    toast('🚩 アリ集会「'+topic+'」');toast('決議：'+res);
+    news('アリ集会で「'+topic+'」を審議、'+res.replace(/（.*）/,''));
+    sndBuild();
+    for(let q=0;q<24;q++)parts.push({x:flag.x,y:flag.y-6,vx:rnd(-90,90),vy:rnd(-130,-30),life:1.1,c:'hsl('+rnd(0,360)+',90%,62%)',r:2.2,g:1});
+    const sp=ants.filter(a=>a.atF);for(let q=0;q<Math.min(3,sp.length);q++)talk(pick(sp),pick(['異議なし！','さんせい！','ばんざい','おー！','議事録とります']));
+  }
+  if(flag.life<=0){flag=null;toast('🚩 解散！それぞれの仕事に戻った');for(const a of ants)a.atF=false;}
+}
+function drawFlag(){
+  if(!flag)return;
+  const f=flag,a=Math.min(1,f.life/1.5);
+  ctx.save();ctx.globalAlpha=a;
+  ctx.strokeStyle='rgba(255,90,74,.5)';ctx.setLineDash([4,4]);ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(f.x,f.y,26,T*0.8,T*0.8+Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  ctx.translate(f.x,f.y);const sc=0.5+0.5*f.born;ctx.scale(sc,sc);
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,1,4,1.5,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#5a3a1a';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,1);ctx.lineTo(0,-24);ctx.stroke();
+  ctx.fillStyle='#ff4a3a';ctx.beginPath();ctx.moveTo(0,-24);
+  for(let k=0;k<=6;k++){const u=k/6*14;ctx.lineTo(u,-24+Math.sin(T*8-k)*1.5*k/6);}
+  for(let k=6;k>=0;k--){const u=k/6*14;ctx.lineTo(u,-15+Math.sin(T*8-k)*1.5*k/6);}
+  ctx.fill();
+  ctx.fillStyle='#ffcc33';ctx.beginPath();ctx.arc(0,-25,1.6,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  if(!f.met){ctx.font='bold 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;
+    const t='集合 '+(f.cnt||0)+'/'+Math.max(4,Math.floor(ants.length*0.35));
+    ctx.strokeText(t,f.x,f.y+14);ctx.fillText(t,f.x,f.y+14);}
+}
+
+/* ---------------- news ticker ---------------- */
+let newsQ=[],tkX=0,tkW=0,tkOn=false;
+/* news items expire: a headline that waited behind toasts for 20s+ is stale and is dropped (no backlog of repeats) */
+function news(s){if(newsQ.some(n=>n.s===s))return;newsQ.push({s,t:performance.now()});if(newsQ.length>2)newsQ.shift();}
+function autoNews(){
+  const red=ants.filter(a=>a.stopped).length;
+  const L=['現在の人口は'+ants.length+'匹。女王「まだ足りない」','交通情報：信号機'+signals.length+'基、赤信号で待機中のアリ'+red+'匹',
+    '天気：'+(isNight?'夜。灯りがともっています':'晴れ、ところにより巨大な指')+'。波Lv'+level,
+    '砂糖相場：1個＝アリ0.5匹で安定','累計'+delivered+'個の砂糖が女王に納品されました','住宅情報：家'+houses.length+'軒、海が見える物件多数',
+    'ここで「指」からのお知らせ…はありませんでした','スポーツ：砂糖運び選手権、今日も全員同着','島の面積：アリ換算で'+(landCount*37)+'匹ぶん',
+    '女王談話「描き足し、感謝する」','専門家「波はこれから強くなる」','ナゾの指、本日も目撃情報あり',
+    '🚩ボタンで集合旗を立てると、アリ集会が開かれます','📷ボタンで島の記念写真が撮れます',
+    '⏩ボタンで時間を早送り。アリの労働時間は3倍に','クジラ目撃情報：タップすると虹が出るとのうわさ'];
+  L.push('季節情報：いまは'+SEAS[seasonCur].e+SEAS[seasonCur].n+'。次の季節まであと'+Math.ceil(SEASON_LEN-T%SEASON_LEN)+'秒','季節は2分20秒ごとにめぐります。冬は波がおだやか、秋は荒め');
+  if(expN>0)L.push('探検アリ（帽子のアリ）の上陸記録：'+expN+'回。離れ小島も描いてみよう');
+  else if(ants.length>=6)L.push('離れ小島を描くと、帽子の探検アリが泳いでいくらしい');
+  if(signals.length&&sigTapN===0)L.push('交通局：信号機はタップで赤⇔青を切り替えられます。悪用厳禁');
+  else if(sigTapN>0)L.push('交通情報：本日の信号いじり'+sigTapN+'回。アリ「指、ちょっと待って」');
+  if(speed>1)L.push('現在、時間が早送りされています。女王「目が回る」');
+  if(!bld.lh)L.push('灯台建設の要望が高まっています（アリ村で建設）');
+  if(civ<CIV.length-1)L.push('次の目標「'+CIV[civ+1][1]+'」まで、あと'+Math.max(0,CIV[civ+1][0]-ants.length)+'匹');
+  return pick(L);
+}
+/* ticker: only real news. Starts readable at the left edge, waits, scrolls slowly to the end, then hides. */
+let tkSt=0,tkT=0,tkGap=0,tkL=70,tkQuiet=0;
+function updTicker(dt){
+  if(!started||!nest||paused){if(tkOn){tkOn=false;$('ticker').style.display='none';}return;}
+  const el=$('tkTxt');
+  if(!tkOn){
+    tkGap-=dt;tkQuiet+=dt;
+    const now=performance.now();
+    if(newsQ.length&&now-newsQ[0].t>20000)newsQ.shift();
+    if(!newsQ.length&&tkQuiet>75&&ants.length>=6)newsQ.push({s:autoNews(),t:now}); // rare filler after a long silence
+    if(tkGap>0||!newsQ.length||toastBusy||banner)return; // never stack with a toast or the rank banner
+    tkQuiet=0;
+    tkOn=true;$('ticker').style.display='block';
+    el.textContent=newsQ.shift().s;
+    tkL=($('ticker').querySelector('.lab').offsetWidth||64)+8;
+    tkW=el.offsetWidth||300;tkX=tkL;tkSt=0;tkT=2.2;
+  }
+  const room=W-tkL-8,over=tkW-room;
+  if(tkSt===0){tkT-=dt;if(tkT<=0){tkSt=over>0?1:2;tkT=over>0?0:2.2;}}
+  else if(tkSt===1){tkX-=34*dt;if(tkX<=tkL-over){tkX=tkL-over;tkSt=2;tkT=1.8;}}
+  else{tkT-=dt;if(tkT<=0){tkOn=false;$('ticker').style.display='none';tkGap=newsQ.length?2.5:6;}}
+  el.style.transform='translateX('+Math.round(tkX)+'px)';
+}
+
+/* ---------------- photo card ---------------- */
+function islandInfo(){
+  let x0=1e9,y0=1e9,x1=-1,y1=-1,c=0;
+  for(let i=0;i<land.length;i++)if(land[i]>0.3){const x=i%COLS,y=(i/COLS)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;c++;}
+  if(!c)return {name:'まぼろし島',box:null};
+  const w=x1-x0+1,h=y1-y0+1,fill=c/(w*h),ar=w/h;
+  const shape=ar>2.2?'よこなが':ar<0.45?'たてなが':fill>0.68?'まんまる':fill<0.3?'ぐにゃぐにゃ':fill<0.45?'ギザギザ':'でこぼこ';
+  const size=c<160?'こ':c>1000?'だい':'';
+  const sz=size==='こ'?'ちび':size==='だい'?'でっか':'';
+  return {name:sz+shape+'島',box:[x0*CS,y0*CS,(x1+1)*CS,(y1+1)*CS]};
+}
+function fmtTime(s){s=Math.floor(s);return Math.floor(s/60)+'分'+String(s%60).padStart(2,'0')+'秒';}
+function caption(){
+  if(homeless)return '島は海に還った。アリたちは浮き輪で次の島を待っている';
+  if(civ>=8)return 'アリ帝国、ここに誕生。指の名は永遠に語り継がれる';
+  const L=[];
+  if(signals.length>=3)L.push('この島の名物は、信号待ちの行列です');
+  if(bld.port)L.push('港の船は、どこから砂糖を買ってくるのか誰も知らない');
+  if(bld.tower)L.push('アリタワーから見た指は、思ったより大きかった');
+  if(level>=5)L.push('波Lv'+level+'の海で、よくここまで生き延びた');
+  if(houses.length>=20)L.push('家'+houses.length+'軒。そろそろ区役所が必要だ');
+  if(ants.length<5)L.push('まだ小さな一歩。でもアリにとっては大きな一歩');
+  if(props.some(p=>p.gone<0))L.push('この日、島では'+PROP_N[seasonCur]+'が名物だった');
+  L.push(['春。桜の下で、アリたちは砂糖を数えていた','夏。砂が熱くて、みんな早歩き','秋。紅葉の森で、誰かが落ち葉に埋もれている','冬。雪の島で、巣だけがあたたかい'][seasonCur]);
+  if(T>=SEASON_LEN*4)L.push('この島は'+Math.floor(T/(SEASON_LEN*4))+'回目の一年をこえた');
+  if(mailN>=5)L.push('郵便アリは今日'+mailN+'通配達した。中身はほぼ「砂糖ください」');
+  if(reinfN>=5)L.push('この島は「指」に'+reinfN+'回補強された。アリたちは感謝している');
+  if(landTotal>=600)L.push('「指」が埋め立てた土地は合計'+landTotal+'㎡。地図の更新が追いつかない');
+  if(rainbowN>0)L.push('クジラの虹を'+rainbowN+'回見た、幸運な島です');
+  if(expN>=3)L.push('探検アリは'+expN+'回も海をわたった。帽子は全員おそろい');
+  if(sigTapN>=5)L.push('信号機は「指」に'+sigTapN+'回いじられた。それでもアリは待った');
+  if(maxQueue>=6)L.push('最長の信号待ちの行列は'+maxQueue+'匹。全員、文句を言いながら待った');
+  L.push('今日も誰かが赤信号でちゃんと待っていた','女王「この写真、もっと盛れなかったの？」','撮影の瞬間、3匹が目をつぶった');
+  return pick(L);
+}
+function fingerTitle(){
+  if(homeless)return '海に還した指';
+  if(civ>=8)return '帝国の創造主';
+  const C=[[reinfN>=15,'伝説の堤防職人'],[landTotal>=2500,'埋め立ての神'],[sigTapN>=12,'信号いじりの常習犯'],[maxQueue>=10,'大渋滞の黒幕'],
+    [rainbowN>=2,'クジラの親友'],[expN>=12,'探検隊のスポンサー'],[mailN>=12,'名誉郵便局長'],[level>=7,'荒波の守り神'],
+    [civ>=5,'アリ県知事'],[reinfN>=6,'海岸の守り手'],[landTotal>=1200,'土地の大地主'],[sigTapN>=4,'交差点のいたずら者'],
+    [civ>=3,'町づくりの指'],[civ>=2,'村おこしの指'],[ants.length>=3,'見習いの指']];
+  for(const c of C)if(c[0])return c[1];
+  return 'ただの通りすがりの指';
+}
+function wrapText(g,t,maxW){
+  const lines=[];let cur='';
+  for(const ch of t){if(g.measureText(cur+ch).width>maxW){lines.push(cur);cur=ch;}else cur+=ch;}
+  if(cur)lines.push(cur);return lines;
+}
+function makePhoto(){
+  isoDirty=true;draw();
+  const P=document.createElement('canvas');P.width=600;P.height=900;const g=P.getContext('2d');
+  const F='system-ui,-apple-system,"Hiragino Sans","Yu Gothic","Meiryo",sans-serif';
+  g.fillStyle='#fffaf0';g.fillRect(0,0,600,900);
+  g.strokeStyle='#e8d8b8';g.lineWidth=10;g.strokeRect(5,5,590,890);
+  g.fillStyle='#3a2a10';g.textAlign='center';g.textBaseline='alphabetic';
+  g.font='bold 32px '+F;g.fillText('アリ文明 記念写真',300,56);
+  { // the player's title, based on how they played
+    const ft=fingerTitle();g.font='bold 15px '+F;const tw=g.measureText('あなたの称号「'+ft+'」').width+26;
+    g.fillStyle='#ffe7a8';g.beginPath();g.roundRect?g.roundRect(300-tw/2,68,tw,25,12):g.rect(300-tw/2,68,tw,25);g.fill();
+    g.fillStyle='#7a3a00';g.fillText('あなたの称号「'+ft+'」',300,86);}
+  // photo crop
+  const info=islandInfo(),A=540/400;
+  let bx=0,by=0,bw=W,bh=H;
+  if(info.box){const p=36;bx=info.box[0]-p;by=info.box[1]-p;bw=info.box[2]-info.box[0]+p*2;bh=info.box[3]-info.box[1]+p*2;}
+  if(bw/bh<A){const nw=bh*A;bx-=(nw-bw)/2;bw=nw;}else{const nh=bw/A;by-=(nh-bh)/2;bh=nh;}
+  if(bw>W){bw=W;bh=bw/A;}if(bh>H){bh=H;bw=bh*A;}
+  bx=Math.max(0,Math.min(W-bw,bx));by=Math.max(0,Math.min(H-bh,by));
+  g.fillStyle='#14588a';g.fillRect(30,104,540,400);
+  try{g.drawImage(cv,bx*DPR,by*DPR,bw*DPR,bh*DPR,30,104,540,400);}catch(e){}
+  g.strokeStyle='#3a2a10';g.lineWidth=3;g.strokeRect(30,104,540,400);
+  // tapes
+  g.fillStyle='rgba(255,220,120,.7)';
+  [[50,104,-0.5],[550,104,0.5]].forEach(t=>{g.save();g.translate(t[0],t[1]);g.rotate(t[2]);g.fillRect(-34,-11,68,22);g.restore();});
+  // island name plate
+  g.font='bold 22px '+F;const nm='🏝 '+info.name;const nw=g.measureText(nm).width+28;
+  g.fillStyle='rgba(255,250,240,.93)';g.beginPath();g.roundRect?g.roundRect(44,454,nw,38,10):g.rect(44,454,nw,38);g.fill();
+  g.fillStyle='#3a2a10';g.textAlign='left';g.fillText(nm,58,481);
+  // rank badge
+  g.textAlign='center';
+  g.save();g.translate(486,540);g.rotate(0.12);
+  g.fillStyle='#ffcc33';g.beginPath();for(let k=0;k<24;k++){const r=k%2?50:60,a=k*Math.PI/12;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();g.fill();
+  g.fillStyle='#7a3a00';g.font='bold 13px '+F;g.fillText('文明ランク',0,-12);
+  g.font='bold '+(CIV[civ][1].length>4?18:22)+'px '+F;g.fillText(CIV[civ][1],0,14);g.restore();
+  // stats
+  g.textAlign='left';g.fillStyle='#3a2a10';
+  const st=[['🐜 人口',ants.length+'匹（最高'+maxPop+'）'],['🍬 納品した砂糖',delivered+'個'],['🚥 信号機',signals.length+'基'],
+    ['🏠 家',houses.length+'軒'],['🌊 耐えた波',' Lv'+level],['⏱ 文明の歴史',fmtTime(civT)]];
+  st.forEach((s,i)=>{const y=546+i*34;g.font='16px '+F;g.fillStyle='#8a6a40';g.fillText(s[0],44,y);
+    g.font='bold 20px '+F;g.fillStyle='#3a2a10';g.fillText(s[1],210,y);});
+  const lm=Object.keys(bld).filter(k=>bld[k]).map(k=>BNAME[k]);
+  g.font='15px '+F;g.fillStyle='#8a6a40';g.fillText('名所：'+(lm.length?lm.join('・'):'なし（これから）'),44,756);
+  // caption
+  g.fillStyle='#f3e6c8';g.fillRect(30,776,540,74);
+  g.fillStyle='#3a2a10';g.font='bold 18px '+F;
+  const cl=wrapText(g,'アリ記者「'+caption()+'」',510);cl.slice(0,2).forEach((l,i)=>g.fillText(l,44,806+i*26));
+  const d=new Date();
+  g.font='13px '+F;g.fillStyle='#a08a60';g.textAlign='right';
+  g.fillText(d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+'  撮影：巨大な指',566,880);
+  if(maxPop>0&&maxPop>=best&&maxPop>startBest){
+    g.save();g.translate(140,150);g.rotate(-0.25);g.strokeStyle='#e0302a';g.fillStyle='#e0302a';g.lineWidth=4;
+    g.strokeRect(-80,-24,160,48);g.font='bold 24px '+F;g.textAlign='center';g.fillText('自己ベスト！',0,9);g.restore();
+  }
+  return P.toDataURL('image/png');
+}
+$('photoB').addEventListener('click',()=>{
+  if(!started)return;
+  initAudio();
+  if(!nest){toast('📷 まずは島を描こう');return;}
+  let url='';try{url=makePhoto();}catch(e){url='';}
+  if(!url){toast('写真が撮れなかった…');return;}
+  const fl=$('flash');fl.style.transition='none';fl.style.opacity='1';
+  requestAnimationFrame(()=>{fl.style.transition='opacity .6s';fl.style.opacity='0';});
+  tone(2400,0.04,'square',0.06);tone(900,0.09,'square',0.05,0,0.06);
+  $('pimg').src=url;try{renderDisc();}catch(e){}$('photo').style.display='flex';paused=true;setDrawSound(false);endDraw();
+});
+/* photo screen: which hidden toys were found + a hint for one that wasn't (many features stay unnoticed otherwise) */
+function renderDisc(){
+  const el=$('disc');el.textContent='';
+  const n=DISC.filter(d=>disc[d[0]]).length;
+  el.appendChild(document.createTextNode('🔍 見つけた遊び '+n+'/'+DISC.length+' '));
+  const row=document.createElement('div');
+  for(const d of DISC){const s=document.createElement('span');s.className='ic'+(disc[d[0]]?'':' no');s.textContent=d[1];row.appendChild(s);}
+  el.appendChild(row);
+  const left=DISC.filter(d=>!disc[d[0]]),h=document.createElement('span');h.className='hint';
+  h.textContent=left.length?'ヒント：'+pick(left)[2]:'ぜんぶ見つけた！あなたは立派なアリ博士';
+  el.appendChild(h);
+}
+$('pClose').addEventListener('click',()=>{$('photo').style.display='none';paused=false;last=performance.now();});
+$('pNew').addEventListener('click',()=>{$('photo').style.display='none';paused=false;last=performance.now();doReset();});
+$('photo').addEventListener('pointerdown',e=>e.stopPropagation());
+
+let resetArm=0;
+$('reset').addEventListener('click',()=>{
+  const now=performance.now();
+  if(nest&&ants.length>=3&&now-resetArm>2500){ // avoid wiping a grown civilization by accident
+    resetArm=now;toast('↺ もう一度押すと島が消えます（人口'+ants.length+'匹）',true);tone(300,0.12,'square',0.04);
+    $('reset').classList.add('on');setTimeout(()=>$('reset').classList.remove('on'),2500);return;
+  }
+  resetArm=0;$('reset').classList.remove('on');doReset();
+});
+let speed=1;
+$('ffB').addEventListener('click',()=>{
+  if(!started)return;
+  initAudio();
+  speed=speed===1?3:1;
+  const b=$('ffB');b.textContent=speed>1?'×3':'⏩';b.classList.toggle('ff',speed>1);
+  toast(speed>1?'⏩ 早送り中（アリが3倍働く）':'▶ ふつうの速さに戻した',true);
+  tone(speed>1?880:520,0.1,'triangle',0.06,speed>1?1320:390);
+});
+window.addEventListener('keydown',e=>{
+  try{
+    if(e.key==='Escape'&&$('photo').style.display==='flex'){$('pClose').click();return;}
+    if(started&&(e.key==='m'||e.key==='M')){$('mute').click();return;}
+    if(!started&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('ov').dispatchEvent(new Event('pointerdown',{cancelable:true}));return;}
+  }catch(er){}
+  if(!started||paused)return;
+  if(e.key==='f'||e.key==='F')$('flagB').click();
+  else if(e.key==='p'||e.key==='P')$('photoB').click();
+  else if(e.key==='s'||e.key==='S')$('ffB').click();
+});
+function doReset(){
+  land.fill(0);trail.fill(0);eroded.fill(0);isoDirty=true;flag=null;setFlagMode(false);newsQ=[];civT=0;recShown=false;startBest=best;
+  ants=[];foods=[];signals=[];houses=[];debris=[];floats=[];bubbles=[];parts=[];
+  nest=null;sugar=0;delivered=0;civ=0;homeless=false;maxPop=0;level=1;levelT=0;T=0;sand=SANDMAX;
+  evT=14;firstEv=false;wave=null;storm=null;gulls=[];bottles=[];ships=[];fallers=[];shipCd=3;everBuilt={};isNight=false;
+  bld={lh:null,news:null,port:null,statue:null,tower:null};setStormVol(0);
+  fws=[];fwT=3;fwCd=0;banner=null;fullShown=false;whales=[];rainbows=[];boostT=0;rainbowN=0;seasonCur=0;seasonParts=[];props=[];posts=[];postT=20;mailN=0;reinfN=0;reinf=0;landTotal=0;strokeNew=0;expN=0;expCd=6;sigTapN=0;maxQueue=0;
+  roads=[];upHint=0;tkGap=0;
+  toastQ=[];toast('🌊 まっさらな海に戻った',true);
+}
+
+/* ---------------- events & buildings ---------------- */
+const DAY=140;
+function nightAmt(){const l=0.5+0.5*Math.cos(T*Math.PI*2/DAY);return Math.max(0,Math.min(1,(0.2-l)/0.15));}
+const LETTERS=['となりの島より：こっちも信号機あります','未来のアリより：波Lv10はやばい','差出人不明：その指、ちょっと貸して','カニより：砂糖ひとつください','100年前のアリより：島、まだある？','クジラより：通ります','ただの白紙。アリたちは深読みした','女王の幼なじみより：元気？','砂の妖精より：砂は大事に','「この手紙を5匹に回さないと…」（無視した）','遠い島の王より：信号は何秒が正解？','海より：ちょっと削ってごめん'];
+const L_NIGHT=['ねむい','夜の砂糖もうまい','灯台まぶしい','暗くて巣がわからない','星がきれい','夜勤です'];
+const L_STORM=['飛ばされる〜','台風だ！','家が心配','しがみつけ！','信号どころじゃない'];
+const L_GULL=['ミャア（あげる）','ミャア','落としちゃった','つつかないで','重かったから'];
+const BNAME={lh:'灯台',news:'アリ新聞社',port:'港',statue:'女王像',tower:'アリタワー'};
+const BCIV={lh:2,news:3,port:4,statue:5,tower:7};
+const L_HOUSE=['はーい、どちらさま？','今いそがしいです','新聞なら間に合ってます','砂糖のおすそわけ？','ノックは2回まで','住めば都','家賃は砂糖1個','留守です（いる）'];
+const L_HOUSE_N=['もう寝てます','夜ふかしはダメ','明日にしてください','zzz…'];
+const L_HOUSE2=['しつこい！','ピンポンダッシュ禁止','警備アリを呼びますよ','ドアが外れそう','引っ越そうかな…'];
+const BTALK={
+  lh:['灯台守：今日も異常なし','灯台守：夜になると本気出す','灯台守：まぶしいのは仕様','灯台守：カモメがうるさい'],
+  port:['港長：輸入砂糖、到着予定','港長：船酔いするアリ多数','港長：海は広いな','港長：関税はかけてません'],
+  statue:['女王像：（ありがたい光を放っている）','女王像：本人より美化されている','女王像：カモメのフン禁止'],
+  tower:['アリタワー：展望台から指が見える','アリタワー：高さ3cm','アリタワー：入場料は砂糖1個','アリタワー：高所恐怖症のアリが受付']
+};
+let firstEv=false;
+let evT=14,wave=null,storm=null,gulls=[],bottles=[],ships=[],fallers=[],shipCd=3,everBuilt={},isNight=false;
+let bld={lh:null,news:null,port:null,statue:null,tower:null};
+
+function headline(){
+  const hs=['号外：人口'+ants.length+'匹を突破','社説：波Lv'+level+'は強すぎる','信号機'+signals.length+'基、なお渋滞','累計砂糖'+delivered+'個を女王に納品',
+    '特集：島を描いた「指」の正体','天気：'+(isNight?'夜':'晴れ')+'、ところにより指','スポーツ：砂糖運び競争、全員同着','読者の声「信号、長くない？」','家'+houses.length+'軒、地価高騰中'];
+  return '📰「'+pick(hs)+'」';
+}
+function edgePoint(){const s=(Math.random()*4)|0;return s===0?[-10,rnd(90,H-80)]:s===1?[W+10,rnd(90,H-80)]:s===2?[rnd(20,W-20),-10]:[rnd(20,W-20),H+10];}
+function startEvent(){
+  if(!nest||homeless)return;
+  const pool=['gull','gull','bottle','bottle','raft'];
+  if(!wave&&(level>=2||ants.length>=15))pool.push('wave','wave');
+  if(!storm&&(level>=3||ants.length>=40))pool.push('storm');
+  if(!whales.length&&(level>=2||ants.length>=12))pool.push('whale','whale');
+  let e=pick(pool);
+  if(!firstEv){firstEv=true;e='raft';} // the very first event always brings more colonists
+  if(e==='whale'){
+    const L=Math.random()<0.5;
+    whales.push({x:L?-60:W+60,y:rnd(tbB+60,H-110),vx:(L?1:-1)*rnd(26,34),ph:rnd(0,6),sp:0,tapped:false,selfT:rnd(4,8)});
+    toast('🐋 クジラが通りかかった（タップで潮吹き）');sndWhale();
+    news('沖合にクジラ出現。アリ観光協会「タップすると良いことがある」');
+    return;
+  }
+  if(e==='gull'){
+    const L=Math.random()<0.5;
+    gulls.push({x:L?-24:W+24,y:rnd(120,H-170),vx:(L?1:-1)*rnd(48,66),ph:0,drops:1,tapped:false,queen:true});
+    toast('🐦 カモメが砂糖を運んできた（タップで落とす）');sndGull();
+  }else if(e==='bottle'){
+    const [x,y]=edgePoint();bottles.push({x,y,life:40,landT:0,ph:rnd(0,6)});
+    toast('🍾 ボトルメールが流れてきた（タップで開く）');
+  }else if(e==='raft'){
+    let [x,y]=edgePoint();
+    for(let k=0;k<40;k++){ // wash up in the sea not too far from the nest
+      const an=rnd(0,Math.PI*2),r=rnd(80,150),px=nest.x+Math.cos(an)*r,py=nest.y+Math.sin(an)*r;
+      if(px>12&&px<W-12&&py>tbB+20&&py<H-50&&!isLand(px,py)){x=px;y=py;break;}
+    }
+    for(let q=0;q<10;q++)parts.push({x,y,vx:rnd(-40,40),vy:rnd(-60,-10),life:0.7,c:'#fff',r:2,g:1});
+    for(let k=0;k<5;k++)newAnt(Math.max(4,Math.min(W-4,x+rnd(-12,12))),Math.max(4,Math.min(H-4,y+rnd(-12,12))));
+    toast('🛟 漂流アリが5匹流れ着いた！');sndTalk();
+    news('漂流アリ5匹を保護。「となりの島から来た」と供述');
+  }else if(e==='wave'){
+    const dir=(Math.random()*4)|0;
+    wave={dir,p:-30,delay:2.6,c:0,e:new Float32Array(dir<2?ROWS:COLS).fill(1)};
+    toast('⚠ 大波がくる！（'+['左','右','上','下'][dir]+'から）');sndRumble();
+    news('気象台「'+['西','東','北','南'][dir]+'から大波」高台へ避難を。旗で誘導も有効');
+  }else if(e==='storm'){
+    const r=Math.min(W,H)*0.3,L=Math.random()<0.5,dur=15;
+    const sx=L?-r:W+r,ex=L?W+r:-r,sy=rnd(H*0.3,H*0.7),ey=rnd(H*0.3,H*0.7);
+    storm={x:sx,y:sy,vx:(ex-sx)/dur,vy:(ey-sy)/dur,r,life:dur,dur,rot:0};
+    toast('🌀 台風が接近中！家が飛ばされるかも');sndRumble();
+    news('台風'+(((T/7)|0)%30+1)+'号が接近中。不要不急の砂糖運びは控えて');
+  }
+}
+function waveStep(c){
+  const pw=0.42+effL()*0.06,hor=wave.dir<2,len=hor?ROWS:COLS;
+  for(let j=0;j<len;j++){
+    let i;
+    if(hor){const x=wave.dir===0?c:COLS-1-c;i=j*COLS+x;}
+    else{const y=wave.dir===2?c:ROWS-1-c;i=y*COLS+j;}
+    const h=land[i];
+    if(h>0.3){
+      land[i]=Math.max(0,h-pw*wave.e[j]*rnd(0.7,1.2));eroded[i]=1;
+      if(wave.e[j]>0.6&&Math.random()<0.12){const [x,y]=cellCenter(i);parts.push({x,y,vx:rnd(-30,30),vy:rnd(-60,-20),life:0.6,c:'#fff',r:2.2});}
+      wave.e[j]*=0.4;
+    }else{wave.e[j]=Math.min(1,wave.e[j]+0.2);if(h>0)land[i]=Math.max(0,h-0.1);}
+  }
+}
+function waveFront(){const GW=COLS*CS,GH=ROWS*CS;return wave.dir===0?wave.p:wave.dir===1?GW-wave.p:wave.dir===2?wave.p:GH-wave.p;}
+function wavePush(o,dt){
+  const f=waveFront(),v=wave.dir<2?o.x:o.y,s=(wave.dir===0||wave.dir===2)?1:-1;
+  const behind=(f-v)*s;
+  if(behind>0&&behind<45){const m=150*dt;if(wave.dir<2)o.x+=m*s;else o.y+=m*s;return true;}
+  return false;
+}
+function updEvents(dt){
+  evT-=dt;
+  if(evT<=0){evT=rnd(16,28)/Math.min(1.6,1+level*0.08);startEvent();}
+  // big wave
+  if(wave){
+    if(wave.delay>0)wave.delay-=dt;
+    else{
+      wave.p+=190*dt;
+      const len=wave.dir<2?COLS:ROWS;
+      while(wave.c<len&&(wave.c+0.5)*CS<wave.p)waveStep(wave.c++);
+      for(const a of ants)if(a.swim)wavePush(a,dt);
+      for(const f of foods)if(f.float)wavePush(f,dt);
+      for(const b of bottles)wavePush(b,dt);
+      if(wave.c>=len&&wave.p>len*CS+60){wave=null;}
+    }
+  }
+  // storm
+  if(storm){
+    storm.x+=storm.vx*dt;storm.y+=storm.vy*dt;storm.rot-=dt*2.4;storm.life-=dt;
+    for(const a of ants){
+      const dx=a.x-storm.x,dy=a.y-storm.y,d=Math.hypot(dx,dy);
+      if(d<storm.r&&d>1){
+        if(a.swim){a.x+=(-dy/d)*45*dt;a.y+=(dx/d)*45*dt;}
+        else a.a+=rnd(-4,4)*dt;
+      }
+    }
+    if(storm.life<=0){storm=null;toast('🌀 台風が過ぎ去った');}
+  }
+  setStormVol(storm?0.09*Math.min(1,storm.life/2,(storm.dur-storm.life)/2):(wave&&wave.delay<=0?0.07:0));
+  // gulls
+  for(let k=gulls.length-1;k>=0;k--){
+    const g=gulls[k];g.x+=g.vx*dt;g.ph+=dt*9;g.y+=Math.sin(g.ph*0.3)*6*dt;
+    if(g.drops>0&&isLand(g.x,g.y+30)&&Math.random()<dt*1.1)dropGull(g);
+    if(g.x<-40||g.x>W+40)gulls.splice(k,1);
+  }
+  for(let k=fallers.length-1;k>=0;k--){
+    const f=fallers[k];f.v+=220*dt;f.h-=f.v*dt;
+    if(f.h<=0){
+      fallers.splice(k,1);
+      if(isLand(f.x,f.y)){foods.push({x:f.x,y:f.y,n:8,float:false,life:5,vx:0,vy:0,spin:0});
+        for(let q=0;q<8;q++)parts.push({x:f.x,y:f.y,vx:rnd(-40,40),vy:rnd(-50,-10),life:0.5,c:'#fff',r:1.6});sndBlip();}
+      else{foods.push({x:f.x,y:f.y,n:1,float:true,life:4,vx:rnd(-8,8),vy:rnd(-8,8),spin:0});sndSplash();}
+    }
+  }
+  // bottles
+  for(let k=bottles.length-1;k>=0;k--){
+    const b=bottles[k];b.ph+=dt*3;b.life-=dt;
+    if(isLand(b.x,b.y)){b.landT+=dt;if(b.landT>2.5){openBottle(b,true);continue;}}
+    else if(nest&&!homeless){const an=Math.atan2(nest.y-b.y,nest.x-b.x);b.x+=Math.cos(an)*13*dt;b.y+=Math.sin(an)*13*dt;}
+    if(b.life<=0)bottles.splice(k,1);
+  }
+  // ships
+  const P=bld.port;
+  if(P&&nest&&!homeless){
+    shipCd-=dt;
+    if(shipCd<=0&&ships.length<(civ>=7?2:1)){shipCd=rnd(4,7);ships.push({x:P.tx,y:P.ty,st:'out',a:P.ang,t:0});tone(330,0.3,'triangle',0.03);}
+  }
+  for(let k=ships.length-1;k>=0;k--){
+    const s=ships[k];
+    if(!P){ships.splice(k,1);debris.push({x:s.x,y:s.y,vx:rnd(-8,8),vy:rnd(-8,8),life:4,hue:30,rot:0});continue;}
+    if(s.st==='out'){
+      s.x+=Math.cos(s.a)*40*dt;s.y+=Math.sin(s.a)*40*dt;
+      if(s.x<-20||s.x>W+20||s.y<-20||s.y>H+20){s.st='away';s.t=rnd(2,4);}
+    }else if(s.st==='away'){s.t-=dt;if(s.t<=0)s.st='back';}
+    else{
+      const dx=P.tx-s.x,dy=P.ty-s.y,d=Math.hypot(dx,dy);
+      s.a=Math.atan2(dy,dx);
+      if(d<5){
+        ships.splice(k,1);
+        sugar+=3;delivered+=3;
+        if(nest&&!homeless){newAnt(nest.x+rnd(-4,4),nest.y+rnd(-4,4));if(Math.random()<0.5)newAnt(nest.x+rnd(-4,4),nest.y+rnd(-4,4));}
+        addFloat(P.x,P.y-12,'+🍬×3 輸入',1.4);sndHorn();
+        continue;
+      }
+      s.x+=dx/d*40*dt;s.y+=dy/d*40*dt;
+    }
+  }
+}
+function dropGull(g){g.drops--;fallers.push({x:g.x,y:g.y+30,h:30,v:0});}
+/* whale */
+let whales=[],rainbows=[],boostT=0,rainbowN=0;
+function sndWhale(){tone(260,0.9,'sine',0.05,150);tone(190,1.1,'sine',0.04,240,0.7);}
+function sndSpout(){tone(1800,0.35,'triangle',0.025,300);tone(120,0.4,'sine',0.05,60);}
+function spout(w,reward){
+  w.sp=1.4;sndSpout();
+  const hx=w.x+(w.vx>0?10:-10);
+  for(let q=0;q<26;q++)parts.push({x:hx+rnd(-3,3),y:w.y-6,vx:rnd(-45,45),vy:rnd(-210,-120),life:1.1,c:q%3?'#e8f6ff':'#fff',r:rnd(1.5,2.8),g:1});
+  if(!reward)return;
+  rainbows.push({x:hx,y:w.y-4,life:5});rainbowN++;found('whale');
+  sand=SANDMAX;boostT=12;
+  toast('🌈 潮吹きで虹が出た！（砂満タン＆アリが12秒間ダッシュ）');
+  news('クジラの潮吹きで虹。アリたち、テンションが上がり全力疾走');
+  const vs=ants.filter(a=>!a.swim);for(let q=0;q<Math.min(3,vs.length);q++)talk(pick(vs),pick(['虹だ！','走りたくなってきた','クジラありがとう','うおおお','足が勝手に']));
+}
+function updWhales(dt){
+  boostT=Math.max(0,boostT-dt);
+  for(let k=whales.length-1;k>=0;k--){
+    const w=whales[k];w.x+=w.vx*dt;w.ph+=dt*2;w.sp=Math.max(0,w.sp-dt);
+    w.selfT-=dt;if(w.selfT<=0&&!w.tapped){w.selfT=rnd(5,9);spout(w,false);}
+    if(w.x<-90||w.x>W+90)whales.splice(k,1);
+  }
+  for(let k=rainbows.length-1;k>=0;k--){rainbows[k].life-=dt;if(rainbows[k].life<=0)rainbows.splice(k,1);}
+}
+function drawWhale(w){
+  const dir=w.vx>0?1:-1,bob=Math.sin(w.ph)*1.5;
+  ctx.save();ctx.translate(w.x,w.y+bob);ctx.scale(dir,1);
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(-34,4);ctx.lineTo(-60,0);ctx.moveTo(-34,6);ctx.lineTo(-58,12);ctx.stroke();
+  ctx.fillStyle='rgba(20,40,70,.25)';ctx.beginPath();ctx.ellipse(0,5,34,10,0,0,Math.PI*2);ctx.fill();
+  const tw=Math.sin(w.ph*1.6)*3;
+  ctx.fillStyle='#35577e';
+  ctx.beginPath();ctx.moveTo(-26,0);ctx.quadraticCurveTo(-36,-2,-40,-8+tw);ctx.lineTo(-34,-1);ctx.lineTo(-40,7+tw);ctx.quadraticCurveTo(-34,3,-26,3);ctx.fill();
+  ctx.beginPath();ctx.ellipse(0,0,28,9.5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#8fb0cc';ctx.beginPath();ctx.ellipse(4,4.5,20,3.4,0,0,Math.PI);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(17,-1,2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(17.5,-1,1.1,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#22405f';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(21,3);ctx.quadraticCurveTo(24,4.5,27,2.5);ctx.stroke();
+  if(!w.tapped){ctx.strokeStyle='rgba(255,255,255,'+(0.35+0.3*Math.sin(T*5))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,36+Math.sin(T*5)*2,15,0,0,Math.PI*2);ctx.stroke();}
+  ctx.restore();
+}
+function drawRainbows(){
+  const C=['#ff5a5a','#ffa030','#ffe040','#5ad070','#4aa8ff','#9a6aff'];
+  for(const r of rainbows){
+    const a=Math.min(1,r.life/1.5,(5-r.life)*2)*0.55;
+    ctx.save();ctx.globalAlpha=Math.max(0,a);ctx.lineWidth=4;
+    C.forEach((c,k)=>{ctx.strokeStyle=c;ctx.beginPath();ctx.arc(r.x,r.y,70-k*4,Math.PI,0);ctx.stroke();});
+    ctx.restore();
+  }
+}
+function openBottle(b,auto){
+  const i=bottles.indexOf(b);if(i>=0)bottles.splice(i,1);
+  sndPop();if(!auto)found('bottle');
+  toast((auto?'🐜 アリが手紙を拾った「':'✉「')+pick(LETTERS)+'」');
+  const r=Math.random();
+  if(r<0.34){sand=SANDMAX;toast('おまけ：砂が満タンになった');}
+  else if(r<0.67&&nest&&!homeless){sugar+=5;delivered+=5;for(let q=0;q<2;q++)newAnt(nest.x+rnd(-4,4),nest.y+rnd(-4,4));toast('おまけ：砂糖が5個入っていた');}
+  else{for(let q=0;q<3;q++){const a=newAnt(b.x+rnd(-4,4),b.y+rnd(-4,4));if(a&&q===0)talk(a,'せまかった');}toast('おまけ：中からアリが3匹出てきた');}
+  for(let q=0;q<16;q++)parts.push({x:b.x,y:b.y,vx:rnd(-80,80),vy:rnd(-120,-20),life:1,c:'hsl('+rnd(0,360)+',90%,65%)',r:2,g:1});
+}
+function nearWater(i,d){
+  const x=i%COLS,y=(i/COLS)|0;
+  for(let a=0;a<8;a++){
+    const nx=Math.round(x+Math.cos(a*Math.PI/4)*d),ny=Math.round(y+Math.sin(a*Math.PI/4)*d);
+    if(nx<0||ny<0||nx>=COLS||ny>=ROWS||land[ny*COLS+nx]<0.3)return true;
+  }
+  return false;
+}
+function farFromBld(x,y,r){for(const k in bld){const b=bld[k];if(b&&Math.hypot(b.x-x,b.y-y)<r)return false;}return true;}
+function coastSpot(){
+  let best=null,bs=-1;
+  for(let k=0;k<300;k++){
+    const i=(Math.random()*land.length)|0;
+    if(land[i]<0.55||!nearWater(i,3))continue;
+    const [x,y]=cellCenter(i);
+    if(x<10||x>W-10||y<60||y>H-50||!farFromBld(x,y,26))continue;
+    const s=Math.hypot(x-nest.x,y-nest.y)+rnd(0,40);
+    if(s>bs){bs=s;best=[x,y];}
+  }
+  return best;
+}
+function nestSpot(){
+  for(let k=0;k<40;k++){
+    const ang=rnd(0,Math.PI*2),r=rnd(22,30+Math.sqrt(ants.length)*6);
+    const x=nest.x+Math.cos(ang)*r,y=nest.y+Math.sin(ang)*r;
+    if(hAt(x,y)<0.6||y<60||!farFromBld(x,y,24))continue;
+    return [x,y];
+  }
+  return null;
+}
+function checkBuildings(){
+  for(const k in bld){
+    const b=bld[k];
+    if(b&&!isLand(b.x,b.y)){
+      bld[k]=null;debris.push({x:b.x,y:b.y,vx:rnd(-8,8),vy:rnd(-8,8),life:5,hue:50,rot:0});
+      toast('😱 '+BNAME[k]+'が海に流された…');sndSplash();
+      news(BNAME[k]+'が海に流される。女王「描き足しを要望する」');
+    }
+  }
+  if(!nest||homeless)return;
+  for(const k in BCIV){
+    if(bld[k]||civ<BCIV[k])continue;
+    const p=(k==='lh'||k==='port')?coastSpot():nestSpot();
+    if(!p)continue;
+    const b={kind:k,x:p[0],y:p[1],born:0};
+    if(k==='port'){
+      let ba=0,bd=-9;const ox=p[0]-nest.x,oy=p[1]-nest.y,ol=Math.hypot(ox,oy)||1;
+      for(let a=0;a<16;a++){
+        const an=a*Math.PI/8,c=Math.cos(an),s=Math.sin(an);
+        if(isLand(p[0]+c*CS*4,p[1]+s*CS*4))continue;
+        const dot=(c*ox+s*oy)/ol;if(dot>bd){bd=dot;ba=an;}
+      }
+      b.ang=ba;
+      let L=8;while(L<60&&isLand(p[0]+Math.cos(ba)*L,p[1]+Math.sin(ba)*L))L+=3;
+      b.len=L+6;b.tx=p[0]+Math.cos(ba)*(L+8);b.ty=p[1]+Math.sin(ba)*(L+8);
+    }
+    bld[k]=b;
+    const again=everBuilt[k];everBuilt[k]=true;
+    const msg={lh:'🗼 灯台が建った！夜の海を照らす',news:'📰 アリ新聞社が創刊！タップで読める',port:'⚓ 港ができた！船が砂糖を輸入してくる',
+      statue:'🗽 巨大な女王像が建った（高さ2cm）',tower:'🗼 アリタワー完成！帝国の象徴'}[k];
+    toast(again?'🔨 '+BNAME[k]+'を再建した':msg);sndBuild();
+    news(again?BNAME[k]+'、ついに再建。工事アリ「二度と流されたくない」':BNAME[k]+'が完成。記念式典に女王も出席');
+    for(let q=0;q<20;q++)parts.push({x:b.x,y:b.y-6,vx:rnd(-60,60),vy:rnd(-90,-20),life:0.9,c:'#f3dc9c',r:2,g:1});
+    return; // one per tick
+  }
+}
+function tapObjects(x,y){
+  if(tapProp(x,y))return true;
+  if(tapPosts(x,y))return true;
+  for(const g of gulls){
+    if(Math.hypot(g.x-x,g.y-y)<26){
+      if(!g.tapped){g.tapped=true;g.drops++;}
+      if(g.drops>0)dropGull(g);
+      talk(g,pick(L_GULL));sndGull();return true;
+    }
+  }
+  for(const b of bottles){if(Math.hypot(b.x-x,b.y-y)<22){openBottle(b,false);return true;}}
+  for(const w of whales){
+    if(Math.abs(w.x-x)<36&&Math.abs(w.y-y)<20&&!isLand(x,y)){
+      if(!w.tapped){w.tapped=true;spout(w,true);}
+      else{spout(w,false);talk({x:w.x,y:w.y-4,queen:true},pick(['クジラ：ブオオ','クジラ：もう出ない','クジラ：くすぐったい']));}
+      return true;
+    }
+  }
+  for(const k in bld){
+    const b=bld[k];if(!b)continue;
+    const hy=k==='tower'?20:k==='lh'?14:k==='port'?0:6;
+    if(Math.hypot(b.x-x,b.y-hy-y)<16){
+      const txt=k==='news'?headline():pick(BTALK[k]);
+      talk({x:b.x,y:b.y-hy+4,queen:true},txt);sndTalk();return true;
+    }
+  }
+  for(const s of signals){ // flip a traffic light by hand
+    if(Math.abs(s.x-x)<18&&y>s.y-48&&y<s.y-2){tapSignal(s);return true;}
+  }
+  for(const h of houses){ // knock on a house: it bounces and the resident answers
+    if(Math.hypot(h.x-x,h.y-(h.k===4?10:4)-y)<(h.k===4?16:14)){
+      h.bt=T;h.knock=(h.knock||0)+1;found('knock');
+      const txt=h.knock>=5?pick(L_HOUSE2):isNight?pick(L_HOUSE_N):pick(L_HOUSE);
+      h.spk=h.spk||{x:h.x,y:h.y-4,queen:true};
+      talk(h.spk,txt);
+      tone(220,0.06,'square',0.05,0,0);tone(220,0.06,'square',0.05,0,0.12);
+      return true;
+    }
+  }
+  return false;
+}
+
+/* ---------------- postman ant ---------------- */
+let posts=[],postT=20,mailN=0;
+const L_LETTER=['「砂糖ください」','「となりの家の触角が長すぎる件」','「夜、灯台がまぶしいです」','「元気ですか。わたしは元気です。」','「この手紙を読んだら3匹に回してください」',
+  '「請求書：砂糖0.5個」','「おたくの信号、赤が長くない？」','「女王様のサイン会のお知らせ」','「同窓会：集合場所は巣の入り口」','「白紙（書き忘れ）」',
+  '「海が近いです。引っ越しを考えています」','「ラブレター（宛先まちがい）」','「アリ新聞の購読ありがとうございます」','「迷子のアリを探しています。黒いです」'];
+const L_POST=['郵便でーす','速達！速達！','ハンコください','雨にも負けず','住所が読めない…','配達中、話しかけないで'];
+function updPosts(dt){
+  if(nest&&!homeless&&houses.length>=3){
+    postT-=dt;
+    if(postT<=0&&posts.length<2){
+      postT=rnd(10,18);
+      const h=pick(houses);
+      posts.push({x:nest.x,y:nest.y,h,ph:0,a:0,back:false,queen:true,said:0});
+      if(mailN===0){toast('📮 郵便アリが働きはじめた（タップで手紙を読める）');news('島に郵便制度が誕生。赤い帽子のアリが配達中');}
+    }
+  }
+  for(let k=posts.length-1;k>=0;k--){
+    const p=posts[k];
+    let tx,ty;
+    if(!p.back){
+      if(houses.indexOf(p.h)<0){p.back=true;talk(p,'あて先が…流された…');}
+      else{tx=p.h.x;ty=p.h.y+4;}
+    }
+    if(p.back){if(!nest){posts.splice(k,1);continue;}tx=nest.x;ty=nest.y;}
+    const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
+    const sp=34*(boostT>0?1.8:1);
+    if(d<3){
+      if(!p.back){p.back=true;mailN++;p.h.mailT=6;p.h.letter=pick(L_LETTER);
+        tone(1320,0.08,'square',0.04);tone(1760,0.12,'square',0.04,0,0.09);
+        if(mailN%10===0)news('郵便アリ、本日'+mailN+'通目を配達。「腰が痛い」');}
+      else{posts.splice(k,1);continue;}
+    }else{p.a=Math.atan2(dy,dx);p.x+=dx/d*Math.min(d,sp*dt);p.y+=dy/d*Math.min(d,sp*dt);p.ph+=dt*16;}
+    if(!isLand(p.x,p.y)&&Math.random()<dt*0.5)talk(p,pick(['泳いで配達！','手紙がぬれる〜']));
+  }
+  for(const h of houses)if(h.mailT>0)h.mailT-=dt;
+}
+function drawPosts(){
+  for(const p of posts){
+    drawAnt(p,false);
+    ctx.save();ctx.translate(p.x,p.y);
+    ctx.fillStyle='#e23b3b';ctx.beginPath();ctx.arc(Math.cos(p.a)*4.1,Math.sin(p.a)*4.1-1.6,2.8,Math.PI,0);ctx.fill(); // cap
+    if(!p.back){ // letter on back
+      ctx.rotate(p.a);ctx.fillStyle='#fffbe8';ctx.fillRect(-6.5,-2.5,5,3.6);
+      ctx.strokeStyle='#c33';ctx.lineWidth=0.6;ctx.beginPath();ctx.moveTo(-6.5,-2.5);ctx.lineTo(-4,-0.6);ctx.lineTo(-1.5,-2.5);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for(const h of houses){
+    if(!(h.mailT>0))continue;
+    const bob=Math.sin(T*5)*1.2,al=Math.min(1,h.mailT);
+    ctx.save();ctx.globalAlpha=al;ctx.translate(h.x,h.y-13+bob);
+    ctx.fillStyle='#fffbe8';ctx.strokeStyle='#c33';ctx.lineWidth=0.8;
+    ctx.fillRect(-4,-2.8,8,5.6);ctx.strokeRect(-4,-2.8,8,5.6);
+    ctx.beginPath();ctx.moveTo(-4,-2.8);ctx.lineTo(0,0.4);ctx.lineTo(4,-2.8);ctx.stroke();
+    ctx.restore();
+  }
+}
+function tapPosts(x,y){
+  for(const p of posts){
+    if(Math.hypot(p.x-x,p.y-y)<18){
+      if(!p.back)found('mail');talk(p,p.back?pick(L_POST):'中身：'+pick(L_LETTER));sndTalk();return true;
+    }
+  }
+  for(const h of houses){
+    if(h.mailT>0&&Math.hypot(h.x-x,h.y-13-y)<14){
+      found('mail');talk({x:h.x,y:h.y+4,queen:true},'📨'+h.letter);h.mailT=0;sndTalk();return true;
+    }
+  }
+  return false;
+}
+
+/* ---------------- fireworks & banner ---------------- */
+let fws=[],fwT=3,fwCd=0,banner=null;
+function launchFw(delay){
+  if(!nest||homeless||fws.length>8)return;
+  fws.push({x:nest.x+rnd(-60,60),y:nest.y,ty:Math.max(tbB+30,nest.y-rnd(90,190)),v:rnd(170,230),hue:rnd(0,360),d:delay||0,w:false});
+}
+function updFw(dt){
+  fwCd-=dt;
+  if(isNight&&civ>=3&&nest&&!homeless){fwT-=dt;if(fwT<=0){fwT=rnd(1.6,4.5);launchFw(0);}}
+  for(let k=fws.length-1;k>=0;k--){
+    const f=fws[k];
+    if(f.d>0){f.d-=dt;continue;}
+    if(!f.w){f.w=true;tone(rnd(500,700),0.6,'sine',0.018,rnd(1400,1800));}
+    f.y-=f.v*dt;
+    if(f.y<=f.ty){
+      fws.splice(k,1);
+      const n=26,sp=rnd(60,95),dbl=Math.random()<0.35;
+      for(let q=0;q<n;q++){const an=q/n*Math.PI*2;
+        parts.push({x:f.x,y:f.y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp,life:1.1,c:'hsl('+f.hue+',95%,65%)',r:1.8});
+        if(dbl)parts.push({x:f.x,y:f.y,vx:Math.cos(an)*sp*0.5,vy:Math.sin(an)*sp*0.5,life:0.9,c:'hsl('+((f.hue+120)%360)+',95%,70%)',r:1.5});}
+      tone(80,0.45,'sawtooth',0.05,35);tone(rnd(1500,2200),0.12,'square',0.015,500,0.05);
+      if(Math.random()<0.3){const a=pick(ants);if(a&&!a.swim)talk(a,pick(['たまや〜','きれい','花火だ！','女王ふとっぱら','砂糖でできてる？']));}
+    }
+  }
+  if(banner){banner.t+=dt;if(banner.t>2.8)banner=null;}
+}
+function drawFw(){
+  for(const f of fws){if(f.d>0)continue;
+    ctx.fillStyle='hsl('+f.hue+',90%,75%)';ctx.fillRect(f.x-1,f.y-1,2,2);
+    ctx.fillStyle='rgba(255,220,150,.45)';ctx.fillRect(f.x-0.5,f.y+1,1,9);}
+}
+function drawBanner(){
+  if(!banner)return;
+  const t=banner.t,a=Math.min(1,t*4,(2.8-t)*2.5);
+  const s=t<0.35?0.4+(t/0.35)*0.75:t<0.5?1.15-(t-0.35)/0.15*0.15:1;
+  const y=H*0.3;
+  ctx.save();ctx.globalAlpha=Math.max(0,a);
+  ctx.fillStyle='rgba(120,40,0,.55)';ctx.fillRect(0,y-34,W,68);
+  ctx.fillStyle='rgba(255,204,51,.95)';ctx.fillRect(0,y-30,W,3);ctx.fillRect(0,y+27,W,3);
+  ctx.translate(W/2,y);ctx.scale(s,s);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='bold 13px system-ui,sans-serif';ctx.fillStyle='#ffe9a8';ctx.fillText(banner.sub,0,-16);
+  ctx.font='bold 30px system-ui,sans-serif';ctx.lineWidth=5;ctx.strokeStyle='#5a2400';ctx.strokeText(banner.text,0,8);
+  ctx.fillStyle='#ffd84a';ctx.fillText(banner.text,0,8);
+  ctx.restore();
+}
+function drawCursor(){
+  if(!drawing||drawPend)return;
+  const r=2.8*CS,emp=sand<1;
+  ctx.save();ctx.strokeStyle=emp?'rgba(255,90,70,.9)':'rgba(255,255,255,.75)';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.arc(curX,curY,r+Math.sin(T*10)*1.2,T*2,T*2+Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+  if(emp){ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;
+    ctx.strokeText('砂切れ',curX,curY-r-8);ctx.fillText('砂切れ',curX,curY-r-8);}
+  ctx.restore();
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)try{endDraw();}catch(e){} // switching apps mid-stroke: don't keep the drawing sound / half stroke alive
+  if(!AC)return;
+  try{const p=document.hidden?AC.suspend():AC.resume();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+  last=performance.now();
+});
+
+/* ---------------- update ---------------- */
+function updAnts(dt){
+  const hasNest=nest&&!homeless;
+  for(const a of ants){
+    a.swim=!isLand(a.x,a.y);
+    let tx=null,ty=null,hold=false;
+    if(a.exp&&!a.carry){
+      a.exp.t-=dt;if(a.swim)a.exp.sw=true;
+      if(a.exp.t<=0||!hasNest||!isLand(a.exp.x,a.exp.y)){a.exp=null;}
+      else if((a.exp.x-a.x)**2+(a.exp.y-a.y)**2<10*10&&!a.exp.sw){a.exp=null;} // same island: just a stroll
+      else if((a.exp.x-a.x)**2+(a.exp.y-a.y)**2<10*10){
+        a.exp=null;a.hat=true;a.goal=null;expN++;
+        talk(a,pick(L_LAND));sndTalk();
+        addFloat(a.x,a.y-14,'🚩上陸！',1.1);
+        if(expN===1){toast('🧭 探検アリが、となりの島に上陸した！');news('探検アリ、となりの島に初上陸。女王「でかした」');}
+        else if(expN%10===0)news('探検アリの上陸、累計'+expN+'回。島じゅうがアリの縄張りに');
+      }
+      else{tx=a.exp.x;ty=a.exp.y;}
+    }
+    if(tx!==null){}
+    else if(a.swim){if(hasNest){tx=nest.x;ty=nest.y;}}
+    else if(a.carry){if(hasNest){tx=nest.x;ty=nest.y;}}
+    else if(flag&&a.loyal){
+      a.goal=null;
+      const r=5+a.fr*15;tx=flag.x+Math.cos(a.fa)*r;ty=flag.y+Math.sin(a.fa)*r*0.7;
+      if(!isLand(tx,ty)){tx=flag.x+Math.cos(a.fa)*4;ty=flag.y+Math.sin(a.fa)*3;}
+      if((tx-a.x)**2+(ty-a.y)**2<9){hold=true;if(!a.atF){a.atF=true;a.a=Math.atan2(flag.y-a.y,flag.x-a.x);}}
+    }
+    else{
+      if(a.goal&&(a.goal.n<=0||a.goal.float))a.goal=null;
+      a.think-=dt;
+      if(!a.goal&&a.think<=0){
+        a.think=rnd(0.3,0.8);
+        let bd=120*120;
+        for(const f of foods){if(f.float||f.n<=0)continue;const d=(f.x-a.x)**2+(f.y-a.y)**2;if(d<bd){bd=d;a.goal=f;}}
+      }
+      if(a.goal){tx=a.goal.x;ty=a.goal.y;}
+    }
+    if(hold){a.stopped=false;a.ph+=dt*(flag.met?14:3);continue;}
+    // traffic signals
+    a.stopped=false;
+    if(!a.swim){
+      const ca=Math.cos(a.a),sa=Math.sin(a.a);
+      for(const s of signals){
+        if(s.st==='g')continue;
+        const dx=s.x-a.x,dy=s.y-a.y,d2=dx*dx+dy*dy;
+        if(d2<22*22&&d2>9*9&&dx*ca+dy*sa>0){a.stopped=true;break;}
+      }
+    }
+    if(a.stopped){a.waitT+=dt;a.ph+=dt*2;continue;}
+    a.waitT=0;
+    if(!isFinite(a.a))a.a=0; // safety: never feed NaN/Infinity into the angle wrap below
+    a.a%=Math.PI*2;
+    if(tx!==null){
+      let da=Math.atan2(ty-a.y,tx-a.x)-a.a;
+      while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
+      a.a+=Math.max(-6*dt,Math.min(6*dt,da))+(Math.random()-0.5)*2*dt;
+    }else a.a+=(Math.random()-0.5)*5*dt;
+    const sp=(a.swim?(hasNest?20:4):(a.carry?26:34))*a.sp*(boostT>0?1.7:1);
+    let nx=a.x+Math.cos(a.a)*sp*dt,ny=a.y+Math.sin(a.a)*sp*dt;
+    if(!a.swim&&tx===null&&!isLand(nx,ny)){a.a+=Math.PI*rnd(0.6,1.4);continue;}
+    // walking with a goal: follow the shoreline for a while instead of tumbling into the sea at narrow capes
+    // (after ~1.6s of sliding it gives up and swims, so goals across the water are still reached)
+    if(!a.swim&&tx!==null&&!a.exp&&!isLand(nx,ny)&&(a.slide||0)<1.6){
+      a.slide=(a.slide||0)+dt;
+      for(const d of [0.6,-0.6,1.2,-1.2,1.9,-1.9]){const b=a.a+d,px=a.x+Math.cos(b)*sp*dt,py=a.y+Math.sin(b)*sp*dt;
+        if(isLand(px,py)){a.a=b;nx=px;ny=py;break;}}
+    }else if(a.swim||tx===null)a.slide=0;
+    else if(a.slide>0&&a.slide<1.6&&isLand(nx,ny))a.slide=Math.max(0,a.slide-dt*0.4);
+    if(nx<4||nx>W-4){a.a=Math.PI-a.a;nx=Math.max(4,Math.min(W-4,nx));}
+    if(ny<4||ny>H-4){a.a=-a.a;ny=Math.max(4,Math.min(H-4,ny));}
+    a.x=nx;a.y=ny;a.ph+=sp*dt*0.5;
+    if(!a.swim){const i=cellIdx(a.x,a.y);if(i>=0)trail[i]=Math.min(1.5,trail[i]+0.012);}
+    if(hasNest&&a.carry&&!a.swim){if((nest.x-a.x)**2+(nest.y-a.y)**2<10*10)deliver(a);}
+    else if(a.goal){
+      if((a.goal.x-a.x)**2+(a.goal.y-a.y)**2<7*7){a.goal.n--;a.carry=true;a.goal=null;}
+    }
+  }
+}
+
+function erodeTick(){
+  const grace=Math.min(1,0.35+civT/50); // young islands erode gently
+  const L=effL(),n=120+L*80,rate=(0.04+L*0.028)*grace;
+  const len=land.length;
+  for(let k=0;k<n;k++){
+    const i=(Math.random()*len)|0,h=land[i];
+    if(h<=0)continue;
+    if(h<0.3){land[i]=Math.max(0,h-0.03);continue;}
+    if(isCoast(i)){
+      land[i]=h-rate*rnd(0.3,1.3);eroded[i]=1;
+      if(land[i]<0.3&&Math.random()<0.25){
+        const [x,y]=cellCenter(i);
+        for(let q=0;q<3;q++)parts.push({x,y,vx:rnd(-25,25),vy:rnd(-40,-10),life:0.6,c:'#fff',r:1.8});
+      }
+    }
+  }
+  if(storm){
+    for(let k=0;k<60;k++){
+      const ang=rnd(0,6.283),r=Math.sqrt(Math.random())*storm.r;
+      const i=cellIdx(storm.x+Math.cos(ang)*r,storm.y+Math.sin(ang)*r);
+      if(i>=0&&land[i]>0.3&&isCoast(i)){land[i]-=0.13;eroded[i]=1;}
+    }
+    for(let k=houses.length-1;k>=0;k--){
+      const h=houses[k];
+      if(Math.hypot(h.x-storm.x,h.y-storm.y)<storm.r*0.8&&Math.random()<0.007){
+        houses.splice(k,1);debris.push({x:h.x,y:h.y,vx:rnd(-70,70),vy:rnd(-70,70),life:3,hue:h.hue,rot:0});
+        if(Math.random()<0.5)toast('🏠 家が台風で飛んでいった');
+      }
+    }
+  }
+}
+function scanTick(){
+  let c=0;
+  for(let i=0;i<land.length;i++){if(land[i]>0.3)c++;trail[i]*=0.985;}
+  landCount=c;
+  if(!nest&&landCount>=50)placeNest(true);
+  else if(nest&&(homeless||!isLand(nest.x,nest.y)))placeNest(false);
+  // houses washed
+  for(let k=houses.length-1;k>=0;k--){
+    const h=houses[k];
+    if(!isLand(h.x,h.y)){houses.splice(k,1);debris.push({x:h.x,y:h.y,vx:rnd(-8,8),vy:rnd(-8,8),life:4,hue:h.hue,rot:0});
+      if(Math.random()<0.4)toast('家が流された…');sndSplash();}
+  }
+  for(let k=signals.length-1;k>=0;k--){
+    const s=signals[k];
+    if(!isLand(s.x,s.y)){signals.splice(k,1);debris.push({x:s.x,y:s.y,vx:rnd(-8,8),vy:rnd(-8,8),life:4,sig:true,rot:0});toast('🚥 信号機が海に沈んだ');sndSplash();}
+  }
+  for(const f of foods){if(!f.float&&!isLand(f.x,f.y)){f.float=true;f.vx=rnd(-10,10);f.vy=rnd(-10,10);}}
+}
+function slowTick(){
+  const pop=ants.length;
+  // signals
+  const want=pop>=12?Math.min(12,1+Math.floor((pop-12)/22)):0;
+  if(signals.length<want)addSignal();
+  // houses
+  if(houses.length<Math.min(90,Math.floor(pop/(civ>=3?3:4))))addHouse();
+  upgradeHouses();buildRoads();
+  // civ
+  let c=0;for(let k=0;k<CIV.length;k++)if(pop>=CIV[k][0])c=k;
+  checkBuildings();
+  propTick();
+  expTick();
+  const nn=nightAmt()>0.5;
+  if(nn!==isNight){isNight=nn;if(nest)toast(nn?'🌙 夜になった。'+(bld.lh?'灯台が光る':'家に明かりがともる'):'☀ 朝が来た');
+    if(nn&&nest&&!homeless&&civ>=2){fwT=1.5;news(civ>=3?'今夜は花火大会。女王の巣をタップで追加打ち上げ':'夜の女王の巣をタップすると、花火があがるらしい');}}
+  if(c>civ){civ=c;sndFanfare();
+    banner={text:CIV[c][1],sub:'文明ランク昇格！ 人口'+pop+'匹',t:0};
+    news('わが島、ついに「'+CIV[c][1]+'」へ昇格！人口'+pop+'匹');
+    if(c>bestCiv){bestCiv=c;try{localStorage.setItem('ari009_bestCiv',String(c));}catch(e){}}
+    if(c===CIV.length-1)toast('📷 歴史的瞬間！記念写真を撮ろう');
+    if(bld.news)toast('📰 号外「わが島、'+CIV[c][1]+'になる」');
+    for(let q=0;q<30;q++)parts.push({x:W/2+rnd(-W*0.3,W*0.3),y:H*0.3,vx:rnd(-120,120),vy:rnd(-160,20),life:1.4,c:'hsl('+rnd(0,360)+',90%,60%)',r:2.5,g:1});}
+  if(pop>maxPop){maxPop=pop;if(pop>best){best=pop;try{localStorage.setItem('ari009_best',String(best));}catch(e){}}}
+  if(!recShown&&startBest>0&&maxPop>startBest){recShown=true;toast('🏆 最高人口を更新！（前回 '+startBest+'匹）');news('島の人口、史上最高を更新！');sndFanfare();}
+}
+
+function update(dt){
+  T+=dt;
+  levelT+=dt;
+  if(nest&&levelT>45){levelT=0;level++;toast('🌊 波の強さ'+level+'に！（海岸が削れやすくなる）');tone(140,0.6,'sawtooth',0.04,70);
+    if(level%2===0)news('波Lv'+level+'に上昇。'+pick(['専門家「描き足しが命」','女王「堤防を描いて」','海岸の家は要注意']));}
+  if(!nest)levelT=0;
+  updSeason(dt);updProps(dt);
+  sand=Math.min(SANDMAX,sand+(9+level*1.5)*SEAS[seasonCur].sandR*dt);
+  tick100+=dt;while(tick100>0.1){tick100-=0.1;if(nest)erodeTick();else erodeLite();}
+  tick500+=dt;if(tick500>0.5){tick500=0;scanTick();}
+  tick1000+=dt;if(tick1000>1){tick1000=0;slowTick();}
+  foodT-=dt;if(foodT<=0){foodT=rnd(1.2,2.6)/Math.min(2,1+ants.length/120)*(isNight?1.6:1)*SEAS[seasonCur].food;spawnFood();}
+  if(nest){updEvents(dt);if(!homeless)civT+=dt;}
+  updFlag(dt);updFw(dt);updWhales(dt);updPosts(dt);updPre(dt);
+  if(sandShake>0)sandShake-=dt;
+  for(const k in bld)if(bld[k])bld[k].born=Math.min(1,bld[k].born+dt*1.5);
+  for(const s of signals){
+    const prev=s.st;
+    if(s.mT){
+      if(T<s.mT)s.st=s.mst;
+      else{ // manual override over: resume the cycle smoothly
+        s.off=s.mst==='g'?((4.2-T)%8+8)%8:((-T)%8+8)%8;s.mT=0;
+        s.st=s.mst==='g'?'y':'g';
+      }
+    }else{const p=(T+s.off)%8;s.st=p<4.2?'g':p<5.2?'y':'r';}
+    if(prev!=='g'&&s.st==='g'&&(s===signals[0]||s.mT))sndPip();
+    s.born=Math.min(1,s.born+dt*2);
+    if(s.mT&&s.mst==='r'){ // the queue grumbles under a finger-made red
+      s.gr=(s.gr||0)-dt;
+      if(s.gr<=0){s.gr=rnd(1.6,2.6);
+        const q=ants.filter(a=>a.stopped&&(a.x-s.x)**2+(a.y-s.y)**2<24*24);
+        maxQueue=Math.max(maxQueue,q.length);
+        if(q.length){const a=pick(q);talk(a,a.waitT>6?pick(L_RED_LONG):pick(L_RED_MAN));}}
+    }
+  }
+  updAnts(dt);
+  for(let k=foods.length-1;k>=0;k--){
+    const f=foods[k];
+    if(f.n<=0){foods.splice(k,1);continue;}
+    if(f.float){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt;if(f.life<=0)foods.splice(k,1);}
+  }
+  for(let k=debris.length-1;k>=0;k--){const d=debris[k];d.x+=d.vx*dt;d.y+=d.vy*dt;d.rot+=dt;d.life-=dt;if(d.life<=0)debris.splice(k,1);}
+  for(let k=floats.length-1;k>=0;k--){const f=floats[k];f.y-=22*dt;f.life-=dt;if(f.life<=0)floats.splice(k,1);}
+  for(let k=parts.length-1;k>=0;k--){const p=parts[k];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g?200:60)*dt;p.life-=dt;if(p.life<=0)parts.splice(k,1);}
+  for(let k=bubbles.length-1;k>=0;k--){bubbles[k].life-=dt;if(bubbles[k].life<=0||(!bubbles[k].a.queen&&ants.indexOf(bubbles[k].a)<0))bubbles.splice(k,1);}
+  // gentle "did you know" hint for a trick not found yet (only ones possible right now, max 4 per visit, quiet moments only)
+  if(nest&&!homeless&&T>40&&hintN<4){hintT+=dt;
+    if(hintT>55&&!toastBusy&&!tkOn&&!banner&&!drawing){hintT=0;
+      const cand=DISC.filter(d=>!disc[d[0]]&&(d[0]==='reinf'?level>=2:d[0]==='sig'?signals.length>0:d[0]==='knock'?houses.length>0:d[0]==='meet'?ants.length>=8:false));
+      if(cand.length){hintN++;toast('💡 '+pick(cand)[2]);}}}
+  speakT-=dt;
+  if(speakT<=0&&ants.length&&(toastBusy||tkOn||banner||bubbles.length>=2))speakT=rnd(1.5,2.5); // stay quiet while other info is on screen
+  if(speakT<=0&&ants.length){
+    speakT=rnd(4.5,7.5)*(bubbles.length?1.5:1);
+    const a=pick(ants);
+    let pool=L_WANDER;
+    if(a.swim)pool=L_SWIM;else if(a.stopped)pool=L_RED;else if(storm&&Math.hypot(a.x-storm.x,a.y-storm.y)<storm.r)pool=L_STORM;
+    else if(a.carry)pool=L_CARRY;else if(isNight&&Math.random()<0.5)pool=L_NIGHT;else if(Math.random()<0.3)pool=SEAS[seasonCur].talk;
+    // prefer interesting states
+    const st=ants.find(b=>b.stopped&&Math.random()<0.3);
+    if(st&&Math.random()<0.35){talk(st,pick(L_RED));}else talk(a,pick(pool));
+  }
+}
+/* ---------------- onboarding: waiting ants + finger demo ---------------- */
+let preAnts=[],preT=1.2;
+function ensurePre(){
+  if(preAnts.length)return;
+  const P=[[0.16,0.7],[0.84,0.34],[0.72,0.84]];
+  // wide (PC) screens: keep the waiting ants near the middle instead of the far edges
+  const bw=Math.min(W,560),ox=(W-bw)/2;
+  preAnts=P.map((p,k)=>({x:ox+bw*p[0],y:H*p[1],bx:ox+bw*p[0],by:H*p[1],a:k*2,ph:k,swim:true,carry:false,queen:true,o:k*2.1}));
+}
+function updPre(dt){
+  if(nest){preAnts=[];return;}
+  ensurePre();
+  // once some sand is drawn, the waiting ants start paddling toward it (shows "they're coming for your island")
+  if(landCount>8&&drawing)for(const p of preAnts){const dx=curX-p.bx,dy=curY-p.by,d=Math.hypot(dx,dy);
+    if(d>60){p.bx+=dx/d*28*dt;p.by+=dy/d*28*dt;}}
+  for(const p of preAnts){p.o+=dt;p.x=p.bx+Math.cos(p.o*0.7)*14;p.y=p.by+Math.sin(p.o*0.9)*8;p.a=p.o*0.7+Math.PI/2;p.ph+=dt*6;}
+  preT-=dt;
+  if(preT<=0){preT=rnd(2.6,4);
+    talk(pick(preAnts),pick(landCount>8?['いいぞ、もっと！','その調子！','あと少しで住める','広めでお願いします']:['陸ください','描いて〜','泳ぎ疲れた','島まだ？','指さん、お願い','浮き輪の空気が…']));}
+}
+function drawOnboard(){
+  ensurePre();
+  for(const p of preAnts)drawAnt(p,false);
+  const pct=Math.min(100,Math.floor(landCount/50*100));
+  // title panel
+  const ty=Math.max(tbB+40,H*0.26);
+  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(0,30,60,.38)';rr(W/2-130,ty-26,260,62,16);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='bold 18px system-ui,sans-serif';
+  ctx.fillText(FINE_PTR?'ドラッグして、島を描こう':'指でなぞって、島を描こう',W/2,ty-6);
+  ctx.font='bold 12px system-ui,sans-serif';ctx.fillStyle='#ffe9a8';
+  ctx.fillText(pct>0?'アリが住める広さまで… '+pct+'%':'海でアリが待っています',W/2,ty+18);
+  // progress bar
+  if(pct>0){ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(W/2-90,ty+30,180,4);ctx.fillStyle='#ffd84a';ctx.fillRect(W/2-90,ty+30,180*pct/100,4);}
+  ctx.restore();
+  // finger demo (until the user starts drawing)
+  if(drawing||landCount>=14)return;
+  const cx=W/2,cy=H*0.52,rx=Math.min(W*0.26,W>H?190:120),ry=Math.min(H*0.09,W>H?80:60),cyc=3.2;
+  const u=(T%cyc)/cyc,fade=Math.min(1,u*8,(1-u)*8);
+  const pt=v=>{const an=-Math.PI*0.9+v*Math.PI*1.75;return [cx+Math.cos(an)*rx+Math.sin(an*3)*8,cy+Math.sin(an)*ry];};
+  ctx.save();ctx.globalAlpha=0.75*fade;ctx.fillStyle='#f3dc9c';
+  const dr=W>H?11:8; // thicker trail = closer to the real island a stroke makes (thin line looked lonely on wide screens)
+  for(let v=0;v<u;v+=0.012){const [x,y]=pt(v);ctx.beginPath();ctx.arc(x,y,dr,0,Math.PI*2);ctx.fill();}
+  const [fx,fy]=pt(u);
+  ctx.globalAlpha=fade;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(fx,fy,11+Math.sin(T*10)*2,0,Math.PI*2);ctx.stroke();
+  ctx.font='34px system-ui,"Segoe UI Emoji","Apple Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='top';
+  ctx.fillText('👆',fx+4,fy-4);
+  ctx.restore();
+}
+function erodeLite(){ // before nest: gentle erosion only of tiny bits
+  for(let k=0;k<60;k++){const i=(Math.random()*land.length)|0;if(land[i]>0&&land[i]<0.3)land[i]=Math.max(0,land[i]-0.02);}
+}
+
+/* ---------------- render ---------------- */
+let frameN=0;
+/* smooth island: marching squares contours (sand / grass / forest) cached at screen resolution */
+const MSX=new Float32Array(8),MSY=new Float32Array(8),MEX=new Float32Array(4),MEY=new Float32Array(4);
+function isoPaths(th){
+  const F=new Path2D(),Ln=new Path2D(),Lv=land,C=COLS,s=CS;
+  for(let y=0;y<ROWS-1;y++){
+    const y0=(y+0.5)*s,y1=y0+s;let run=-1;
+    for(let x=0;x<C-1;x++){
+      const i=y*C+x,a=Lv[i],b=Lv[i+1],c=Lv[i+C+1],d=Lv[i+C];
+      const k=(a>th?8:0)|(b>th?4:0)|(c>th?2:0)|(d>th?1:0);
+      if(k===15){if(run<0)run=x;continue;}
+      if(run>=0){F.rect((run+0.5)*s,y0,(x-run)*s,s);run=-1;}
+      if(k===0)continue;
+      const x0=(x+0.5)*s,x1=x0+s;let n=0,e=0,t;
+      if(a>th){MSX[n]=x0;MSY[n++]=y0;}
+      if((a>th)!==(b>th)){t=(th-a)/(b-a);MSX[n]=MEX[e]=x0+s*t;MSY[n++]=MEY[e++]=y0;}
+      if(b>th){MSX[n]=x1;MSY[n++]=y0;}
+      if((b>th)!==(c>th)){t=(th-b)/(c-b);MSX[n]=MEX[e]=x1;MSY[n++]=MEY[e++]=y0+s*t;}
+      if(c>th){MSX[n]=x1;MSY[n++]=y1;}
+      if((c>th)!==(d>th)){t=(th-c)/(d-c);MSX[n]=MEX[e]=x1-s*t;MSY[n++]=MEY[e++]=y1;}
+      if(d>th){MSX[n]=x0;MSY[n++]=y1;}
+      if((d>th)!==(a>th)){t=(th-d)/(a-d);MSX[n]=MEX[e]=x0;MSY[n++]=MEY[e++]=y1-s*t;}
+      F.moveTo(MSX[0],MSY[0]);for(let q=1;q<n;q++)F.lineTo(MSX[q],MSY[q]);F.closePath();
+      if(e>=2){Ln.moveTo(MEX[0],MEY[0]);Ln.lineTo(MEX[1],MEY[1]);}
+      if(e>=4){Ln.moveTo(MEX[2],MEY[2]);Ln.lineTo(MEX[3],MEY[3]);}
+    }
+    if(run>=0)F.rect((run+0.5)*s,y0,(C-1-run)*s,s);
+  }
+  return [F,Ln];
+}
+function rgb(c,f){f=f||1;return 'rgb('+Math.min(255,c[0]*f|0)+','+Math.min(255,c[1]*f|0)+','+Math.min(255,c[2]*f|0)+')';}
+function renderLand(){
+  // trail texture (low-res, smoothed when drawn)
+  const d=landImg.data;
+  for(let i=0;i<land.length;i++){const p=i*4,tr=land[i]>0.3?Math.min(1,trail[i])*0.72:0;
+    d[p]=172;d[p+1]=132;d[p+2]=86;d[p+3]=tr>0.03?tr*255:0;}
+  landCx.putImageData(landImg,0,0);
+  const w=cv.width,h=cv.height;
+  if(!isoCv){isoCv=document.createElement('canvas');isoCx=isoCv.getContext('2d');}
+  if(isoCv.width!==w||isoCv.height!==h){isoCv.width=w;isoCv.height=h;}
+  const g=isoCx,P=seasonPal();
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,w,h);g.setTransform(DPR,0,0,DPR,0,0);
+  g.lineJoin='round';g.lineCap='round';g.globalCompositeOperation='source-over';
+  const S=isoPaths(0.3);coastPath=S[1];
+  // wet-sand rim, then dry sand
+  g.strokeStyle=rgb(P.sand,0.8);g.lineWidth=CS*0.95;g.stroke(coastPath);
+  g.fillStyle=rgb(P.sand);g.fill(S[0]);
+  g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.stroke(coastPath);
+  // grass plateau with a little cliff shadow
+  const G=isoPaths(0.8),Fo=isoPaths(1.22),sh=Math.max(1.5,CS*0.32);
+  g.save();g.translate(0,sh);g.fillStyle=rgb(P.sand,0.72);g.fill(G[0]);g.restore();
+  g.fillStyle=rgb(P.gr);g.fill(G[0]);
+  g.strokeStyle=rgb(P.gr,1.12);g.lineWidth=1;g.stroke(G[1]);
+  g.save();g.translate(0,sh);g.fillStyle=rgb(P.gr,0.7);g.fill(Fo[0]);g.restore();
+  g.fillStyle=rgb(P.fo,0.9);g.fill(Fo[0]);
+  // trails (only on land)
+  g.globalCompositeOperation='source-atop';g.imageSmoothingEnabled=true;
+  g.drawImage(landCv,0,0,COLS*CS,ROWS*CS);
+  g.globalCompositeOperation='source-over';
+  // details: pebbles, grass tufts, tree crowns
+  const pb=rgb(P.sand,0.78),tf=rgb(P.gr,0.72),tdk=rgb(P.fo,0.72),tl=rgb(P.fo,1.12),r0=CS*0.62;
+  const pSh=new Path2D(),pCr=new Path2D(),pHi=new Path2D(),pTf=new Path2D(),pPb=new Path2D();
+  for(let i=0;i<land.length;i++){
+    const v=land[i];if(v<0.45)continue;
+    const R=cellR[i];if(R>0.42||trail[i]>0.35)continue;
+    const x=(i%COLS+0.2+R*1.4)*CS,y=(((i/COLS)|0)+0.3+((R*7)%1)*0.6)*CS;
+    if(v>1.32){
+      pSh.moveTo(x+1+r0,y+r0*0.7);pSh.ellipse(x+1,y+r0*0.7,r0,r0*0.45,0,0,6.283);
+      pCr.moveTo(x+r0,y);pCr.arc(x,y,r0,0,6.283);
+      const hx=x-r0*0.3,hy=y-r0*0.3,hr=r0*0.45;pHi.moveTo(hx+hr,hy);pHi.arc(hx,hy,hr,0,6.283);
+    }else if(v>0.88&&v<1.18&&R<0.13){
+      pTf.moveTo(x-1.5,y+1.5);pTf.lineTo(x-2,y-1.5);pTf.moveTo(x,y+1.5);pTf.lineTo(x,y-2.2);pTf.moveTo(x+1.5,y+1.5);pTf.lineTo(x+2,y-1.5);
+    }else if(v<0.75&&R<0.07){
+      const pr=R<0.03?1.3:0.9;pPb.moveTo(x+pr,y);pPb.arc(x,y,pr,0,6.283);
+    }
+  }
+  g.fillStyle=pb;g.fill(pPb);
+  g.strokeStyle=tf;g.lineWidth=1;g.stroke(pTf);
+  g.fillStyle='rgba(0,0,0,.18)';g.fill(pSh);
+  g.fillStyle=tdk;g.fill(pCr);
+  g.fillStyle=tl;g.fill(pHi);
+}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+let oceanG=null,oceanGH=0;
+function drawOcean(){
+  if(!oceanG||oceanGH!==H){oceanGH=H;oceanG=ctx.createLinearGradient(0,0,0,H);oceanG.addColorStop(0,'#2b93cc');oceanG.addColorStop(1,'#14588a');}
+  ctx.fillStyle=oceanG;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,'+(0.07+Math.min(0.12,level*0.02))+')';ctx.lineWidth=2;
+  const sp=12+level*4;
+  for(let y=30;y<H;y+=44){
+    ctx.beginPath();
+    const off=(T*sp+y*1.7)%120;
+    for(let x=-120+off;x<W+40;x+=120){
+      ctx.moveTo(x,y);ctx.quadraticCurveTo(x+12,y-5-Math.sin(T*2+y)*2,x+24,y);
+    }
+    ctx.stroke();
+  }
+  // sun glints on the water (daytime)
+  const dl=1-nightAmt();
+  if(dl>0.1){ctx.fillStyle='rgba(255,255,255,'+(0.55*dl)+')';
+    for(let k=0;k<22;k++){const tw=Math.sin(T*2.1+k*1.73);if(tw<0.55)continue;
+      const x=(k*211.7+T*5)%W,y=(k*97.1+40)%H,s=(tw-0.55)*7;
+      ctx.fillRect(x-s,y-0.6,s*2,1.2);ctx.fillRect(x-0.6,y-s*0.6,1.2,s*1.2);}}
+}
+function drawAnt(a,lod){
+  if(lod&&!a.swim){ // lightweight ant for big populations
+    const c=Math.cos(a.a),s=Math.sin(a.a);
+    ctx.fillStyle='rgba(255,248,225,.45)';ctx.fillRect(a.x-4,a.y-4,8,8);
+    ctx.fillStyle='#2a160a';
+    ctx.fillRect(a.x-c*4-2,a.y-s*4-1.8,4,3.6);ctx.fillRect(a.x+c*3.2-1.6,a.y+s*3.2-1.6,3.2,3.2);
+    ctx.fillRect(a.x-1,a.y-1,2,2);
+    if(a.carry){ctx.fillStyle='#ff4fa0';ctx.fillRect(a.x+c*6.5-2.2,a.y+s*6.5-2.2,4.4,4.4);}
+    if(a.hat||a.exp){ctx.fillStyle='#e0b850';ctx.fillRect(a.x+c*2.5-1.8,a.y+s*2.5-1.8,3.6,3.6);}
+    return;
+  }
+  ctx.save();ctx.translate(a.x,a.y);
+  if(a.jump){const e=(performance.now()-a.jump)/380;if(e<1)ctx.translate(0,-Math.sin(e*Math.PI)*7);else a.jump=0;} // tapped: little hop
+  ctx.scale(1.5,1.5);
+  if(a.swim){
+    ctx.strokeStyle='#ff4d4d';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(0,0,5.5,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2.4;
+    for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(0,0,5.5,k*Math.PI/2,k*Math.PI/2+0.5);ctx.stroke();}
+  }else{ // soft light halo so dark ants stay visible on forest / at night
+    ctx.fillStyle='rgba(255,248,225,.5)';ctx.beginPath();ctx.ellipse(0,0,6.2,4.4,a.a,0,Math.PI*2);ctx.fill();
+  }
+  ctx.rotate(a.a);
+  const l=Math.sin(a.ph)*1.6;
+  ctx.strokeStyle='#2a1a10';ctx.lineWidth=0.8;ctx.beginPath();
+  ctx.moveTo(-1,0);ctx.lineTo(-2.5+l,3.2);ctx.moveTo(-1,0);ctx.lineTo(-2.5-l,-3.2);
+  ctx.moveTo(0,0);ctx.lineTo(0-l,3.4);ctx.moveTo(0,0);ctx.lineTo(0+l,-3.4);
+  ctx.moveTo(1,0);ctx.lineTo(2.5+l,3);ctx.moveTo(1,0);ctx.lineTo(2.5-l,-3);
+  ctx.moveTo(3.3,-0.6);ctx.lineTo(5.2,-2);ctx.moveTo(3.3,0.6);ctx.lineTo(5.2,2);
+  ctx.stroke();
+  ctx.fillStyle='#24120a';
+  ctx.beginPath();ctx.ellipse(-3.2,0,2.4,1.7,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,1.2,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(2.7,0,1.45,0,Math.PI*2);ctx.fill();
+  if(a.carry){ // the same wrapped candy as the piles, held in the jaws
+    ctx.lineWidth=0.4;ctx.fillStyle='#ffe066';ctx.strokeStyle='#8a5a10';ctx.beginPath();
+    ctx.moveTo(6.4,-1.5);ctx.lineTo(5.4,-4);ctx.lineTo(7.4,-4);ctx.closePath();
+    ctx.moveTo(6.4,1.5);ctx.lineTo(5.4,4);ctx.lineTo(7.4,4);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ff4fa0';ctx.strokeStyle='#8a1450';ctx.beginPath();ctx.arc(6.4,0,2.3,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#fff';ctx.fillRect(5.5,-1.2,0.9,0.9);}
+  if(a.hat||a.exp){ // explorer hat (wide brim + crown)
+    ctx.fillStyle='#b08a3a';ctx.beginPath();ctx.ellipse(2.5,0,2.2,3,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f0cc66';ctx.beginPath();ctx.arc(2.4,0,1.6,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+/* many ants: same look as the light ant, but drawn layer by layer (4 color changes per frame instead of 4 per ant) */
+function drawAntsBatch(){
+  const ls=[];
+  for(const a of ants){if(a.swim||a.jump)drawAnt(a,false);else ls.push(a);}
+  if(!ls.length)return;
+  ctx.fillStyle='rgba(255,248,225,.45)';
+  for(const a of ls)ctx.fillRect(a.x-4,a.y-4,8,8);
+  ctx.fillStyle='#2a160a';
+  for(const a of ls){const c=Math.cos(a.a),s=Math.sin(a.a);
+    ctx.fillRect(a.x-c*4-2,a.y-s*4-1.8,4,3.6);ctx.fillRect(a.x+c*3.2-1.6,a.y+s*3.2-1.6,3.2,3.2);ctx.fillRect(a.x-1,a.y-1,2,2);}
+  ctx.fillStyle='#ff4fa0';
+  for(const a of ls)if(a.carry)ctx.fillRect(a.x+Math.cos(a.a)*6.5-2.2,a.y+Math.sin(a.a)*6.5-2.2,4.4,4.4);
+  ctx.fillStyle='#e0b850';
+  for(const a of ls)if(a.hat||a.exp)ctx.fillRect(a.x+Math.cos(a.a)*2.5-1.8,a.y+Math.sin(a.a)*2.5-1.8,3.6,3.6);
+}
+function drawSugar(x,y,s,a){
+  ctx.save();ctx.globalAlpha=a;ctx.translate(x,y);
+  // wrapped pink candy (round + twisted wrapper ends): reads as "sweet", never mixed up with houses, pebbles or foam
+  const r=s*0.5;
+  // yellow wrapper ends (not pale pink) so a pile never reads as a flower
+  ctx.strokeStyle='#8a5a10';ctx.lineWidth=0.8;ctx.lineJoin='round';
+  ctx.fillStyle='#ffe066';ctx.beginPath();
+  ctx.moveTo(-r*0.6,0);ctx.lineTo(-r*1.7,-r*0.75);ctx.lineTo(-r*1.45,0);ctx.lineTo(-r*1.7,r*0.75);ctx.closePath();
+  ctx.moveTo(r*0.6,0);ctx.lineTo(r*1.7,-r*0.75);ctx.lineTo(r*1.45,0);ctx.lineTo(r*1.7,r*0.75);ctx.closePath();
+  ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#8a1450';ctx.fillStyle='#ff4fa0';ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=r*0.32;ctx.beginPath();ctx.moveTo(-r*0.45,r*0.55);ctx.lineTo(r*0.55,-r*0.45);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.95)';ctx.beginPath();ctx.arc(-r*0.38,-r*0.38,r*0.24,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function drawHouse(h){
+  // pop-in when built (ease-out-back), slightly bigger & outlined so houses read as houses
+  const age=h.t0===undefined?9:(T-h.t0)/0.45;
+  let sc=1.8;if(age<1){const u=Math.max(0,age)-1;sc*=1+2.7*u*u*u+1.7*u*u;}
+  if(h.up!==undefined&&T-h.up<0.5){const e=(T-h.up)/0.5;sc*=1+0.25*Math.sin(e*Math.PI);} // upgrade bounce
+  let sy=1;if(h.bt!==undefined&&T-h.bt<0.6){const e=T-h.bt;sy=1+0.28*Math.sin(e*24)*Math.exp(-e*6);}
+  ctx.save();ctx.translate(h.x,h.y+3*sc);ctx.scale(sc/Math.sqrt(sy),sc*sy);ctx.translate(0,-3);
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0.8,3.2,6.2,2.1,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(40,22,10,.9)';ctx.lineWidth=0.75;ctx.lineJoin='round';
+  const wall='hsl('+h.hue+',35%,90%)',roof='hsl('+h.hue+',75%,48%)';
+  if(h.k===4){ // city building: tall, windows glow at night
+    const fl=h.fl||4,top=-fl*3.4;
+    ctx.fillStyle='hsl('+(200+h.hue%40)+',18%,62%)';ctx.fillRect(-4.2,top,8.4,3+(-top));ctx.strokeRect(-4.2,top,8.4,3+(-top));
+    ctx.fillStyle='hsl('+(200+h.hue%40)+',18%,48%)';ctx.fillRect(1.6,top,2.6,3+(-top));
+    ctx.fillStyle=isNight?'#ffd970':'#bfe6ff';
+    for(let f=0;f<fl;f++){const y=top+1+f*3.4;ctx.fillRect(-3,y,1.6,1.6);ctx.fillRect(-0.6,y,1.6,1.6);}
+    ctx.fillStyle=roof;ctx.fillRect(-4.6,top-1.3,9.2,1.5);
+    if(fl>=6){ctx.strokeStyle='#c33';ctx.beginPath();ctx.moveTo(0,top-1.3);ctx.lineTo(0,top-5);ctx.stroke();
+      ctx.fillStyle=Math.sin(T*4)>0?'#ff4040':'#661010';ctx.fillRect(-0.7,top-6,1.4,1.4);}
+  }else if(h.k===3){ // town house: two stories
+    ctx.fillStyle=wall;ctx.fillRect(-4.5,-6,9,9);ctx.strokeRect(-4.5,-6,9,9);
+    ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(-6,-5.5);ctx.lineTo(0,-10.5);ctx.lineTo(6,-5.5);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#6a4a2a';ctx.fillRect(-1,0,2,3);
+    ctx.fillStyle=isNight?'#ffd970':'#7fc0e6';ctx.fillRect(-3.4,-4.4,2,2);ctx.fillRect(1.4,-4.4,2,2);ctx.fillRect(1.6,-0.2,1.8,1.8);
+  }else if(h.k===0){ // dome
+    ctx.fillStyle=roof;ctx.beginPath();ctx.arc(0,2,5,Math.PI,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='hsla('+h.hue+',60%,85%,.7)';ctx.beginPath();ctx.arc(-1.6,-0.6,1.4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#3a2416';ctx.beginPath();ctx.arc(0,2,1.8,Math.PI,0);ctx.fill();
+  }else if(h.k===1){ // tiny house
+    ctx.fillStyle=wall;ctx.fillRect(-4,-2,8,5);ctx.strokeRect(-4,-2,8,5);
+    ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(-5.5,-1.5);ctx.lineTo(0,-6);ctx.lineTo(5.5,-1.5);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#6a4a2a';ctx.fillRect(-1,0,2,3);
+    ctx.fillStyle='#8fc8e8';ctx.fillRect(1.8,-0.8,1.6,1.6);
+  }else{ // mushroom-ish hut
+    ctx.fillStyle=wall;ctx.fillRect(-2,-1,4,4);ctx.strokeRect(-2,-1,4,4);
+    ctx.fillStyle=roof;ctx.beginPath();ctx.ellipse(0,-1.5,5.5,3.2,0,Math.PI,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    for(const d of [[-2.4,-2.2,0.8],[1.6,-3.2,0.7],[3,-1.8,0.55]]){ctx.beginPath();ctx.arc(d[0],d[1],d[2],0,Math.PI*2);ctx.fill();}
+  }
+  ctx.restore();
+}
+function drawSignal(s,top){
+  ctx.save();ctx.translate(s.x,s.y);
+  let sc=(0.4+0.6*s.born)*1.3;
+  if(s.bt!==undefined&&T-s.bt<0.35){const u=(T-s.bt)/0.35;sc*=1+0.28*Math.sin(u*Math.PI)*(1-u);}
+  ctx.scale(sc,sc);
+  if(!top){
+    ctx.fillStyle='rgba(255,255,255,.75)';
+    for(let k=-2;k<=2;k++)ctx.fillRect(k*3.6-1,-6,1.9,12);
+  }else{
+    ctx.fillStyle='#666';ctx.fillRect(-0.9,-22,1.8,22);
+    ctx.fillStyle='#2e2e2e';rr(-9,-28,18,7.5,2.5);ctx.fill();
+    const cols=[['g','#3fe07a','#1d4a2c'],['y','#ffd23a','#4a4020'],['r','#ff4a4a','#4a1d1d']];
+    cols.forEach((c,k)=>{
+      const on=s.st===c[0];
+      ctx.fillStyle=on?c[1]:c[2];ctx.beginPath();ctx.arc(-5.4+k*5.4,-24.25,2.1,0,Math.PI*2);ctx.fill();
+      if(on){ctx.fillStyle=c[1]+'55';ctx.beginPath();ctx.arc(-5.4+k*5.4,-24.25,4.5,0,Math.PI*2);ctx.fill();}
+    });
+    if(s.mT&&s.mT>T){ // finger override: remaining-time bar
+      const f=Math.max(0,(s.mT-T)/(s.mst==='r'?8:5));
+      ctx.fillStyle='rgba(0,0,0,.45)';rr(-9,-33,18,3.2,1.6);ctx.fill();
+      if(f>0.12){ctx.fillStyle=s.mst==='r'?'#ff6a6a':'#5cf08e';rr(-9,-33,18*f,3.2,1.6);ctx.fill();}
+    }
+  }
+  ctx.restore();
+}
+function drawNest(){
+  if(!nest||homeless)return;
+  const r=8+Math.min(10,Math.sqrt(ants.length)*0.8);
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(nest.x,nest.y+3,r+2,r*0.45,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#a8743e';ctx.beginPath();ctx.ellipse(nest.x,nest.y,r,r*0.75,0,Math.PI,0);ctx.lineTo(nest.x+r,nest.y);ctx.fill();
+  ctx.fillStyle='#8a5c2e';ctx.beginPath();ctx.ellipse(nest.x,nest.y,r,r*0.3,0,0,Math.PI);ctx.fill();
+  ctx.fillStyle='#2a1608';ctx.beginPath();ctx.ellipse(nest.x,nest.y-r*0.25,r*0.3,r*0.22,0,0,Math.PI*2);ctx.fill();
+  // crown flag
+  ctx.strokeStyle='#5a3a1a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(nest.x+r*0.4,nest.y-r*0.6);ctx.lineTo(nest.x+r*0.4,nest.y-r*0.6-10);ctx.stroke();
+  ctx.fillStyle=civ>=6?'#b04ae0':civ>=4?'#e0402a':'#ffcc33';ctx.beginPath();ctx.moveTo(nest.x+r*0.4,nest.y-r*0.6-10);ctx.lineTo(nest.x+r*0.4+7,nest.y-r*0.6-7.5+Math.sin(T*5)*1.2);ctx.lineTo(nest.x+r*0.4,nest.y-r*0.6-5);ctx.fill();
+  if(civ>=3){ // the queen's nest gets a gold crown once the colony is a town (bigger each rank)
+    const cs=0.8+Math.min(5,civ-3)*0.12,cx=nest.x-r*0.15,cy=nest.y-r*0.72-2+Math.sin(T*2)*0.6;
+    ctx.save();ctx.translate(cx,cy);ctx.scale(cs,cs);
+    ctx.fillStyle='#ffd23a';ctx.strokeStyle='#8a5a00';ctx.lineWidth=0.8;ctx.beginPath();
+    ctx.moveTo(-5,0);ctx.lineTo(-5.5,-6);ctx.lineTo(-2.5,-3);ctx.lineTo(0,-7);ctx.lineTo(2.5,-3);ctx.lineTo(5.5,-6);ctx.lineTo(5,0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.fillStyle='#ff4fa0';ctx.beginPath();ctx.arc(0,-2,1.1,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+}
+/* lay out speech bubbles so they never pile on top of each other (newest stays closest to its ant) */
+function layoutBubbles(){
+  ctx.font='bold 12px system-ui,sans-serif';
+  const placed=[],h=20,bot=H-(toastBusy?118:64); // stay clear of the toast + sand bar
+  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];
+    const x0=b.a.x,y0=b.a.queen?b.a.y-22:b.a.y-10;
+    const w=ctx.measureText(b.text).width+12;
+    const bx=Math.max(4,Math.min(W-w-4,x0-w/2));
+    let by=y0-h-8,dir=-1;if(by<tbB){by=y0+18;dir=1;}
+    for(let it=0;it<6;it++){let hit=false;
+      for(const r of placed){if(bx<r.x+r.w+2&&bx+w+2>r.x&&by<r.y+h+3&&by+h+3>r.y){hit=true;by=dir<0?r.y-h-4:r.y+h+4;}}
+      if(!hit)break;
+      if(by<tbB){dir=1;by=y0+18;}if(by>bot)by=bot;}
+    if(by>bot)by=bot;
+    if(b.ly===undefined)b.ly=by;else b.ly+=(by-b.ly)*0.5; // glide instead of jumping
+    b.bx=bx;b.w=w;placed.push({x:bx,y:by,w});}
+}
+function drawBubble(b){
+  const x0=b.a.x,y0=b.a.queen?b.a.y-22:b.a.y-10;
+  ctx.font='bold 12px system-ui,sans-serif';
+  const h=20,w=b.w||ctx.measureText(b.text).width+12;
+  let bx=b.bx!==undefined?b.bx:Math.max(4,Math.min(W-w-4,x0-w/2)),by=b.ly!==undefined?b.ly:y0-h-8;
+  let al=Math.min(1,b.life*3);
+  if(banner&&Math.abs(by+h/2-H*0.3)<52)al*=0.12; // never read on top of the rank-up banner
+  if(al<0.02)return;
+  ctx.globalAlpha=al;
+  ctx.fillStyle=b.a.queen?'#fff3c4':'#fff';ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;
+  rr(bx,by,w,h,8);ctx.fill();ctx.stroke();
+  ctx.beginPath();
+  if(by<y0){ctx.moveTo(x0-4,by+h-0.5);ctx.lineTo(x0,y0-3);ctx.lineTo(x0+4,by+h-0.5);}
+  else{ctx.moveTo(x0-4,by+0.5);ctx.lineTo(x0,y0+3);ctx.lineTo(x0+4,by+0.5);}
+  ctx.fill();
+  ctx.fillStyle='#333';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.text,bx+w/2,by+h/2+0.5);
+  ctx.globalAlpha=1;
+}
+function drawWave(){
+  if(!wave)return;
+  ctx.save();
+  const d=wave.dir;
+  if(d===1)ctx.transform(-1,0,0,1,COLS*CS,0);else if(d===2)ctx.transform(0,1,1,0,0,0);else if(d===3)ctx.transform(0,-1,1,0,0,ROWS*CS);
+  const Lc=d<2?H:W;
+  if(wave.delay>0){
+    ctx.globalAlpha=0.45+0.45*Math.sin(T*14);ctx.fillStyle='#fff';
+    for(let v=40;v<Lc;v+=70){ctx.beginPath();ctx.moveTo(8,v-12);ctx.lineTo(30,v);ctx.lineTo(8,v+12);ctx.closePath();ctx.fill();}
+    ctx.restore();ctx.globalAlpha=1;return;
+  }
+  const p=wave.p;
+  const g=ctx.createLinearGradient(p-90,0,p,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(0.7,'rgba(210,240,255,.35)');g.addColorStop(1,'rgba(255,255,255,.8)');
+  ctx.fillStyle=g;ctx.fillRect(p-90,0,90,Lc);
+  ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();
+  for(let v=0;v<=Lc;v+=8){const u=p+Math.sin(v*0.07+T*9)*4+Math.sin(v*0.023-T*3)*5;v===0?ctx.moveTo(u,v):ctx.lineTo(u,v);}
+  ctx.stroke();
+  ctx.restore();
+}
+function drawStorm(){
+  if(!storm)return;
+  const fade=Math.max(0,Math.min(1,storm.life/2,(storm.dur-storm.life)/2));
+  ctx.fillStyle='rgba(20,30,60,'+(0.22*fade)+')';ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(storm.x,storm.y);
+  ctx.globalAlpha=0.55*fade;ctx.strokeStyle='rgba(235,242,255,.9)';ctx.lineCap='round';
+  for(let k=0;k<3;k++){
+    ctx.lineWidth=9;ctx.beginPath();
+    for(let t=0;t<=1.0001;t+=0.05){
+      const ang=storm.rot+k*Math.PI*2/3+t*3.6,rad=10+t*storm.r;
+      const px=Math.cos(ang)*rad,py=Math.sin(ang)*rad;t===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+  }
+  ctx.fillStyle='rgba(40,60,90,.8)';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  ctx.globalAlpha=0.4*fade;ctx.strokeStyle='#cfe4ff';ctx.lineWidth=1;ctx.beginPath();
+  for(let k=0;k<(lowQ?30:70);k++){
+    const x=((k*97.3+T*260)%(W+60))-30,y=((k*151.7+T*720)%(H+60))-30;
+    ctx.moveTo(x,y);ctx.lineTo(x-4,y+12);
+  }
+  ctx.stroke();ctx.globalAlpha=1;ctx.lineCap='butt';
+}
+function drawGull(g){
+  const dir=g.vx>0?1:-1,fl=Math.sin(g.ph)*6;
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(g.x,g.y+30,9,3,0,0,Math.PI*2);ctx.fill();
+  ctx.save();ctx.translate(g.x,g.y);ctx.scale(dir,1);
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.6;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-1,0);ctx.quadraticCurveTo(-6,-8-fl,-14,-2-fl*1.3);ctx.moveTo(1,0);ctx.quadraticCurveTo(5,-8-fl,12,-2-fl*1.3);ctx.stroke();
+  ctx.strokeStyle='#556';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-14,-2-fl*1.3);ctx.lineTo(-11,-3-fl);ctx.moveTo(12,-2-fl*1.3);ctx.lineTo(9,-3-fl);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(0,0,7,3.4,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(6,-1.5,2.6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(7,-2,0.7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffa630';ctx.beginPath();ctx.moveTo(8.3,-1.6);ctx.lineTo(11.5,-0.8);ctx.lineTo(8.3,0);ctx.fill();
+  if(g.drops>0){ctx.fillStyle='#ff4fa0';ctx.strokeStyle='#8a1450';ctx.lineWidth=0.7;ctx.fillRect(9.5,-0.5,4,4);ctx.strokeRect(9.5,-0.5,4,4);}
+  ctx.restore();ctx.lineCap='butt';
+}
+function drawBottle(b){
+  const bob=Math.sin(b.ph)*1.5;
+  ctx.save();ctx.translate(b.x,b.y+bob);
+  ctx.strokeStyle='rgba(255,255,255,'+(0.3+0.3*Math.sin(T*5))+')';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,12+Math.sin(T*5)*2,0,Math.PI*2);ctx.stroke();
+  ctx.rotate(0.5+Math.sin(b.ph*0.7)*0.3);
+  ctx.fillStyle='rgba(120,220,170,.75)';rr(-7,-3.5,11,7,3);ctx.fill();
+  ctx.fillRect(3,-1.8,4,3.6);
+  ctx.fillStyle='#a8743e';ctx.fillRect(6.5,-1.8,2.2,3.6);
+  ctx.fillStyle='#fff6d8';ctx.fillRect(-5,-1.6,6,3.2);
+  ctx.restore();
+}
+function drawShip(s){
+  if(s.st==='away')return;
+  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);
+  ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;ctx.beginPath();
+  ctx.moveTo(-7,-2);ctx.lineTo(-16,-5);ctx.moveTo(-7,2);ctx.lineTo(-16,5);ctx.stroke();
+  ctx.fillStyle='#8a5a2e';ctx.beginPath();ctx.moveTo(-7,-3);ctx.lineTo(5,-3);ctx.lineTo(9,0);ctx.lineTo(5,3);ctx.lineTo(-7,3);ctx.closePath();ctx.fill();
+  ctx.restore();
+  ctx.save();ctx.translate(s.x,s.y);
+  ctx.strokeStyle='#5a3a1a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-11);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(0.5,-11);ctx.lineTo(6,-3);ctx.lineTo(0.5,-3);ctx.fill();
+  ctx.fillStyle='#ff5a5a';ctx.fillRect(-3.5,-11,3,2);
+  if(s.st==='back'){ctx.fillStyle='#ff4fa0';ctx.fillRect(-4,-2.5,3,3);ctx.fillRect(1,-2.5,3,3);}
+  ctx.restore();
+}
+function drawPort(b){
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.ang);
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(0,-2,b.len,6);
+  ctx.fillStyle='#9a6a3a';ctx.fillRect(0,-3,b.len*b.born,6);
+  ctx.strokeStyle='#6a4420';ctx.lineWidth=0.6;
+  for(let u=3;u<b.len*b.born;u+=3){ctx.beginPath();ctx.moveTo(u,-3);ctx.lineTo(u,3);ctx.stroke();}
+  ctx.restore();
+  ctx.save();ctx.translate(b.x,b.y);
+  ctx.strokeStyle='#335';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(0,-3,2,0,Math.PI*2);ctx.moveTo(0,-1);ctx.lineTo(0,5);
+  ctx.moveTo(-3.5,3);ctx.quadraticCurveTo(0,7,3.5,3);ctx.stroke();
+  ctx.restore();
+}
+function drawBld(b){
+  ctx.save();ctx.translate(b.x,b.y);
+  const sc=b.born<1?0.3+0.7*b.born+Math.sin(b.born*Math.PI)*0.25:1;ctx.scale(sc,sc);
+  ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(0,2,7,2.5,0,0,Math.PI*2);ctx.fill();
+  if(b.kind==='lh'){
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-4.5,2);ctx.lineTo(-3,-18);ctx.lineTo(3,-18);ctx.lineTo(4.5,2);ctx.fill();
+    ctx.fillStyle='#e8413a';ctx.fillRect(-4.2,-4,8.4,3.5);ctx.fillRect(-3.6,-12,7.2,3.5);
+    ctx.fillStyle='#333';ctx.fillRect(-4,-19,8,1.6);
+    ctx.fillStyle=isNight?'#fff3a0':'#ffe680';ctx.fillRect(-2.5,-23,5,4);
+    ctx.fillStyle='#e8413a';ctx.beginPath();ctx.moveTo(-3.5,-23);ctx.lineTo(0,-27);ctx.lineTo(3.5,-23);ctx.fill();
+  }else if(b.kind==='news'){
+    ctx.fillStyle='#f4ead8';ctx.fillRect(-7,-7,14,9);
+    ctx.fillStyle='#2a5aa8';ctx.fillRect(-8,-10,16,4);
+    ctx.fillStyle='#fff';ctx.font='bold 4px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('アリ新聞',0,-8);
+    ctx.fillStyle='#ddd';ctx.fillRect(-5.5,-5,4,5);ctx.fillRect(1.5,-5,4,5);
+    ctx.fillStyle='#555';for(let k=0;k<3;k++){ctx.fillRect(-5,-4+k*1.5,3,0.5);ctx.fillRect(2,-4+k*1.5,3,0.5);}
+  }else if(b.kind==='statue'){
+    ctx.fillStyle='#cfc6b4';ctx.fillRect(-5,-4,10,6);
+    ctx.fillStyle='#e8b830';
+    ctx.beginPath();ctx.ellipse(0,-7,2.2,3,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(0,-11.5,1.6,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(0,-14.5,2,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.moveTo(-2,-16);ctx.lineTo(-1.5,-19);ctx.lineTo(0,-17);ctx.lineTo(1.5,-19);ctx.lineTo(2,-16);ctx.fill();
+    ctx.strokeStyle='#e8b830';ctx.lineWidth=0.8;ctx.beginPath();ctx.moveTo(1.5,-11);ctx.lineTo(5,-16);ctx.stroke();
+  }else if(b.kind==='tower'){
+    ctx.fillStyle='#c84a3a';ctx.beginPath();ctx.moveTo(-7,2);ctx.lineTo(-1.2,-30);ctx.lineTo(1.2,-30);ctx.lineTo(7,2);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=0.7;ctx.beginPath();
+    for(let k=0;k<5;k++){const y=-k*6,w=7-k*1.15;ctx.moveTo(-w,y);ctx.lineTo(w-1.1,y-6);ctx.moveTo(w,y);ctx.lineTo(-w+1.1,y-6);}
+    ctx.stroke();
+    ctx.fillStyle='#f4ead8';ctx.fillRect(-3.5,-19,7,3);
+    ctx.fillStyle='#ffcc33';ctx.beginPath();ctx.moveTo(-3,-30);ctx.lineTo(-2.5,-35);ctx.lineTo(-1,-32);ctx.lineTo(0,-36);ctx.lineTo(1,-32);ctx.lineTo(2.5,-35);ctx.lineTo(3,-30);ctx.fill();
+  }
+  ctx.restore();
+}
+function drawNight(){
+  const n=nightAmt();if(n<=0.01)return;
+  ctx.fillStyle='rgba(8,12,48,'+(0.48*n)+')';ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='lighter';
+  // window glows: one path per layer (many separate fills were heavy on phones with lots of houses)
+  ctx.fillStyle='rgba(255,190,80,'+(0.55*n)+')';ctx.beginPath();
+  for(const h of houses){ctx.moveTo(h.x+2.4,h.y-1);ctx.arc(h.x,h.y-1,2.4,0,Math.PI*2);}ctx.fill();
+  if(!lowQ){ctx.fillStyle='rgba(255,190,80,'+(0.12*n)+')';ctx.beginPath();
+    for(const h of houses){ctx.moveTo(h.x+7,h.y-1);ctx.arc(h.x,h.y-1,7,0,Math.PI*2);}ctx.fill();}
+  if(nest&&!homeless){ctx.fillStyle='rgba(255,170,70,'+(0.25*n)+')';ctx.beginPath();ctx.arc(nest.x,nest.y-3,16,0,Math.PI*2);ctx.fill();}
+  for(const s of ships)if(s.st!=='away'){ctx.fillStyle='rgba(255,230,150,'+(0.5*n)+')';ctx.beginPath();ctx.arc(s.x,s.y-6,4,0,Math.PI*2);ctx.fill();}
+  const L=bld.lh;
+  if(L){
+    const lx=L.x,ly=L.y-21,a=T*1.2,R=Math.max(W,H)*0.55;
+    if(lowQ)ctx.fillStyle='rgba(255,245,180,'+(0.14*n)+')'; // slow phone: flat beam instead of a screen-wide gradient
+    else{const g=ctx.createRadialGradient(lx,ly,2,lx,ly,R);
+      g.addColorStop(0,'rgba(255,245,180,'+(0.5*n)+')');g.addColorStop(1,'rgba(255,245,180,0)');
+      ctx.fillStyle=g;}
+    for(const off of [0,Math.PI]){
+      ctx.beginPath();ctx.moveTo(lx,ly);ctx.arc(lx,ly,R,a+off-0.16,a+off+0.16);ctx.closePath();ctx.fill();
+    }
+    ctx.fillStyle='rgba(255,250,200,'+(0.8*n)+')';ctx.beginPath();ctx.arc(lx,ly,5,0,Math.PI*2);ctx.fill();
+  }
+  ctx.globalCompositeOperation='source-over';
+  // stars twinkle on the sea
+  ctx.fillStyle='rgba(255,255,255,'+(0.6*n)+')';
+  for(let k=0;k<26;k++){
+    const x=(k*137.5)%W,y=(k*89.3+40)%H;
+    if(isLand(x,y))continue;
+    const tw=0.5+0.5*Math.sin(T*3+k);ctx.fillRect(x,y,1.2+tw,1.2+tw);
+  }
+}
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.lineCap='butt';
+  drawOcean();
+  for(const w of whales)drawWhale(w);
+  frameN++;
+  if(isoDirty||!isoCv||(drawing?!(frameN&1):frameN%(lowQ?8:speed>1?6:4)===0)){isoDirty=false;renderLand();}
+  if(coastPath){
+    ctx.lineJoin='round';ctx.lineCap='round';
+    if(lowQ){ctx.strokeStyle='rgba(125,222,230,.3)';ctx.lineWidth=CS*3.8;ctx.stroke(coastPath);} // heavy scene: one wide stroke instead of two
+    else{ctx.strokeStyle='rgba(110,215,225,.16)';ctx.lineWidth=CS*5;ctx.stroke(coastPath);
+      ctx.strokeStyle='rgba(140,230,235,.28)';ctx.lineWidth=CS*2.8;ctx.stroke(coastPath);}
+    const fo=Math.sin(T*1.6);
+    ctx.strokeStyle='rgba(255,255,255,'+(0.55+fo*0.25)+')';ctx.lineWidth=CS*(1.45+fo*0.35);ctx.stroke(coastPath);
+    ctx.lineCap='butt';
+  }
+  ctx.imageSmoothingEnabled=true;
+  if(isoCv)ctx.drawImage(isoCv,0,0,W,H);
+  drawWave();
+  drawRoads();
+  if(bld.port)drawPort(bld.port);
+  for(const s of signals)drawSignal(s,false);
+  for(const f of foods){
+    if(f.float)drawSugar(f.x,f.y,7,Math.min(1,f.life/2));
+    else if(f.n>0){const n=Math.min(f.n,4);
+      ctx.fillStyle='rgba(60,40,10,.25)';ctx.beginPath();ctx.ellipse(f.x+1,f.y+3.4,8,2.8,0,0,Math.PI*2);ctx.fill();
+      const bob=Math.max(0,Math.sin(T*2.6+f.x*0.31))*1.6; // tiny hop: "pick me up" (flowers and grass stay still)
+      // fewer, bigger candies (a 2x2 cluster of small ones read like a flower): one big candy in front, one behind if the pile is big
+      if(n>=2)drawSugar(f.x+4,f.y-4.5-bob*0.6,7.4,1);
+      drawSugar(f.x-1,f.y-bob,9.2,1);
+      // first piles get a small "砂糖" tag so newcomers know what the ants are hauling
+      if(delivered<4&&!lowQ){ctx.save();ctx.font='bold 10px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+        const ty=f.y-15-bob;ctx.fillStyle='rgba(255,255,255,.92)';ctx.beginPath();
+        if(ctx.roundRect)ctx.roundRect(f.x-15,ty-7,30,14,7);else ctx.rect(f.x-15,ty-7,30,14);ctx.fill();
+        ctx.fillStyle='#b0186a';ctx.fillText('砂糖',f.x,ty+0.5);ctx.restore();}
+      // twinkle so a sugar pile reads as "something sweet", not a pebble
+      const tw=Math.sin(T*3+f.x*0.37+f.y*0.11);
+      if(tw>0.6){const s=(tw-0.6)*9,sx=f.x+4,sy=f.y-7-(n>=2?4:0);ctx.fillStyle='rgba(255,255,235,.95)';
+        ctx.beginPath();ctx.moveTo(sx,sy-s);ctx.lineTo(sx+s*0.25,sy);ctx.lineTo(sx,sy+s);ctx.lineTo(sx-s*0.25,sy);ctx.closePath();ctx.fill();
+        ctx.beginPath();ctx.moveTo(sx-s,sy);ctx.lineTo(sx,sy+s*0.25);ctx.lineTo(sx+s,sy);ctx.lineTo(sx,sy-s*0.25);ctx.closePath();ctx.fill();}
+    }
+  }
+  for(const d of debris){
+    ctx.save();ctx.globalAlpha=Math.min(1,d.life/2);ctx.translate(d.x,d.y);ctx.rotate(Math.sin(d.rot*2)*0.4);
+    if(d.sig){ctx.fillStyle='#2e2e2e';ctx.fillRect(-8,-3,16,6);}
+    else{ctx.fillStyle='hsl('+d.hue+',50%,55%)';ctx.beginPath();ctx.moveTo(-5,1);ctx.lineTo(0,-4);ctx.lineTo(5,1);ctx.fill();}
+    ctx.restore();
+  }
+  for(const b of bottles)drawBottle(b);
+  for(const s of ships)drawShip(s);
+  const objs=houses.slice();
+  for(const k in bld)if(bld[k]&&k!=='port')objs.push(bld[k]);
+  for(const p of props)objs.push(p);
+  objs.sort((a,b)=>a.y-b.y);
+  for(const h of objs){if(h.gone!==undefined)drawProp(h);else if(h.kind)drawBld(h);else drawHouse(h);}
+  drawNest();
+  const lod=ants.length>(lowQ?110:230);
+  if(lod)drawAntsBatch();else for(const a of ants)drawAnt(a,false);
+  drawPosts();
+  drawFlag();
+  drawNight();
+  drawSeason();
+  drawRainbows();
+  drawFw();
+  drawStorm();
+  for(const s of signals)drawSignal(s,true);
+  for(const f of fallers){
+    ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(f.x,f.y,3,1.2,0,0,Math.PI*2);ctx.fill();
+    drawSugar(f.x+3.5,f.y-f.h-4,7,1);drawSugar(f.x-1,f.y-f.h,8.6,1);
+  }
+  for(const g of gulls)drawGull(g);
+  for(const p of parts){ctx.globalAlpha=Math.max(0,Math.min(1,p.life*2));ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
+  ctx.font='bold 12px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.lineWidth=3;ctx.strokeStyle='rgba(60,35,0,.65)';ctx.lineJoin='round';
+  { // floating texts: keep inside the play area (not under HUD / sand bar) and nudge apart when they overlap
+    const pl=[];
+    const F12='bold 12px system-ui,sans-serif',F15='bold 15px system-ui,sans-serif';
+    for(let i=floats.length-1;i>=0;i--){const f=floats[i];
+      ctx.font=f.kind==='area'?F15:F12;
+      const w=ctx.measureText(f.text).width+(f.kind==='area'?20:6);f.w=w;let x=Math.max(w/2+4,Math.min(W-w/2-4,f.x)),y=Math.max(tbB+8,Math.min(H-92,f.y));
+      const h=f.kind==='area'?24:15;
+      for(let it=0;it<5;it++){let hit=false;for(const r of pl)if(Math.abs(r.x-x)<(r.w+w)/2&&Math.abs(r.y-y)<(r.h+h)/2){hit=true;y=r.y-(r.h+h)/2-1;}if(!hit)break;}
+      if(y<tbB+8)y=tbB+8;
+      if(f.oy===undefined)f.oy=y-f.y;else f.oy+=((y-f.y)-f.oy)*0.35;
+      f.dx=x;pl.push({x,y,w,h});}
+    ctx.font=F12;
+    for(const f of floats){const y=f.y+(f.oy||0),x=f.dx!==undefined?f.dx:f.x;
+      ctx.globalAlpha=Math.max(0,Math.min(1,f.life*2.2))*(banner&&Math.abs(y-H*0.3)<46?0.12:1);
+      if(f.kind==='area'){ // land label: readable pill instead of thin text over sand/sea
+        const w=f.w||80;ctx.font=F15;ctx.fillStyle='rgba(40,28,8,.78)';
+        ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-w/2,y-12,w,24,12);else ctx.rect(x-w/2,y-12,w,24);ctx.fill();
+        ctx.fillStyle='#ffe27a';ctx.fillText(f.text,x,y+0.5);ctx.font=F12;
+      }else{ctx.strokeText(f.text,x,y);ctx.fillStyle='#fff';ctx.fillText(f.text,x,y);}}
+  }
+  ctx.lineJoin='miter';
+  ctx.globalAlpha=1;
+  drawRings();
+  layoutBubbles();
+  for(const b of bubbles)drawBubble(b);
+  drawCursor();
+  drawBanner();
+  if(!nest){if(started)drawOnboard();else for(const p of preAnts)drawAnt(p,false);} // title screen: ants already waiting in the sea
+}
+
+/* ---------------- HUD ---------------- */
+let hudT=0;
+function hud(){
+  setTxt('pop','🐜'+ants.length+'匹');
+  setTxt('wav','🌊波の強さ'+level);
+  setTxt('env',SEAS[seasonCur].e+(isNight?'🌙':'☀')+(boostT>0?' 🌈'+Math.ceil(boostT):''));
+  setTxt('rank',CIV[civ][1]+(civ<CIV.length-1?' 昇格まで'+Math.max(1,CIV[civ+1][0]-ants.length)+'匹':' 👑'));
+  { // wave chip fills up until the waves get stronger
+    const p=nest?Math.min(100,levelT/45*100):0,bg='linear-gradient(90deg,#bfe4ff '+p.toFixed(0)+'%,rgba(255,252,244,.92) '+p.toFixed(0)+'%)';
+    const el=$('wav');if(el.dataset.bg!==bg){el.dataset.bg=bg;el.style.background=bg;}
+  }
+  { // progress toward the next rank shown as a fill inside the chip
+    const a=CIV[civ][0],b=civ<CIV.length-1?CIV[civ+1][0]:a+1,p=civ<CIV.length-1?Math.max(0,Math.min(1,(ants.length-a)/(b-a)))*100:100;
+    const bg='linear-gradient(90deg,#ffc83c '+p.toFixed(0)+'%,#fff0c4 '+p.toFixed(0)+'%)';
+    const el=$('rank');if(el.dataset.bg!==bg){el.dataset.bg=bg;el.style.background=bg;}
+  }
+  $('sand').style.width=(sand/SANDMAX*100)+'%';
+  $('sand').style.background=sand<8?'#e07050':'linear-gradient(90deg,#e0a640,#f2cc6a)';
+  $('sandWrap').classList.toggle('shk',sandShake>0);
+  setTxt('sandTxt',sand<8?'砂切れ…ちょっと待って':'🏖 砂 '+Math.floor(sand)+'　｜　最高人口 '+best+'匹');
+  try{const hh=$('hud').offsetHeight||36;if(hh!==hudH){hudH=hh;document.documentElement.style.setProperty('--tb',hh+'px');tbB=hh+24;}}catch(e){}
+}
+let hudH=0;
+function setTxt(id,t){const el=$(id);if(el.textContent!==t)el.textContent=t;}
+$('bestTxt').innerHTML=best>0?'🏆 最高人口 '+best+'匹 ／ 最高ランク「'+CIV[Math.min(bestCiv,CIV.length-1)][1]+'」':'';
+
+let last=performance.now();
+let ftAvg=16,lowQ=false,slowT=0;
+function loop(now){
+  let dt=(now-last)/1000;last=now;
+  if(dt>0&&dt<0.25){ftAvg=ftAvg*0.96+dt*1000*0.04; // slow device / heavy scene → lighter drawing
+    if(!lowQ&&ftAvg>27)lowQ=true;else if(lowQ&&ftAvg<19)lowQ=false;
+    // still heavy after the light mode kicked in (big crowd + night + storm on a slow phone): render at a lower resolution
+    if(started&&!document.hidden&&ftAvg>30){slowT+=dt;if(slowT>5&&dprCap>1&&DPR>1){dprCap=Math.max(1,DPR-0.5);slowT=0;ftAvg=22;resize();}}else slowT=Math.max(0,slowT-dt);}
+  if(parts.length>260)parts.splice(0,parts.length-260);
+  if(!(dt>0))dt=0;if(dt>0.05)dt=0.05;
+  try{
+    if(paused){requestAnimationFrame(loop);return;}
+    if(drawing&&drawPend&&now-tapT>170)beginSand(); // press-and-hold also starts the sand
+    if(started){const n=speed>1&&(ants.length>200||lowQ)?2:speed;for(let k=0;k<n;k++)update(dt);}
+    else{T+=dt;ensurePre();for(const p of preAnts){p.o+=dt;p.x=p.bx+Math.cos(p.o*0.7)*14;p.y=p.by+Math.sin(p.o*0.9)*8;p.a=p.o*0.7+Math.PI/2;p.ph+=dt*6;}}
+    draw();
+    updTicker(dt);
+    hudT-=dt;if(hudT<=0){hudT=0.2;hud();}
+  }catch(e){ /* keep running; undo any half-finished drawing state so the next frame looks normal */
+    try{for(let i=0;i<16;i++)ctx.restore(); /* unwind any save() left open by the failed frame (no-op when empty) */
+      ctx.globalAlpha=1;ctx.shadowBlur=0;ctx.lineJoin='miter';ctx.setLineDash&&ctx.setLineDash([]);}catch(e2){}
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
