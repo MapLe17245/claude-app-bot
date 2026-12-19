@@ -175,5 +175,20 @@
   "verdict": null,
   "tweet_id": "2133864912451702948",
   "status": "posted"
+ },
+ {
+  "number": 11,
+  "title": "おみくじ花ひこうき",
+  "description": "おみくじ紙飛行機で荒れ地→田んぼ→町→雪原をすれすれ飛行。花を咲かせろ！",
+  "category": "game",
+  "hours": 6,
+  "post_at": "2026-12-19T19:00:00+09:00",
+  "data_bytes": 136476,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]
