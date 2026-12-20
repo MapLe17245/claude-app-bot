@@ -193,5 +193,20 @@
   "verdict": null,
   "tweet_id": "2134227291760996508",
   "status": "posted"
+ },
+ {
+  "number": 12,
+  "title": "ヒック音階スキー",
+  "description": "しゃっくりの音程で歌うスキーヤー。2連続ヒックに合唱団との歌合戦も！",
+  "category": "game",
+  "hours": 12,
+  "post_at": "2026-12-20T19:00:00+09:00",
+  "data_bytes": 253358,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]
