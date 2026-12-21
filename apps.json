@@ -211,5 +211,20 @@
   "verdict": null,
   "tweet_id": "2134589654901137651",
   "status": "posted"
+ },
+ {
+  "number": 13,
+  "title": "どんぐり振り子開拓団",
+  "description": "揺れる実を放つと着地点に木が生える！空中タップで分裂させて森を広げ、世界樹をめざせ",
+  "category": "game",
+  "hours": 17,
+  "post_at": "2026-12-21T19:00:00+09:00",
+  "data_bytes": 309163,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]
