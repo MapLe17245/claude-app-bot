@@ -1,0 +1,401 @@
+@charset "utf-8";
+/* わたあめ恐竜工房 — 見た目（index.html から分けたもの。画面サイズ別の上書きは必ずいちばん後ろに置く） */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+/* ↑ touch-action：ボタンやずかんを続けて2回タップしたとき、iPhone で画面が拡大されないように（巻くキャンバスは下で none） */
+/* overscroll-behavior：ずかんやカードを上のはしまでスクロールした勢いで、ページが読みこみ直されないように */
+html,body,#zukan,.cardbox,.hbox{overscroll-behavior:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#1c0f2a;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;color:#fff}
+canvas#c{position:fixed;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
+.scr{position:fixed;inset:0;pointer-events:none}
+.hide{display:none!important}
+button{pointer-events:auto;font-family:inherit;border:none;cursor:pointer;color:#4a1d4a;font-weight:bold}
+.big{display:block;width:72%;max-width:300px;margin:10px auto;padding:14px 0;font-size:20px;border-radius:30px;background:linear-gradient(#fff,#ffd3ec);box-shadow:0 4px 0 #c76aa0,0 0 20px rgba(255,180,230,.5)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #c76aa0}
+
+/* ---------- タイトル ---------- */
+#title{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:6vh}
+#title .big{padding:9px 0 8px;line-height:1.25}
+#title .big small{display:block;font-size:12.5px;font-weight:bold;color:#9a3d78;margin-top:2px;letter-spacing:.02em}
+@media (max-height:620px){#title .big{margin:7px auto;padding:7px 0 6px}#title .big small{font-size:11.5px}}
+#title h1{text-align:center;font-size:clamp(30px,9vw,48px);line-height:1.15;color:#fff;text-shadow:0 0 12px #ff8fd0,0 4px 0 #b0508a;margin-bottom:6px}
+#title .sub{text-align:center;font-size:14px;opacity:.85;margin-bottom:14px}
+
+/* ---------- つくる画面 ---------- */
+.topbar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px}
+.sbtn{padding:7px 12px;border-radius:16px;font-size:14px;background:rgba(255,255,255,.85)}
+.meter{flex:1;height:20px;border-radius:11px;background:rgba(0,0,0,.4);overflow:hidden;position:relative;border:2px solid rgba(255,255,255,.5)}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.55) 0 7px,rgba(255,255,255,0) 7px 14px),linear-gradient(90deg,#ff9ed2,#ffd0ea 55%,#fff1a8);width:100%;transition:width .2s}
+.meter span{position:absolute;inset:0;white-space:nowrap;overflow:hidden;font-size:12.5px;line-height:16px;text-align:center;color:#6a2d5a;font-weight:bold;text-shadow:0 0 3px #fff,0 0 3px #fff}
+#help{position:absolute;top:54px;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:left;font-size:16px;line-height:1.55;text-shadow:0 1px 3px #000;opacity:1;background:rgba(24,8,34,.9);border:1px solid rgba(255,230,150,.45);border-radius:14px;padding:6px 14px;transition:opacity .4s;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+#help.mini{font-size:15px;line-height:1.45;padding:4px 14px;opacity:.92;border-color:rgba(255,255,255,.2);text-align:center}
+/* 下の .mini（小さなボタン）の指定がここにも効いて、説明の上から巻きはじめると反応しなかった。指は下のキャンバスへ通す */
+#help,#help.mini{pointer-events:none;margin-top:0}
+#help.mini b{color:#ffe79a}
+/* 形の予感：ふ化ボタンの上（下の操作欄のすぐ上）に大きく出す */
+#omen{position:absolute;bottom:calc(100% - 7px);left:0;right:0;margin:0 auto;width:max-content;max-width:94%;text-align:center;font-size:14px;line-height:1.35;color:#ffe79a;text-shadow:0 1px 3px #000;background:rgba(34,13,48,.97);border:1.5px solid rgba(255,208,64,.6);border-radius:16px;padding:4px 14px 5px;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#omen .otx{display:block;text-align:center;min-width:0}
+#omen:empty{display:none}
+/* 「うまれそう」の見出し・名前・★を1行に（途中で折り返さない。はみ出すときは JS の omenFit が名前の文字を縮める） */
+#omen .oln{display:flex;align-items:center;gap:8px;width:max-content;margin:0 auto}
+#omen .on{flex:none;white-space:nowrap;font-size:13px;color:#ffd9f0;font-weight:bold}
+#omen .onl{flex:none;white-space:nowrap;font-size:clamp(18px,5.6vw,24px);line-height:1.25}
+/* 札が出ている間は、操作欄の上の細い線を消す（札の下に線がはみ出さない） */
+.bottom:has(#omen:not(:empty))::before{display:none}
+#omen .onm{font-size:1em;font-weight:bold;color:#fff;letter-spacing:.02em;text-shadow:0 2px 0 rgba(90,30,90,.9),0 0 10px rgba(255,180,230,.45)}
+#omen .rare{font-size:.82em;color:#ffd040;letter-spacing:-.05em;margin-left:4px}
+#omen .onx{display:block;font-size:13px;color:#ffe79a}
+@media (max-width:340px){#omen{padding:3px 10px 4px}#omen .oln{gap:5px}#omen .on{font-size:12px;letter-spacing:-.3px}#omen .onl{font-size:18px}}
+#omen.bump{animation:bump .5s}
+#omen.nw{border-color:#ff9ad5;animation:omenNw 1.4s ease-in-out infinite}
+#omen.nw.bump{animation:bump .5s,omenNw 1.4s ease-in-out .5s infinite}
+#omen.nw .onm{color:#ffd0ee}
+@keyframes omenNw{0%,100%{box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 0 rgba(255,120,200,0)}50%{box-shadow:0 2px 10px rgba(0,0,0,.45),0 0 16px rgba(255,120,200,.75)}}
+@keyframes ivIn{0%{transform:scale(.86) rotate(-3deg);opacity:0}70%{transform:scale(1.03) rotate(1deg);opacity:1}100%{transform:none;opacity:1}}
+@keyframes bump{0%{transform:scale(1)}30%{transform:scale(1.25)}100%{transform:scale(1)}}
+.rare{color:#ffb000;letter-spacing:1px}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:16px 8px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:13px;background:linear-gradient(rgba(20,8,30,0),rgba(20,8,30,.82) 18px);border-top:0}
+.bottom::before{content:'';position:absolute;left:8%;right:8%;top:12px;height:2px;border-radius:2px;background:rgba(255,220,240,.18)}
+.flavors{display:flex;gap:8px;justify-content:center;max-width:100%}
+/* タップの的は44px以上（誤タップを減らす） */
+.fl{width:clamp(44px,12vw,52px);height:clamp(44px,12vw,52px);flex:0 1 auto;min-width:0;border-radius:50%;font-size:clamp(10.5px,3.2vw,13px);text-shadow:0 0 3px rgba(255,255,255,.9);border:3px solid rgba(255,255,255,.4);color:#4a2040;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;white-space:nowrap;letter-spacing:-.5px;position:relative}
+.fl.on{border-color:#fff;transform:scale(1.15);box-shadow:0 0 14px #fff}
+.fl.lock{width:auto;min-width:min(56px,14vw);border-radius:16px;background:#4a2f5c!important;color:#fff;border:2px dashed rgba(255,231,154,.75);font-size:14px;align-items:center;padding:0 3px;flex-direction:column;justify-content:center;gap:0}
+.fl.lock .lk{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:12px;line-height:1;filter:drop-shadow(0 0 2px #000)}
+.fl.lock small{font-size:14px;line-height:1.1;letter-spacing:-1px;font-weight:bold;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+.fl.lock small em{display:block;font-style:normal;font-size:14px;color:#ffe066;letter-spacing:-.5px}
+.fl.lock{background:#5c3a74!important;padding:0 6px}
+@media (max-width:340px){.flavors:has(.fl.lock) .fl:not(.lock){width:40px;height:40px}.fl.lock{padding:0 3px}}
+@media (max-width:340px){.flavors:has(.fl:nth-child(7)) .fl:not(.lock){width:40px;height:40px}}
+@media (max-width:360px){.bottom{padding-left:4px;padding-right:4px}.flavors{gap:4px}#help{font-size:14px;padding:5px 10px}#help.mini{font-size:13.5px}}
+.fl.alt{border-color:#e0c0ff;box-shadow:0 0 12px #c8a0ff}
+.fl.alt.on{border-color:#fff;box-shadow:0 0 16px #fff,0 0 6px #c8a0ff}
+.fl.alt::before{content:'🔁';position:absolute;top:-8px;left:-6px;font-size:13px;filter:drop-shadow(0 0 2px #000);animation:altSpin 1.6s linear infinite}
+@keyframes altSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.fl.secret::after{content:'★';position:absolute;top:-6px;right:-4px;font-size:12px;color:#ffd040;text-shadow:0 0 4px #000}
+
+/* ---------- お知らせ・称号 ---------- */
+#toast{position:fixed;left:0;right:0;margin:0 auto;top:30%;background:rgba(255,250,253,.96);color:#4a1d4a;font-weight:bold;font-size:15px;padding:10px 18px;border-radius:18px;box-shadow:0 0 24px rgba(255,200,120,.7);text-align:center;pointer-events:none;opacity:0;transition:opacity .3s;width:max-content;max-width:min(88vw,460px);box-sizing:border-box;line-height:1.5;z-index:9}
+#toast b{display:inline-block}
+#toast.on{opacity:1;animation:bump .5s}
+/* つくる画面のお知らせは、タップで消せる */
+#toast.tap.on{pointer-events:auto;cursor:pointer}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-width:520px;margin:0 auto 14px}
+.bd{background:rgba(255,255,255,.08);border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;line-height:1.3;border:1px solid rgba(255,255,255,.15)}
+.bd i{display:block;font-style:normal;font-size:22px}
+.bd.off{opacity:.35;filter:grayscale(1)}
+.bd.now{border:2px solid #ffd040;box-shadow:0 0 10px rgba(255,208,64,.5)}
+.news{margin:6px 0 0;padding:6px 8px;border-radius:12px;font-size:13px;font-weight:bold;background:linear-gradient(90deg,#d8f4ff,#ffe0f2);color:#5a2a6a;text-align:center;line-height:1.5}
+
+/* ---------- ふ化ボタン・道具 ---------- */
+.hrow{display:flex;align-items:center;justify-content:center;gap:12px;max-width:100%}
+@media (max-width:360px){.hrow{gap:8px}}
+.side{width:68px;height:50px;border-radius:16px;font-size:20px;line-height:1.05;color:#3a1040;background:linear-gradient(#fff,#f4dcf2);box-shadow:0 3px 0 #9a6a90;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;flex:none}
+.side small{font-size:12px;letter-spacing:-.6px;white-space:nowrap;margin-top:1px}
+.side:active{transform:translateY(2px);box-shadow:0 1px 0 #9a6a90}
+.side.on{background:linear-gradient(#e6f8ff,#8fdcff);box-shadow:0 3px 0 #3a8ab0,0 0 14px #9fe0ff}
+.side.warn{background:linear-gradient(#fff0d0,#ffb38a);animation:fl .35s infinite alternate}
+/* まだ巻いていない（もどせるものがない）間の「まきもどす」は、となりの押せないふ化ボタンと同じ「待っている席」に。
+   白いボタンを半分すけさせていたときは、灰色の地にこい文字で、読みにくく、こわれたボタンに見えた */
+.side.empty:not(.pulse):not(.warn){background:#3f1f54;color:#e6d3f0;box-shadow:inset 0 0 0 1.5px rgba(255,226,140,.35)}
+/* 新しく使えるようになった直後の数秒だけ、うすい輪で知らせる（「ふ化！」より目立たせない） */
+.side.pulse{animation:sidePulse .9s ease-in-out infinite}
+.side.pulse:not(.on):not(.warn){background:linear-gradient(#fffdf0,#ffe79a)}
+@keyframes sidePulse{0%,100%{box-shadow:0 3px 0 #9a6a90,0 0 0 0 rgba(255,231,154,.1)}50%{box-shadow:0 3px 0 #9a6a90,0 0 0 4px rgba(255,231,154,.65)}}
+/* 押せるときの「ふ化！」は、下の操作欄でいちばん明るく光る */
+#hatchBtn:not(:disabled){box-shadow:0 4px 0 #b86a10,0 0 0 3px rgba(255,244,190,.55),0 0 22px rgba(255,200,64,.7)}
+#hatchBtn{max-width:calc(100vw - 168px);min-height:62px;line-height:1.15;flex:0 1 auto;padding:12px clamp(22px,8vw,44px);font-size:22px;border-radius:30px;background:linear-gradient(#fff6a8,#ffb340);box-shadow:0 4px 0 #b86a10}
+/* 巻く前のふ化ボタン：灰色の「こわれたボタン」ではなく、点線の「待っている席」に見せる（巻くと黄色く光って押せる） */
+/* 地はこい紫の一色・文字は白（すけた地にクリーム色の文字は読みにくかった） */
+#hatchBtn:disabled{padding-top:6px;padding-bottom:6px;opacity:1;filter:none;color:#fff;background:#4b2362;border:2px dashed rgba(255,226,140,.8);box-shadow:none;outline:none;cursor:not-allowed;animation:hbIdle 2.4s ease-in-out infinite;transform:none;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+#hatchBtn:disabled::after{content:'🔒 まず巻いてね';display:block;font-size:clamp(14px,4.3vw,16px);font-weight:bold;color:#fff;margin-top:2px;white-space:nowrap}
+/* 少し巻いたあと：言葉をかえ、押せるようになるまでの進みを、ボタンの下のはしの細いバーで見せる（--p は updSugar で入れる）
+   ボタン全体を左からぬっていたときは、途中で塗りが切れたボタンに見えた */
+#hatchBtn.more:disabled{padding-top:3px;padding-bottom:9px;background:linear-gradient(90deg,#ffc454 var(--p,0%),rgba(255,255,255,.28) var(--p,0%)) left 24px bottom 4px/calc(100% - 48px) 4px no-repeat,#4b2362}
+#hatchBtn.more:disabled::after{content:'もっと巻いてね'}
+@keyframes hbIdle{0%,100%{border-color:rgba(255,226,140,.45)}50%{border-color:rgba(255,226,140,.95)}}
+/* 無効の間はタップを下のキャンバスに通し、そこで「まずは巻いてね」と知らせる（nopeHatch） */
+#hatchBtn:disabled{pointer-events:none}
+/* はじめの3びき：押せるようになったら「いつ押せばいいか」を一言そえる（待っている席と同じ高さ） */
+#hatchBtn.tip:not(:disabled){padding-top:5px;padding-bottom:5px}
+#hatchBtn.tip:not(:disabled)::after{content:'この形で うまれる';display:block;font-size:12.5px;font-weight:bold;color:#8a4a08;margin-top:1px;white-space:nowrap}
+#hatchBtn.nope{animation:hbNope .45s ease-in-out}
+@keyframes hbNope{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+#hatchBtn.ready{animation:hbReady .9s ease-out}
+/* 半透明の黄色い太い輪は、暗い地の上で茶色いかたまりに見え、となりの「まきもどす」にもかぶった。ふちの細い線とぼかした光だけにする */
+@keyframes hbReady{0%{transform:scale(.88);box-shadow:0 4px 0 #b86a10,0 0 0 3px rgba(255,244,190,.55),0 0 6px rgba(255,210,90,.4)}40%{transform:scale(1.08);box-shadow:0 4px 0 #b86a10,0 0 0 3px #fffbe0,0 0 34px rgba(255,210,90,1)}100%{transform:scale(1);box-shadow:0 4px 0 #b86a10,0 0 0 3px rgba(255,244,190,.55),0 0 22px rgba(255,200,64,.7)}}
+@keyframes hbWait{0%,100%{outline-color:rgba(255,231,154,.25)}50%{outline-color:rgba(255,231,154,.85)}}
+#hatchBtn.flash{animation:fl .5s infinite alternate}
+@keyframes fl{from{transform:scale(1)}to{transform:scale(1.12);box-shadow:0 0 30px #ffd040}}
+
+/* ---------- 誕生カード ---------- */
+#card{display:flex;align-items:flex-end;justify-content:center}
+.cardbox{pointer-events:auto;width:94%;max-width:420px;margin-bottom:12px;max-height:calc(100% - 24px);overflow-y:auto;background:rgba(255,250,253,.96);color:#4a1d4a;border-radius:22px;padding:14px 16px 10px;box-shadow:0 0 30px rgba(255,170,220,.6);animation:up .4s ease-out;position:relative}
+@keyframes up{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.cardbox .new{position:absolute;right:12px;top:9px;z-index:1;background:#ff4f9a;color:#fff;padding:3px 11px;border-radius:12px;font-size:13px;font-weight:bold;box-shadow:0 2px 0 #b8306a;animation:newPop .5s ease-in-out infinite alternate}
+@keyframes newPop{from{transform:rotate(4deg) scale(1)}to{transform:rotate(4deg) scale(1.08)}}
+.cardbox .sp{font-size:13px;color:#a0508a}
+/* 新種の札が出るときは、右上をあけておく（幅320で「✨キラキラ個体」の札と重ならないように） */
+.cardbox .new+.sp{padding-right:114px}
+.cardbox .nm{font-size:24px;font-weight:bold;margin:2px 0 6px}
+.cardbox .st{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:14px}
+.cardbox .cup,.cardbox .cdone{display:inline-block;min-width:1.6em;text-align:left;font-variant-numeric:tabular-nums}
+.cardbox .cup{color:#b0306a}
+.cardbox .cdone{animation:bump .4s}
+.rstar{display:inline-block;animation:starIn .4s ease-out}
+@keyframes starIn{0%{transform:scale(2.4) rotate(-40deg);opacity:0;filter:drop-shadow(0 0 6px #ffd040)}60%{transform:scale(.85) rotate(8deg);opacity:1}100%{transform:none}}
+.cardbox .say{margin:8px 0;padding:8px;background:#ffe8f4;border-radius:12px;font-size:15px}
+.cardbox .desc{font-size:13px;color:#6a3a60;margin-top:4px}
+.row{display:flex;gap:6px}
+.row button{flex:1;padding:11px 0;border-radius:16px;font-size:15px;background:linear-gradient(#fff,#ffd3ec);box-shadow:0 3px 0 #c76aa0}
+
+/* ---------- 洞窟 ---------- */
+#caveHud .sbtn{padding:7px 8px;white-space:nowrap;min-height:44px;min-width:42px}#caveHud .topbar{gap:5px;padding:8px 8px}
+#caveHud .sbtn.lb{padding:3px 6px 2px;line-height:1.1;font-size:17px;min-width:42px}
+#caveHud .sbtn.lb small{display:block;font-size:12px;font-weight:bold;color:#5a2a50;letter-spacing:-.5px;margin-top:1px}
+@media (max-width:360px){#caveHud .sbtn{padding:7px 5px;font-size:13px;min-width:38px}#caveHud .sbtn.lb{padding:3px 3px 2px;font-size:15px;min-width:36px}#caveHud .topbar{gap:3px;padding:8px 4px}}
+#caveMsg{position:absolute;top:62px;left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100% - 16px);box-sizing:border-box;text-align:center;font-size:15px;font-weight:bold;text-shadow:0 1px 3px #000;line-height:1.5;background:rgba(30,10,40,.88);border-radius:16px;padding:6px 14px;border:1px solid rgba(255,230,150,.45)}
+/* 幅320などで折り返すとき、「う」1文字だけ次の行に落ちないように */
+#caveMsg,#toast{text-wrap:balance}
+#caveMsg.tipnew{animation:bump .6s}
+@keyframes tipGlow{0%,100%{box-shadow:0 0 0 2px #ffd040,0 0 4px rgba(255,208,64,.4);transform:scale(1)}50%{box-shadow:0 0 0 3px #ffd040,0 0 12px rgba(255,208,64,.85);transform:scale(1.02)}}
+#caveHud .sbtn.tipGlow{animation:tipGlow 1.1s ease-in-out infinite;background:#fff3c4}
+#caveMsg small{display:block;font-size:12.5px;font-weight:normal;opacity:.85}
+#cHelp{background:#ffe79a}
+#caveHelp{pointer-events:auto;background:rgba(20,8,30,.9);display:flex;align-items:center;justify-content:center;z-index:5}
+.hbox{width:92%;max-width:400px;max-height:94%;overflow-y:auto;background:rgba(255,250,253,.97);color:#4a1d4a;border-radius:22px;padding:16px 16px 12px;box-shadow:0 0 30px rgba(255,170,220,.5);animation:up .3s ease-out}
+.hbox h3{text-align:center;margin-bottom:8px;font-size:18px}
+.hbox li{list-style:none;font-size:14px;line-height:1.45;padding:5px 2px;border-bottom:1px dashed #e8c8dc}
+.hbox li b{color:#b0306a}
+.hbox .big{margin:12px auto 2px;padding:10px 0;font-size:17px}
+/* あそび発見リスト */
+#hProg{margin:0 2px 6px}
+#hProg .hpt{font-size:14px;font-weight:bold;text-align:center;color:#6a2a6a}
+#hProg .hpt b{color:#e0407a;font-size:17px}
+#hProg .hnew{color:#fff;background:#ff6a9a;border-radius:10px;padding:1px 7px;font-size:12px;animation:hpop .6s ease-out}
+#hProg .hpb{height:9px;border-radius:5px;background:#f0dcea;overflow:hidden;margin-top:4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+#hProg .hpb i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ff9ac6,#ffd86a,#8ee8c0);transition:width .6s ease-out}
+.hbox li .htag{display:inline-block;font-size:12px;font-weight:bold;border-radius:8px;padding:0 6px;margin-right:5px;vertical-align:1px;line-height:1.6}
+.hbox li.htodo .htag{background:#ffe79a;color:#7a4a00}
+.hbox li.hdone{opacity:.62}
+.hbox li.hsec{font-weight:bold;font-size:15px;color:#6a2a6a;border-bottom:2px solid #f0c8e0;padding:8px 2px 4px}
+.hbox li.htg{margin-top:8px;cursor:pointer;background:#f6e6f0;border:0;border-radius:10px;padding:8px 10px;text-align:center}
+.hbox li.htg small{display:block;font-size:12px;font-weight:normal;color:#9a6a9a}
+#hList:not(.open) li.hlater{display:none}
+#hList li.hsecret{display:none}
+.hbox li.hlock{text-align:center;color:#8a6a8a;background:#f3eaf2;border-radius:10px;border:0;margin-top:6px}
+.hbox li.hlock b{color:#7a4a7a}
+.hbox li.hlock small{font-size:12px}
+.hbox li.hdone .htag{background:#d8f4e4;color:#1f7a4a}
+.hbox li.hfresh{opacity:1;background:linear-gradient(90deg,rgba(255,230,150,.55),rgba(255,230,150,0));border-radius:8px;animation:hpop .7s ease-out}
+.hbox li.hfresh .htag{background:#ff6a9a;color:#fff}
+@keyframes hpop{0%{transform:scale(.92)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+.next{display:flex;gap:8px;margin-top:10px}
+.next button{flex:1;padding:14px 4px;font-size:17px;border-radius:18px;line-height:1.25}
+.next .nb1{background:linear-gradient(#fff6a8,#ffb340);box-shadow:0 4px 0 #b86a10}
+.next .nb2{background:linear-gradient(#fff,#ffc4e6);box-shadow:0 4px 0 #c76aa0}
+.next button:active{transform:translateY(3px);box-shadow:none}
+.next small{display:block;font-size:12.5px;font-weight:bold;opacity:.75;margin-top:2px}
+.pulse{animation:fl .6s infinite alternate}
+
+/* ---------- ずかん ---------- */
+#zukan{pointer-events:auto;background:rgba(25,10,35,.96);overflow-y:auto;padding:12px 10px 30px}
+#zukan h2{text-align:center;margin:4px 0 4px;clear:both;font-size:clamp(19px,5.6vw,24px);line-height:1.3}
+#zukan .cnt{text-align:center;font-size:13px;opacity:.85;margin-bottom:10px}
+.zbar{position:relative;max-width:420px;height:22px;margin:-4px auto 12px;border-radius:12px;background:rgba(0,0,0,.4);border:2px solid rgba(255,231,154,.55);overflow:hidden}
+.zbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffb0d8,#ffe79a,#a8e8ff);border-radius:10px;animation:zbIn .9s ease-out}
+.zbar span{position:absolute;inset:0;text-align:center;font-size:12.5px;line-height:18px;font-weight:bold;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;white-space:nowrap}
+@keyframes zbIn{from{width:0}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-width:520px;margin:0 auto}
+.zc{background:rgba(255,255,255,.08);border-radius:14px;padding:6px;text-align:center;border:1px solid rgba(255,255,255,.15)}
+.zc canvas{width:100%;height:auto;display:block}
+.zc b{display:block;font-size:13px}
+.zc small{display:block;font-size:12px;opacity:.85;line-height:1.35;margin-top:2px}
+.zc.lock{opacity:.75;cursor:pointer}
+.zc.lock:active{transform:scale(.97)}
+#zClose{position:sticky;top:0;float:right;z-index:2}
+
+/* ---------- 注文 ---------- */
+.order{min-height:44px;background:rgba(30,10,40,.85);color:#fff;font-size:13px;padding:5px 12px;border-radius:14px;border:1px dashed rgba(255,230,150,.8);max-width:96%;font-weight:normal;line-height:1.4;white-space:normal;text-align:center}
+.order.sh{border-style:solid;border-color:#ffd040;background:rgba(60,40,10,.85)}
+.order .nw{white-space:nowrap}
+.order .oh{display:block;white-space:nowrap;font-size:12.5px;color:#ffe9c4;overflow:hidden;text-overflow:clip}
+.order .rf{display:inline-block;margin-left:6px;padding:0 7px;border-radius:8px;background:rgba(255,255,255,.22);font-size:12.5px}
+.order b{color:#ffe79a}
+.order.got{animation:bump .6s}
+#ordTip{position:absolute;bottom:calc(100% - 2px);left:0;right:0;margin:0 auto;width:max-content;max-width:92%;z-index:3;text-align:center;font-size:14px;line-height:1.5;color:#4a1d4a;background:rgba(255,250,253,.97);border-radius:14px;padding:7px 14px;box-shadow:0 3px 12px rgba(0,0,0,.45);animation:bump .5s;cursor:pointer}
+#ordTip b{color:#c0307a}
+#ordTip span{font-size:12.5px;color:#7a4a7a}
+#ordTip::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top:10px solid rgba(255,250,253,.97)}
+#ordTip.hide{display:none}
+/* 味ボタンのはじめての案内（2ひき目から・1回だけ）：ふきだし＋えらべる味がゆっくり光る */
+#flTip{position:absolute;bottom:calc(100% - 2px);left:0;right:0;margin:0 auto;width:max-content;max-width:92%;z-index:3;text-align:center;font-size:14.5px;line-height:1.5;color:#4a1d4a;background:rgba(255,250,253,.97);border-radius:14px;padding:7px 14px;box-shadow:0 3px 12px rgba(0,0,0,.45);animation:bump .5s;cursor:pointer}
+#flTip b{color:#c0307a}
+#flTip span{font-size:13px;color:#7a4a7a}
+#flTip::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top:10px solid rgba(255,250,253,.97)}
+#flTip.hide{display:none}
+.flavors.hint .fl[data-i]:not(.on){animation:flHint 1.1s ease-in-out infinite}
+@keyframes flHint{0%,100%{box-shadow:0 0 0 2px rgba(255,231,154,.5);transform:scale(1)}50%{box-shadow:0 0 0 3px #ffe79a,0 0 14px rgba(255,231,154,.9);transform:scale(1.1)}}
+/* 注文帯と味ボタン・ふ化ボタンの間を少し広げる（下の操作欄が詰まって見えないように） */
+.order{margin-bottom:9px}
+.hrow{margin-top:7px}
+/* 「うまれそう」の札と味ボタンの間、ふ化ボタンと画面の下のはしの間もあける */
+.bottom{padding-top:22px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+/* 背の低い画面では、わたあめの場所を残すため間を元にもどす */
+@media (max-height:700px){.bottom{padding-top:16px;padding-bottom:max(14px,env(safe-area-inset-bottom))}.order{margin-bottom:4px}.hrow{margin-top:3px}}
+.order.slim{padding:3px 10px;font-size:12.5px;opacity:.88}
+.order.slim .oh{display:none}
+.order.slim .rf{font-size:12px}
+/* 巻きはじめたら（「うまれそう…」札が出たら）注文帯はしまい、札の中の1行にまとめる */
+.order.tuck{display:none!important}
+/* 巻きはじめてから「うまれそう…」の札が出るまで：帯は見えなくするが、場所はあけておく（途中でボタンが動かない） */
+.order.ghost{visibility:hidden}
+.bottom:has(.order.ghost)::before{display:none}
+/* 巻いている間の注文：画面の上（ざらめメーターの下）の小さな札。形が合うと緑に光る */
+#ordTop{position:absolute;top:58px;left:0;right:0;margin:0 auto;width:max-content;max-width:94%;text-align:center;font-size:14px;line-height:1.4;color:#fff;background:rgba(30,10,42,.88);border:1px dashed rgba(255,230,150,.7);border-radius:13px;padding:4px 12px;pointer-events:none}
+#ordTop{text-wrap:balance}
+#ordTop b{color:#ffe79a}
+#ordTop.ok{background:rgba(14,58,42,.94);border:2px solid #7dffb0;box-shadow:0 0 16px rgba(125,255,176,.5);animation:bump .5s}
+#ordTop.ok b{color:#9dffc4}
+@media (max-width:360px){#ordTop{font-size:12.5px;padding:4px 8px}}
+.ordres{margin:6px 0 0;padding:6px 8px;border-radius:12px;font-size:13px;font-weight:bold;text-align:center}
+.ordres.ok{background:linear-gradient(90deg,#fff3a0,#ffd0ec);color:#8a3a00}
+.ordres.ng{background:#f0e6f0;color:#5e3f5a;font-weight:normal;line-height:1.5}
+.cardbox .desc.nextord{margin-top:6px;color:#8a3a70;font-weight:bold;line-height:1.5}
+/* 通し番号と、住人の中での大きさの順位（1行の小さな帯） */
+.cardbox .desc.krank{display:block;margin:6px 0 0;padding:3px 8px;border-radius:10px;background:#fff4dc;color:#7a4a20;text-align:center;line-height:1.45}
+.cardbox .desc.krank span,.cardbox .desc.krank b{display:inline-block}
+.cardbox .desc.krank.kwin{animation:kwin .7s ease-out;background:linear-gradient(90deg,#fff3a0,#ffd0ec)}
+@keyframes kwin{0%{transform:scale(1)}30%{transform:scale(1.08);box-shadow:0 0 16px rgba(255,200,60,.9)}100%{transform:scale(1);box-shadow:none}}
+.zc.found{cursor:pointer;pointer-events:auto}
+.zc.found:active{transform:scale(.97)}
+.zc .more{display:block;font-size:12px;color:#ffe79a;margin-top:3px}
+.zc.best{border:2px solid #ffd040;box-shadow:0 0 12px rgba(255,208,64,.5)}
+
+/* ---------- 名前えらび・その他 ---------- */
+.rn{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.rn button{pointer-events:auto;padding:6px 9px;border-radius:12px;font-size:13px;background:#fff;box-shadow:0 2px 0 #c76aa0}
+.rn button.re{background:#ffe9a8}
+.rn.rnh{align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:12px;font-weight:bold}
+.rn.rnh button.re{padding:4px 8px;font-size:12px}
+.rn.rng{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.rn.rng button{padding:6px 4px;font-size:13px;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.mini{pointer-events:auto;padding:5px 11px;border-radius:12px;font-size:13px;background:#ffe9f5;margin-top:4px;box-shadow:0 2px 0 #c76aa0}
+.shinytag{display:inline-block;background:linear-gradient(90deg,#fff3a0,#ffd0f0,#c8f0ff);color:#8a4a00;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:bold;margin-left:4px}
+#photoCap{position:fixed;left:0;right:0;bottom:14px;text-align:center;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;opacity:.8}
+#chal{display:block;margin:0 auto 6px;max-width:92%;padding:8px 16px;border-radius:16px;font-size:14px;line-height:1.45;font-weight:normal;color:#fff;background:linear-gradient(180deg,rgba(90,40,90,.88),rgba(40,14,52,.88));border:2px solid rgba(255,215,110,.9);box-shadow:0 0 14px rgba(255,210,110,.35);animation:chal 2.4s ease-in-out infinite}
+#chal b{color:#ffe79a}
+#chal .chW{display:inline-block;margin-left:4px;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:bold;color:#2a1030;background:#ffe79a;white-space:nowrap;vertical-align:1px}
+#chal:active{transform:scale(.97)}
+/* はじめての人：「つくる」1つだけを大きく光らせる */
+#title .big.solo{font-size:24px;padding:14px 0 12px;margin-bottom:12px;animation:solo 1.8s ease-in-out infinite}
+/* はじめての人：「つくる」の下に、このあと何が起きるかの小さな予告（下の空きを埋める） */
+/* 「つくる」が主役なので、流れの予告は小さく控えめに（説明文の段はなくした） */
+/* 文字は小さく薄いと読めないので、15px・はっきりした白に（控えめなのは枠の色だけ） */
+#tFirst{margin:0 auto;width:max-content;max-width:94%;text-align:center;color:#fff;padding:6px 10px 5px;pointer-events:none}/* 枠と背景は付けない（ボタンに見えた） */
+#tFirst .tfRow{display:flex;justify-content:center;align-items:center;gap:4px;font-size:15px;font-weight:bold}
+#tFirst .tfStep{display:flex;flex-direction:column;align-items:center;min-width:46px;color:#fff;white-space:nowrap}
+@media (max-width:340px){#tFirst{padding:5px 6px 4px}#tFirst .tfRow{gap:2px;font-size:14px}}
+#tFirst .tfStep:nth-child(7) i{animation-delay:1.8s}
+#tFirst .tfStep i{font-style:normal;font-size:22px;line-height:1.2;animation:tfb 2.4s ease-in-out infinite}
+#tFirst .tfStep:nth-child(3) i{animation-delay:.6s}
+#tFirst .tfStep:nth-child(5) i{animation-delay:1.2s}
+#tFirst b{color:#ffb0dc;font-size:16px;margin-top:-14px}
+#tFirst .tfTx{font-size:12.5px;margin-top:4px;opacity:.85;line-height:1.4}
+/* 文の切れ目でだけ折り返す（「よ」1文字だけ次の行に落ちないように） */
+#tFirst .tfTx span{display:inline-block;white-space:nowrap}
+@keyframes tfb{0%,70%,100%{transform:translateY(0)}35%{transform:translateY(-5px)}}
+@media (max-height:620px){#tFirst .tfTx{display:none}#tFirst{padding:5px 8px}}
+@keyframes solo{0%,100%{box-shadow:0 4px 0 #c76aa0,0 0 14px rgba(255,180,230,.45)}50%{box-shadow:0 4px 0 #c76aa0,0 0 30px rgba(255,200,240,.95)}}
+@keyframes chal{0%,100%{box-shadow:0 0 6px rgba(255,215,110,.25)}50%{box-shadow:0 0 18px rgba(255,215,110,.7)}}
+.zdesc{text-align:center;font-size:13px;opacity:.9;margin:0 auto 10px;max-width:420px;line-height:1.5}
+
+/* 誕生カード：称号や解放のお知らせで長くなっても、上の恐竜が隠れないよう画面の7割ほどまで。
+   はみ出す分はカードの中でスクロールし、「もう1ぴき作ろう」「どうくつ」はいつも下に見えている */
+.cardbox{max-height:72%}
+.next{position:sticky;bottom:0;z-index:2;padding:5px 0 7px;background:#fffafd}
+
+/* 小さなボタンの、指で押せる高さをかくほする（28〜32pxしかなく、押しにくかった） */
+#makeHud .topbar{padding:5px 10px}
+#makeHud .sbtn{min-height:42px;min-width:44px}
+#zClose{min-height:44px;padding:7px 14px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#kZ,#kImg{padding:10px 12px}
+#kRen{padding:8px 11px;margin-top:0;vertical-align:middle}
+.zc .mini{padding:9px 12px}
+.rn.rng button{min-height:38px}
+/* まだ見つけていない種のヒントが、うすくて読みにくかった */
+.zc.lock{opacity:.92}
+
+/* ↓ 画面サイズ別の上書きは、通常のルールより後ろに置く（前にあると打ち消されて効かない） */
+/* 低い画面：カードを少しつめて、上の恐竜が見える場所を広げる */
+@media (max-height:680px){
+ .cardbox{padding:10px 12px 8px;margin-bottom:8px}
+ .cardbox .nm{font-size:21px;margin:0 0 4px}
+ .cardbox .new{top:5px;font-size:12px;padding:2px 9px}
+ .cardbox .say{margin:5px 0;padding:5px 8px;font-size:13px}
+ /* カードは画面の7割まで。長いときは中だけスクロールし、「もう1ぴき作ろう」はいつも下に見えている */
+ .cardbox{max-height:70%}
+ .next{margin-top:6px;position:sticky;bottom:0;z-index:2;padding:5px 0 6px;background:#fffafd}
+ .next button{padding:9px 4px;font-size:15px}
+}
+/* 幅360px以下：誕生カードの名前と大ボタンが3行に折れないよう少しつめる */
+@media (max-width:360px){
+ .cardbox{padding-left:12px;padding-right:12px}
+ .cardbox .nm{font-size:21px}
+ .next{gap:6px}
+ .next button{font-size:15.5px;padding-left:2px;padding-right:2px}
+ .next small{font-size:12px}
+}
+/* 誕生カード：スクロール中、固定した大ボタンの下のすき間から、うしろの文字がのぞかないように */
+.next{box-shadow:0 10px 0 #fffafd}
+/* 小さなボタンの文字は、ボタンの中で2行に折れない */
+#kZ,#kImg,#kRen,.rn.rnh button.re,#makeHud .sbtn,#zClose{white-space:nowrap}
+.rn.rnh button.re{min-height:36px}
+@media (max-width:340px){#kZ,#kImg{padding-left:8px;padding-right:8px}.rn.rnh{gap:4px}.rn.rnh button.re{padding-left:6px;padding-right:6px}}
+/* 幅340px以下：ふ化ボタンの中の1行（まず巻いてね／この形で うまれる）が、ボタンからはみ出さないように */
+@media (max-width:340px){#hatchBtn{padding-left:14px;padding-right:14px}}
+/* 「ざらめ切れ！ふ化！」は「！」のうしろでだけ折る（「…ふ／化！」と途中で折れないように） */
+#hatchBtn{word-break:keep-all}
+@media (max-width:360px){#hatchBtn{font-size:20px}}
+/* 背の低い画面（アプリ内ブラウザなど）のタイトル：「どうくつ」「ずかん」を横に並べ、説明1行をはぶく。
+   縦に積んだままだと文字の段が画面の上まで届き、恐竜が豆粒になったり、題名の文字に重なったりした */
+@media (max-height:760px){
+ #title{padding-bottom:4vh}
+ #tSub{display:none}
+ #title .trow{display:flex;justify-content:center;gap:10px;width:86%;max-width:380px;margin:0 auto}
+ #title .trow .big{flex:1 1 0;min-width:0;width:auto;max-width:none;margin:6px 0;padding:8px 2px 7px;font-size:17px;white-space:nowrap}
+ #title .trow .big small{font-size:12px;letter-spacing:-.02em}
+ #title .trow .lg{display:none}
+}
+/* スマホを横にしたとき：題名を1行にし、記録の段をはぶく */
+@media (max-height:460px){
+ #title h1 br{display:none}
+ #tStat{display:none!important}
+}
+/* PCの横長画面：まん中のボタンを大きく */
+@media (min-width:820px) and (min-height:600px){
+ #title .big{max-width:400px;font-size:25px;padding:12px 0 11px}
+ #title .big small{font-size:15px}
+ #title .sub{font-size:16px}
+ #tFirst .tfRow{font-size:17px;gap:8px}
+ .flavors{gap:10px}
+ .fl{width:64px;height:64px;font-size:13px;padding-bottom:7px}
+ .fl.lock{min-width:74px;height:64px}
+ .fl.lock small{font-size:16px}
+ #hatchBtn{font-size:28px;padding:14px 60px}
+ #hatchBtn:disabled::after{font-size:20px}
+ .side{width:72px;height:60px;font-size:24px}
+ .side small{font-size:12px}
+ .order{font-size:15px}
+ .order .oh{font-size:14px}
+ .cardbox{max-width:500px;padding:18px 22px 14px}
+ .cardbox .nm{font-size:28px}
+ .cardbox .st{font-size:15px}
+ .cardbox .say{font-size:16px}
+ .cardbox .desc{font-size:14px}
+ .next button{padding:16px 4px;font-size:20px}
+ .next small{font-size:13px}
+ /* ざらめメーターが横いっぱいに伸びて間のびしないように、まん中に収める */
+ #makeHud .topbar{justify-content:space-between}
+ #makeHud .meter{flex:0 1 460px;height:26px;border-radius:14px}
+ #makeHud .meter span{font-size:15px;line-height:22px}
+}

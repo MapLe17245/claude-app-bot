@@ -1,0 +1,2103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>わたあめ恐竜工房</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="title" class="scr">
+  <h1>わたあめ<br>恐竜工房</h1>
+  <div class="sub" id="tSub">ぐるぐる巻いた形が、そのまま恐竜になる。</div>
+  <div class="sub" id="tStat" style="font-size:14px;color:#ffe79a;margin-top:-8px;font-weight:bold;line-height:1.5;text-shadow:0 1px 3px #000;opacity:1"></div>
+  <button id="chal" class="hide"></button>
+  <button class="big" id="bMake">🍭 つくる<small>指でぐるぐる巻いて、恐竜をうむ</small></button>
+  <div class="trow">
+  <button class="big" id="bCave">🕯️ どうくつ<small><span class="lg">なでる・</span>えさ・夜・水晶の楽器</small></button>
+  <button class="big" id="bZukan">📖 ずかん<small>15種あつめ・称号<span class="lg">・影の注文</span></small></button>
+  </div>
+  <div id="tFirst" class="hide"><div class="tfRow"><span class="tfStep"><i>🍭</i>まく</span><b>→</b><span class="tfStep"><i>🥚</i>ふ化</span><b>→</b><span class="tfStep"><i>🕯️</i>どうくつ</span><b>→</b><span class="tfStep"><i>📖</i>ずかん</span></div></div>
+</div>
+
+<div id="makeHud" class="scr hide">
+  <div class="topbar">
+    <button class="sbtn" id="mBack">◀ もどる</button>
+    <div class="meter"><i id="sugarBar"></i><span id="sugarTx">🍬 ざらめ まんたん</span></div>
+    <button class="sbtn mute">🔊</button>
+  </div>
+  <div id="ordTop" class="hide"></div>
+  <div id="help"><b>①</b> 指で<b style="color:#ffe79a">ぐるぐる</b>回して、わたあめを巻こう<br><b>②</b> いい形になったら「<b style="color:#ffe79a">ふ化！</b>」</div>
+  <div class="bottom">
+    <div id="omen"></div>
+    <div id="ordTip" class="hide"></div>
+    <div id="flTip" class="hide"></div>
+    <button class="order" id="order"></button>
+    <div class="flavors" id="flavors"></div>
+    <div class="hrow">
+      <button class="side" id="mirBtn" title="左右対称に巻く（Mキー）">🪞<small>かがみ</small></button>
+      <button id="hatchBtn" disabled>ふ化！</button>
+      <button class="side" id="redoBtn" title="ひと筆もどす（Z）">↩️<small>まきもどす</small></button>
+    </div>
+  </div>
+</div>
+
+<div id="card" class="scr hide"></div>
+
+<div id="caveHud" class="scr hide">
+  <div class="topbar">
+    <button class="sbtn" id="cBack">◀</button>
+    <button class="sbtn" id="cHelp">？</button>
+    <div style="flex:1"></div>
+    <button class="sbtn lb" id="cNight" title="夜にする">🌙<small>よる</small></button>
+    <button class="sbtn lb" id="cChoir" title="みんなで合唱">🎶<small>うた</small></button>
+    <button class="sbtn lb" id="cPhoto" title="写真モード">📷<small>写真</small></button>
+    <button class="sbtn lb" id="cMake" title="つくる画面へ">🍭<small>つくる</small></button>
+    <button class="sbtn mute">🔊</button>
+  </div>
+  <div id="caveMsg"></div>
+</div>
+
+<div id="caveHelp" class="scr hide"><div class="hbox">
+  <h3>🕯️ 洞窟でできること</h3>
+  <div id="hProg"></div>
+  <ul id="hList">
+   <li>👆 <b>恐竜をタップ</b> → ほえる（夜は寝言）</li>
+   <li>👆 <b>地面のすき間</b> → ざらめをまく。食べると育つ</li>
+   <li data-b="b17">💧 <b>水たまり</b> → 泉のおつげ（占い）</li>
+   <li data-b="b20 b21">🌙 <b>夜にする</b> → ホタルを放つ・🌠流れ星に願いごと</li>
+   <li data-b="b22">🚪 <b>右のとびら</b> → 奥の「水晶の間」（5ひき生むと開く）。壁画の順に水晶をならすと…</li>
+   <li data-b="b25">🎙 水晶の間の<b>オルゴール箱</b> → 自分の曲を録音。恐竜がえんそうして、洞窟のBGMにも流れる</li>
+   <li data-b="b27">🌌 <b>夜の水晶の間</b>で共鳴させると、星がふってくる</li>
+   <li data-b="b18 b16">🎶 <b>合唱</b> → みんなで歌う ／ 📷 <b>写真</b>モード</li>
+   <li data-b="b28">🥚 なかよしの2ひきが<b>タマゴ</b>を産むことも。3回タップでかえる</li>
+   <li data-b="b10">🍬 <b>ザラメ大王</b>が来たら、タップでくすぐって追いかえせ</li>
+   <li data-b="b4">🧾 つくる画面の<b>注文</b>をかなえると、ひみつの味が…</li>
+   <li>📖 ずかんの<b>影</b>をタップ → その形を注文できる（点線の影つき）</li>
+   <li data-b="b30">🍥 巻きながら<b>味をかえる</b>と、巻いた順にしま模様・マーブルに</li>
+   <li data-b="b31">🌀 指をはなさず<b>何周</b>ぐるぐるできる？ 周回が多いほど<b>ふわふわ度</b>UP</li>
+   <li data-b="b32">🪞 ふ化ボタン左の<b>かがみ</b>で左右対称に巻ける（ツバサ型が作りやすい）。右の↩️で<b>ひと筆ずつもどす</b>（さいごまで戻すと、まっさらに）</li>
+   <li data-b="b33">🤏 わたあめを<b>長おし</b>したまま指を動かすと、<b>ぎゅっとへこむ</b>（ざらめが少しもどる）。トゲや首を彫ってみよう</li>
+   <li data-b="b34">🔁 味をかえたあと、えらんでいる<b>味ボタンをもう一度</b>おすと<b>こうご巻き</b>：1周ごとに前の味と入れかわって、しま模様が作りやすい</li>
+  </ul>
+  <button class="big" id="hClose">わかった！</button>
+</div></div>
+<div id="zukan" class="scr hide"></div>
+<div id="toast"></div>
+
+<script src="data.js"></script>
+<script src="dino.js"></script>
+<script src="sound.js"></script>
+<script src="zukan.js"></script>
+<script src="orgel.js"></script>
+<script src="crystal.js"></script>
+<script src="boss.js"></script>
+<script src="pud.js"></script>
+<script src="sky.js"></script>
+<script src="egg.js"></script>
+<script src="photo.js"></script>
+<script src="chal.js"></script>
+<script src="help.js"></script>
+<script src="make.js"></script>
+<script>
+(function(){
+'use strict';
+const TAU=Math.PI*2, N=64;
+const cv=document.getElementById('c'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const $=id=>document.getElementById(id);
+
+// ---------- 文章・表のデータ（data.js の window.WD から取り出す） ----------
+const WD=window.WD;
+const {FL,SPECIES,PERS,NICK,CUST,ORDER_TALK,WISH,DREAM,LUCK,ADV,GREET,POKE,BABYSAY,TSAY}=WD;
+// ---------- 味 ----------
+// ---------- 形データと恐竜の描画（dino.js の window.WDINO から取り出す） ----------
+const {NFL,SP,SPW,rgb,limbCI,legXs,newProf,colAt,stripesOf,PATN,patName,updCol,fillBlank,hash,drawBody,CS,CC,cacheBody,degOf,feats,classify,drawDino,serialize,deser,makeDn,randProf}=window.WDINO;
+const PLAYFL=[0,1,2,3,4,6,7];
+
+// ---------- 種類（表は data.js の SPECIES） ----------
+const SPI={};SPECIES.forEach((s,i)=>SPI[s.id]=i);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+// 数に合う「ぴき・ひき・びき」（1ぴき・2ひき・3びき・6ぴき・8ぴき・10ぴき）
+const hiki=n=>{const k=Math.abs(n|0)%10;return n===0?'ひき':k===3?'びき':(k===1||k===6||k===8||k===0)?'ぴき':'ひき'};
+
+// ---------- 保存 ----------
+let save={dinos:[],found:{},made:0,best:{},ordDone:0,order:'',unl:{},badges:{},boss:0,title:''};
+function load(){try{const s=localStorage.getItem('wataDino014');if(s){const o=JSON.parse(s);if(o&&Array.isArray(o.dinos))save=o;save.dinos=save.dinos.filter(d=>d&&d.p&&d.sp);if(!save.found)save.found={};if(!save.made)save.made=0;if(!save.best)save.best={};if(!save.ordDone)save.ordDone=0;if(!save.order)save.order='';if(!save.unl)save.unl={};if(!save.badges)save.badges={};if(!save.boss)save.boss=0;if(!save.title)save.title='';}}catch(e){}}
+function store(){try{localStorage.setItem('wataDino014',JSON.stringify(save))}catch(e){}}
+load();
+const nFound=()=>SPECIES.filter(s=>save.found[s.id]).length;
+// ひみつの味の解放条件
+// prog：🔒ボタンに「あとどれだけか」を出すための [いま, 目標, 短い名前]
+const UNLOCK={6:{need:()=>nFound()>=5,hint:'ずかんを5種うめると解放',lab:'ずかん<br>5種',prog:()=>[nFound(),5,'ずかん']},7:{need:()=>(save.ordDone||0)>=3,hint:'注文を3回かなえると解放',lab:'注文<br>3回',prog:()=>[save.ordDone|0,3,'注文']}};
+const flOpen=i=>!UNLOCK[i]||!!save.unl[i];
+function checkUnlocks(){const out=[];for(const k in UNLOCK){if(!save.unl[k]&&UNLOCK[k].need()){save.unl[k]=1;out.push('🔓 ひみつの味「'+FL[k].n+'」が解放された！')}}return out}
+// 称号
+const BADGES=[
+ ['b1','🥚','はじめてのふ化','1ぴき生む',()=>save.made>=1],
+ ['b2','🍭','わたあめ職人','10ぴき生む',()=>save.made>=10],
+ ['b3','🏭','わたあめ工場長','30ぴき生む',()=>save.made>=30],
+ ['b4','🧾','注文うけたまわり','注文を1回かなえる',()=>save.ordDone>=1],
+ ['b5','🎩','注文の達人','注文を5回かなえる',()=>save.ordDone>=5],
+ ['b6','📖','ずかん半分','7種みつける',()=>nFound()>=7],
+ ['b7','🥤','ひみつの味を知る者','ひみつの味を解放',()=>!!(save.unl[6]||save.unl[7])],
+ ['b8','📏','巨大わたあめ','全長170cm以上',()=>Object.values(save.best).some(v=>v>=170)],
+ ['b9','🌱','育ての親','1ぴきを最大まで育てる',()=>save.dinos.some(o=>(o.g||0)>=10)],
+ ['b10','🍬','大王のおともだち','ザラメ大王をくすぐって帰す',()=>save.boss>=1],
+ ['b11','👑','伝説を巻いた者','ワタアメ・キングを生む',()=>!!save.found.king],
+ ['b12','🌟','ずかんコンプリート','全種みつける',()=>nFound()>=SPECIES.length],
+ ['b13','✨','キラキラの目撃者','キラキラ個体を生む（たまに出る）',()=>(save.shiny||0)>=1],
+ ['b14','🌌','銀河を巻いた者','伝説のギンガモフドンを生む',()=>!!save.found.ginga],
+ ['b15','✏️','名付け親','恐竜の名前をつけかえる',()=>(save.renamed||0)>=1],
+ ['b16','📷','洞窟カメラマン','洞窟で写真モードを使う',()=>(save.photo||0)>=1],
+ ['b17','🔮','泉の占い師','洞窟の水たまりをタップ',()=>(save.fort||0)>=1],
+ ['b18','🎶','洞窟の合唱団','洞窟で5ひき以上がいっしょに歌う',()=>(save.choir||0)>=1],
+ ['b19','💤','夢のぞき','夜の洞窟でねている恐竜の寝言を聞く',()=>(save.dream||0)>=1],
+ ['b20','🏮','ホタルつかい','夜の洞窟にわたあめホタルを30ぴき放つ',()=>(save.fly||0)>=30],
+ ['b21','🌠','流れ星キャッチャー','夜の天窓を流れる星をタップして願いごと',()=>(save.wish||0)>=1],
+ ['b22','🚪','洞窟探検家','奥の部屋「水晶の間」に入る',()=>(save.room||0)>=1],
+ ['b23','💎','水晶の奏者','壁画と同じ順に水晶をならして共鳴させる',()=>(save.reso||0)>=1],
+ ['b24','🎼','水晶の大演奏家','水晶を5回共鳴させる',()=>(save.reso||0)>=5],
+ ['b25','🎙','洞窟の作曲家','水晶の間のオルゴール箱に曲を録音する',()=>!!(save.song&&save.song.length)],
+ ['b26','📻','ヒットメーカー','録音した曲を恐竜たちに10回えんそうしてもらう',()=>(save.songPlay||0)>=10],
+ ['b27','🌌','星の共鳴者','夜の水晶の間で共鳴させる',()=>(save.nreso||0)>=1],
+ ['b28','🥚','なかよしの見守り役','洞窟のなかよしタマゴをかえす',()=>(save.kids||0)>=1],
+ ['b29','🏡','にぎやか洞窟','タマゴから5ひき生まれる',()=>(save.kids||0)>=5],
+ ['b30','🍥','しましま職人','巻きながら味をかえて、しま模様4層（マーブル）の恐竜を生む',()=>(save.stripe||0)>=4],
+ ['b31','🌀','ぐるぐる名人','指をはなさずに、ぐるぐる連続20周する',()=>(save.lapBest||0)>=20],
+ ['b32','🦋','かがみの職人','🪞かがみ巻き（左右対称）でツバサ型の恐竜を生む',()=>(save.mirPata||0)>=1],
+ ['b33','🤏','ぎゅっと彫刻家','わたあめを長おしで「ぎゅっ」とへこませて、トゲトゲ型を生む',()=>(save.sqToge||0)>=1],
+ ['b34','🔁','こうご巻きの達人','えらんだ味をもう一度おす「🔁こうご巻き」で、しま模様5層（ミルフィーユ）の恐竜を生む',()=>(save.altMil||0)>=1]
+];
+function checkBadges(){const out=[];for(const b of BADGES){if(!save.badges[b[0]]&&b[4]()){save.badges[b[0]]=1;save.title=b[1]+b[2];out.push('🎖 称号ゲット：'+b[1]+'「'+b[2]+'」')}}return out}
+let toastT=null;
+// 画面が変わるとき・ふ化のとき：前の画面のお知らせを消す（ふ化の「うまれた！」や、次の画面のまん中に残って重なっていた）
+// 画面を開く処理の中で今出したばかりのお知らせ（称号など）は残す
+function hideToast(){const t=$('toast');if(t.classList.contains('on')&&Date.now()-(t._at||0)>150){t.classList.remove('on');clearTimeout(toastT)}}
+// つくる画面では、お知らせが出ている間に巻きはじめたら（わたあめをさわったら）すぐ消す＝巻く手もとを隠さない
+document.addEventListener('pointerdown',e=>{try{const t=$('toast');if(!t.classList.contains('on')||$('makeHud').classList.contains('hide')||e.target.closest('button'))return;
+ if(Date.now()-(t._at||0)>600){t.classList.remove('on');clearTimeout(toastT)}}catch(_){}},true);
+function toast(msg){const t=$('toast');t.innerHTML=msg;
+ // 洞窟では恐竜や水たまりを隠さないよう、上のヒント帯のすぐ下に出す
+ try{const cm=$('caveMsg');let top='';if(!$('caveHud').classList.contains('hide')){const r=cm&&cm.offsetHeight&&cm.style.display!=='none'?cm.getBoundingClientRect():null;top=Math.round(r&&r.height>0?r.bottom+8:70)+'px'}
+  // つくる画面では、上の説明帯のすぐ下（わたあめの上の空き）に出す。下に出すと「うまれそう…」の種類名の帯や注文帯にかぶった
+  else if(!$('makeHud').classList.contains('hide')){const hp=$('help'),tb=document.querySelector('#makeHud .topbar');const hr=hp&&hp.style.display!=='none'&&hp.offsetHeight?hp.getBoundingClientRect():null,br=tb&&tb.getBoundingClientRect();
+   // 上の注文の札（ordTop）が出ているときは、その下に出す
+   const ot=$('ordTop'),or=ot&&ot.offsetHeight?ot.getBoundingClientRect():null;
+   const y0=Math.max(or?or.bottom+8:0,hr&&hr.height>0?hr.bottom+8:(br&&br.height>0?br.bottom+8:60));top=Math.round(Math.max(50,y0))+'px'}
+  t.style.top=top}catch(e){}
+ // つくる画面ではタップで消せる（ほかの画面は下の恐竜などのタップをじゃましないよう、通りぬけ）
+ const inMk=!$('makeHud').classList.contains('hide');t.classList.toggle('tap',inMk);
+ t.classList.remove('on');void t.offsetWidth;t.classList.add('on');t._at=Date.now();clearTimeout(toastT);
+ // つくる画面：お知らせの下はしが「うまれそう…」の帯・注文帯・味ボタンにかからないよう、はみ出す分だけ上へ（上の説明帯にかかるなら説明帯の上にのせる）
+ if(inMk)try{let lim=1e9;for(const id of ['omen','ordTip','flTip','order','flavors']){const el=$(id);if(!el||el.classList.contains('hide')||!el.offsetHeight)continue;const r=el.getBoundingClientRect();if(r.height>0&&getComputedStyle(el).visibility!=='hidden'&&getComputedStyle(el).opacity!=='0')lim=Math.min(lim,r.top)}
+  const tr=t.getBoundingClientRect();if(lim<1e9&&tr.bottom>lim-8){t.style.top=Math.round(Math.max(48,lim-8-tr.height))+'px'}}catch(e){}const n=(t.textContent||'').length;toastT=setTimeout(()=>t.classList.remove('on'),inMk?Math.min(4500,2400+Math.max(0,n-20)*45):Math.min(6000,2600+Math.max(0,n-20)*60))}
+$('toast').addEventListener('click',e=>{const t=$('toast');if(!t.classList.contains('on'))return;e.stopPropagation();t.classList.remove('on');clearTimeout(toastT)});
+
+// ---------- 音（効果音・なき声・消音は sound.js の window.WSND。共有の状態は AS.AC など） ----------
+const AS=window.WSND.S;
+const {initAudio,etone,tone,noise,roar,VOICE,voice,pop,fanfare,setHum,setHumPitch}=window.WSND;
+let bgmT=0,bgmStep=0,bgmVar=0;
+// 洞窟のオルゴール（ペンタトニック・32ステップ）
+const BSC=[196,220,262,294,330,392,440,523,587,659,784,880];
+const MEL=[7,-1,5,-1,6,5,4,-1,2,-1,4,5,4,-1,-1,-1,7,-1,8,-1,9,8,7,-1,5,-1,6,4,5,-1,-1,-1];
+const BASS=[131,110,87,98];
+function bgmTick(dt){
+ if(!AS.AC||!AS.bgmBus)return;
+ // 音が止められている間は曲を進めない（止まった時計の上に音がたまり、再開した瞬間に全部いっぺんに鳴っていた）
+ if(AS.AC.state!=='running')return;
+ let want=AS.muted?0:(mode==='cave'?(photo?.5:.38):(mode==='title'||mode==='zukan')?.22:0);
+ if(T<choirEnd)want*=.25;
+ if(mode==='cave'&&night)want*=.6;
+ try{AS.bgmBus.gain.setTargetAtTime(want,AS.AC.currentTime,.4)}catch(e){}
+ if(want<=0){bgmT=0;return}
+ const stp=(mode==='cave'&&night)?.58:.4;
+ bgmT-=dt;if(bgmT>0)return;bgmT+=stp;if(bgmT<0)bgmT=stp;
+ const s=bgmStep%32;if(s===0){bgmVar=Math.random()<.5?0:(Math.random()<.5?2:-2);
+  // 録音した曲が、ときどきオルゴールに流れる（3周に1回・洞窟の手前の部屋）
+  songBgm=0;const sg=save.song;
+  if(sg&&sg.length&&mode==='cave'&&room===0&&!photo&&T>=choirEnd&&bgmStep>=32&&((bgmStep/32)|0)%3===1){songBgm=1;
+   const len=Math.max(.1,sg[sg.length-1][1]),sc=Math.min(1,stp*30/len)*(night?1.3:1);
+   sg.forEach(([k,t])=>{etone(CRN[k]*2,.9,'triangle',.07,t*sc+.05);etone(CRN[k]*4,.45,'sine',.02,t*sc+.06)});
+   const aw=caveD.filter(d=>!d.sleep);const d=aw.length?pick(aw):null;if(d){d.bub=pick(['♪ この曲すき','♪ あの曲だ！','♪ 「'+save.songName+'」','♪ ふんふ〜ん']);d.bt=2.6;d.bdl=0;d.vy=180}}}
+ if(s%8===0){const b=BASS[(s/8)|0];etone(b,2.6,'sine',.12);etone(b*1.5,2.2,'triangle',.03,.02)}
+ let n=songBgm?-1:MEL[s];
+ if(songBgm){}
+ else if(n>=0){if(bgmStep>=32&&Math.random()<.22)n+=Math.random()<.5?1:-1;n=Math.max(0,Math.min(BSC.length-1,n+(s>=16?bgmVar:0)));
+  etone(BSC[n]*2,.9,'triangle',.06);etone(BSC[n]*4,.5,'sine',.018,.005)}
+ else if(Math.random()<.12)etone(BSC[7+Math.floor(Math.random()*5)]*2,.4,'sine',.025);
+ bgmStep++;
+}
+
+// 名前の候補
+const NPRE=['','ちび','でか','ふわふわ','ねむねむ','キラ','もち','あま','ぐるぐる','ほわ','しゅわ','ぷに'];
+const NSUF=['','ちゃん','くん','さま','丸','助','っち','ぴょん'];
+function nameCands(dom){const fl=FL[dom]?FL[dom].n.replace('ざらめ','ザラメ'):'ザラメ';const out=[];let k=0;while(out.length<4&&k<40){k++;const r=Math.random();let n;
+ if(r<.35)n=fl+'の'+pick(NICK);else if(r<.7)n=pick(NPRE)+pick(NICK)+pick(NSUF);else n=pick(NICK)+pick(['・グレート','ジュニア','2世','・マックス','デラックス','・ザ・ふわ']);
+ if(n.length<=12&&!out.includes(n))out.push(n)}return out}
+// 名前つけかえパネル（el に表示、決めたら cb(name)）
+function renamePanel(el,dom,cb){
+ const draw=()=>{const c=nameCands(dom);el.innerHTML='<div class="rn rnh"><span>✏️ 新しい名前をえらんでね</span><button class="re">🎲 ほかの候補</button></div><div class="rn rng">'+c.map(n=>'<button>'+n+'</button>').join('')+'</div>';
+  const bs=[...el.querySelectorAll('.rng button')];bs.forEach((b,i)=>b.addEventListener('click',e=>{e.stopPropagation();initAudio();
+   save.renamed=(save.renamed||0)+1;pop(1.4);tone(1320,.12,'triangle',.12,null,.08);cb(c[i])}));
+  el.querySelector('.rnh .re').addEventListener('click',e=>{e.stopPropagation();initAudio();pop(.8);draw()})};
+ draw();
+}
+
+
+// ---------- 画面リサイズ ----------
+let dprCap=2,pfN=0,pfS=0;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,dprCap);W=window.innerWidth;H=window.innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);if(dk){dk.width=cv.width;dk.height=cv.height}}
+let dk=document.createElement('canvas');
+// 軽量化：洞窟の「明かりの穴」は毎フレームのグラデーション作成をやめ、1枚の丸い光の絵を使い回す
+const HOLE=document.createElement('canvas');HOLE.width=HOLE.height=128;{const hg=HOLE.getContext('2d'),gr=hg.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');hg.fillStyle=gr;hg.fillRect(0,0,128,128)}
+// 洞窟にいる間に画面の向きが変わったら、部屋の飾りと恐竜の位置を新しい大きさに合わせて並べなおす（つららや水たまりが画面の外に残っていた）
+window.addEventListener('resize',()=>{const w0=W,h0=H;resize();try{if(mode==='cave'&&caveBg&&w0>0&&(Math.abs(W-w0)>40||Math.abs(H-h0)>140)){caveD.forEach(d=>{d.x*=W/w0;d.tgt=null});food=null;buildRoom()}}catch(e){}});resize();
+
+// ---------- 状態 ----------
+let mode='title',T=0;
+// 誕生カードから「ずかんを見る」で開いたとき、とじたらそのカードへもどる（前はタイトルへ飛び、うまれた子のカードが見られなくなっていた）
+let zkCard=null;
+function backToCard(){const c=zkCard;zkCard=null;if(!c||c!==cur||!$('kName'))return false;
+ // ずかんで名前をかえていたら、カードにも写す
+ if(c.rec&&c.rec.name){c.name=c.rec.name;$('kName').textContent=c.name}
+ mode='card';show('card');c.cardT=T;cardTop=0;return true}
+let titleTop=0;
+function measureTitle(){try{const h=document.querySelector('#title h1');const r=h.getBoundingClientRect();if(r.height>0)titleTop=r.top}catch(e){}}
+function show(id){['title','makeHud','card','caveHud','zukan'].forEach(s=>$(s).classList.toggle('hide',s!==id));$('caveHelp').classList.add('hide');hideToast();const iv=$('imgView');if(iv)iv.classList.add('hide');
+ if(id==='title'){zkCard=null;renderChal();
+  // はじめての人（まだ1ぴきも生んでいない）は「つくる」だけ。どうくつ・ずかんは1ぴき生んでから出す
+  {const nf0=!save.made;$('bCave').classList.toggle('hide',nf0);$('bZukan').classList.toggle('hide',nf0);$('bMake').classList.toggle('solo',nf0);const tf=$('tFirst');if(tf)tf.classList.toggle('hide',!nf0);
+   // はじめての人は「つくる」ボタンが主役：ボタンの中に説明があるので、上の説明1行は2ひき目から
+   const ts=$('tSub');if(ts)ts.style.display=nf0?'none':''}const nf=nFound();$('tStat').innerHTML=save.made?((save.title?'称号：<b>'+save.title+'</b><br>':'')+'📖 ずかん '+nf+' / '+SPECIES.length+' 種 ・ うんだ恐竜 '+save.made+' '+hiki(save.made)+(save.ordDone?' ・ 🧾注文達成 '+save.ordDone:'')+(save.made>=3?'<br>'+helpCount():'')):'';$('tStat').style.display=save.made?'':'none';measureTitle()}}
+// 「あそび発見」の一覧と数は app/help.js（window.WHELP）。関数宣言の巻き上げで、タイトル描画が先でも動くように中で遅延生成
+let HELP=null;function helpM(){if(!HELP)HELP=window.WHELP({$,store,pop:v=>pop(v),tone:(...a)=>tone(...a),get save(){return save}});return HELP}
+function helpCount(){try{return helpM().count()}catch(e){return ''}}
+function renderHelp(){try{helpM().render()}catch(e){}}
+// ---------- 次のチャレンジ（まだ気づいていない遊びへの案内） ----------
+// 一覧・表示・押したときの移動は app/chal.js（window.WCHAL）。後で決まる値・関数は getter／関数でわたす
+const CHAL=window.WCHAL({$,hiki,BADGES,SPECIES,checkBadges,store,toast,nFound,initAudio,pop,tone,
+ get save(){return save},get night(){return night},get DOOR_NEED(){return DOOR_NEED},
+ fe:k=>fe(k),doorOpen:()=>doorOpen(),startMake:()=>startMake(),startCave:()=>startCave(),openZukan:()=>openZukan(),
+ setNight:v=>setNight(v),goRoom:r=>goRoom(r),doneTip:n=>doneTip(n)});
+function renderChal(){try{CHAL.render()}catch(e){try{$('chal').classList.add('hide')}catch(_){}}}
+const DEMODIR=Math.random()<.5?1:-1;const demo=[];
+// タイトルの3びきは、味も体つきも1ぴきずつちがう子にする（全員ピンクの同じ形にならないように）
+const DEMOFL=[0,1,2,3,4].sort(()=>Math.random()-.5),DEMOK=[0,1,2].sort(()=>Math.random()-.5);
+for(let i=0;i<3;i++){const p=randProf(DEMOFL[i],DEMOK[i]);const dn={p,f:feats(p),sp:'futsu'};dn.cache=cacheBody(p);/* 歩いていく先を少し広くあけて始める（開いてすぐ、はしの子の手が画面の外で切れていた） */demo.push({dn,x:(DEMODIR<0?.235:.125)+i*.32+(Math.random()-.5)*.012,v:.038*DEMODIR,ph:Math.random()*9})}
+
+// ---------- つくる ----------
+let prof,sugar,added,flavor=0,prevA=null,prevP={x:0,y:0},dragging=false,finger={x:0,y:0},spinE=0,parts=[],conf=[],flash=0,flashAt=null,hatchT=-1,cur=null,omenT=0;
+// マウスの人（PC）には「指で」ではなく「マウスで」と案内する（札は「ボタンをおしたまま」）
+let MOUSE=false;try{MOUSE=!!(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches)}catch(e){}
+if(MOUSE)try{$('help').innerHTML=$('help').innerHTML.replace('指で','マウスで');const sm=document.querySelector('#bMake small');if(sm)sm.textContent='マウスでぐるぐる巻いて、恐竜をうむ'}catch(e){}
+const fbox=$('flavors');const HELP0=$('help').innerHTML;
+let alt=null,prevFl=null,altUsed=false,altFx=null;
+// 味ボタン（🔒ひみつの味・🔁こうご巻きの切りかえ）は app/make.js（MK.renderFlavors / MK.markFl）。最初の表示は MK を作ったあと
+function renderFlavors(){MK.renderFlavors()}
+function markFl(){MK.markFl()}
+// ---------- 注文わたあめ ----------
+// 注文の出しかた・注文帯の表示・だれの注文か（MK.ordCust）は app/make.js（window.WMAKE）
+function newOrder(){MK.newOrder()}
+function renderOrder(){MK.renderOrder()}
+// つくる画面の説明：巻き始めるまで大きく、巻き始めたら小さな1行ヒントに
+let helpMini=false;
+const isShGoal=()=>shGoal&&save.order===shGoal.id;
+// 巻く前の説明は「ここを ぐるぐる！」の札（キャンバス）にまとめる。上の説明帯は影の注文のときだけ出す
+function setHelpBig(){const h=$('help');h.classList.remove('mini');helpMini=false;h.style.display=isShGoal()?'':'none';
+ h.innerHTML=isShGoal()?'<b>①</b> <b style="color:#ffd040">金色の点線</b>にそって <b style="color:#ffe79a">ぐるぐる</b><br><b>②</b> 形が近づいたら「<b style="color:#ffe79a">ふ化！</b>」':HELP0}
+// 2ひき目からは、巻きはじめたあとの1行ヒントは出さない（遊び方は分かっているので、上をすっきり・わたあめを主役に）
+function setHelpMini(){const h=$('help');h.classList.add('mini');helpMini=true;h.style.display=(!isShGoal()&&save.made>=1)?'none':'';
+ h.innerHTML=isShGoal()?'金色の点線にそって巻こう。<br>形が近づいたら「<b>ふ化！</b>」':'ぐるぐる回してわたあめを巻こう。<br>できたら「<b>ふ化！</b>」'}
+// 道具は少しずつ解放（はじめの3びきは基本の操作だけ）
+const FE={redo:[3,'↩️','まきもどす','ひと筆ずつ前の形にもどせる','👇 右下のボタン'],mir:[4,'🪞','かがみ','左右おなじ形に巻ける','👇 左下のボタン'],sq:[5,'🤏','ぎゅっ','わたあめを長おしすると、へこむ','👆 わたあめを指でおしたまま'],alt:[6,'🔁','こうご巻き','えらんでいる味をもう一度おすと、1周ごとに味が入れかわる','👇 下の味ボタンを2回']};
+const fe=k=>save.made>=FE[k][0];
+// つくる画面の案内（新しい道具のお知らせ・注文帯のはじめての説明・味ボタンの案内）は app/make.js（window.WMAKE）
+const MK=window.WMAKE({$,FE,SPECIES,SPI,CUST,ORDER_TALK,FL,UNLOCK,PLAYFL,rgb,pick,flOpen,fe,fbox,store,toast:m=>toast(m),tone:(...a)=>tone(...a),
+ pop:v=>pop(v),noise:(...a)=>noise(...a),initAudio:()=>initAudio(),say2:t=>say2(t),
+ get save(){return save},get mode(){return mode},get added(){return added},get dragging(){return dragging},get undoN(){return undoN},
+ get flavor(){return flavor},set flavor(v){flavor=v},get alt(){return alt},set alt(v){alt=v},get prevFl(){return prevFl},set prevFl(v){prevFl=v},
+ // 「うまれそう…」の札で使う：巻いている形と、本体のつぶやき・ぴったり度の状態
+ updCol:p=>updCol(p),feats:p=>feats(p),classify:f=>classify(f),
+ mkLine:sp=>mkLine(sp),isShGoal:()=>isShGoal(),fitOf:()=>fitOf(),
+ get prof(){return prof},get mkF(){return mkF},set mkF(v){mkF=v},get mkSp(){return mkSp},set mkSp(v){mkSp=v},get mkSur(){return mkSur},set mkSur(v){mkSur=v},
+ get mkBubCD(){return mkBubCD},set mkBubCD(v){mkBubCD=v},get fitHi(){return fitHi},set fitHi(v){fitHi=v}});
+renderFlavors();
+function featNews(){MK.featNews()}
+function ordTipHide(){MK.ordTipHide()}
+function ordTipChk(){MK.ordTipChk()}
+function flTipHide(){MK.flTipHide()}
+function flTipChk(){MK.flTipChk()}
+$('order').addEventListener('click',e=>{ordTipHide();e.stopPropagation();initAudio();newOrder();renderOrder();if(!firstPulse)helpMini?setHelpMini():setHelpBig();const o=$('order');o.classList.remove('got');void o.offsetWidth;o.classList.add('got');pop(.9);const cl=MK.custLine();if(cl&&mode==='make')toast(cl)});
+const lenOf=(f,g)=>Math.round((f.wid*2*90+20)*(1+Math.min(10,g||0)*.05));
+function startMake(){initAudio();const nw=checkUnlocks().concat(checkBadges());if(nw.length)store();renderFlavors();renderOrder();prof=newProf();sugar=100;added=0;prevA=null;dragging=false;dragP=null;pdn=null;MK.omenReset();hatchT=-1;parts=[];conf=[];flash=0;cur=null;mode='make';show('makeHud');if(nw.length)toast(nw.join('<br>'));$('hatchBtn').disabled=true;$('hatchBtn').classList.remove('flash','tip');$('hatchBtn').textContent='ふ化！';$('help').style.opacity=1;shGoal=null;if(MK.ordCust==='📖 ずかんの影'&&save.order&&SPI[save.order]!=null)shGoal={id:save.order,p:shapeOf(save.order)};setHelpBig();$('omen').textContent='';updSugar();
+ // 注文帯は3びき目から（はじめの2ひきは、巻く・ふ化・味えらびだけに集中）。ずかんの影から来たときは出す
+ $('order').classList.toggle('hide',(save.made|0)<2&&!shGoal);$('order').classList.remove('slim','tuck','ghost');ordTipChk();flTipHide();MK.reset();ghost=null;firstPulse=false;fuwaDone=false;fitHi=0;mkF=null;mkSp='';mkSur=0;mkBub=null;mkBubCD=2.5;mkIdle=0;pokeJ=0;pokeN=0;mkStripe=1;stripeFx=null;lapAcc=0;mkLaps=0;mkCombo=0;mkLapBest=0;lapPops=[];lapBig=null;lapB0=save.lapBest||0;
+ alt=null;altUsed=false;altFx=null;markFl();mkZ=1;
+ undoStk=[];mirUsed=false;mirFx=0;redoArm=0;sq=null;sqUsed=false;$('redoBtn').classList.remove('warn');$('mirBtn').classList.toggle('hide',!fe('redo'));$('mirBtn').style.visibility=fe('mir')?'':'hidden';$('redoBtn').classList.toggle('hide',!fe('redo'));setMirror(fe('mir')&&save.mir,true);featNews()}
+let ghost=null,firstPulse=false,shGoal=null,fitHi=0,fuwaDone=false;
+// 影の注文：点線（目標の形）とのぴったり度 0〜100
+function fitOf(){if(!shGoal||!prof)return 0;let d=0,s=0;for(let i=0;i<N;i++){const g=shGoal.p.r[i]*1.05;d+=Math.abs(prof.r[i]-g);s+=g}return Math.max(0,Math.round((1-d/s)*100))}
+// お手本：半透明の指とわたあめが勝手にぐるぐる巻いてみせる
+// お手本のわたあめ本体（赤ちゃんの顔より奥に描く。色は今えらんでいる味）
+function drawGuideBody(cx,cy,R,dt){
+ if(!ghost||ghost.t>5.2){ghost={p:newProf(),t:0,a:-Math.PI/2,c:flavor};ghost.p.c.fill(ghost.c)}
+ if(ghost.c!==flavor){ghost.c=flavor;ghost.p.c.fill(flavor)}
+ ghost.t+=dt;ghost.a+=dt*3.4;
+ const tgt=.55+.28*Math.sin(ghost.a*1.5)+.12*Math.sin(ghost.a*.4);ghost.tgt=tgt;
+ const bi=Math.round((((ghost.a%TAU)+TAU)%TAU)/TAU*N)%N;
+ if(ghost.t<4)for(let k=-4;k<=4;k++){const i=(bi+k+N)%N;const fo=1-Math.abs(k)/5;if(ghost.p.r[i]<tgt)ghost.p.r[i]=Math.min(tgt,ghost.p.r[i]+dt*1.4*fo)}
+ const fade=ghost.t>4.4?Math.max(0,1-(ghost.t-4.4)/.8):Math.min(1,ghost.t*2);
+ // はじめての1ぴき目は、お手本のわたあめ本体を描かない（案内は「指」と札だけにしぼる）
+ if(!save.made)return;
+ ctx.globalAlpha=.3*fade;drawBody(ctx,ghost.p,cx,cy,R,0);ctx.globalAlpha=1}
+function drawGuide(cx,cy,R,dt){
+ const first=!save.made;
+ if(!ghost)return;const tgt=ghost.tgt||.55;
+ // はじめての人には、指を画面の内側（わたあめのすぐ外側）で小さめに回す
+ let gk=first?.8:1;
+ // 札は割りばしの下側（なべのすぐ上）に横長で置く：わたあめ・赤ちゃんの顔・お手本の指の通り道にかぶらない
+ const R0=geom().R0,L1='ここを ぐるぐる！',L2=first?(MOUSE?'ボタンをおしたまま、円をかくように':'指をはなさず、円をかくように'):'いい形になったら「ふ化！」';
+  const avail=Math.min(W-16,360);let f2=first?22:17,f3=14;
+  ctx.font='bold '+f2+'px sans-serif';let w1=ctx.measureText(L1).width;ctx.font='bold '+f3+'px sans-serif';let w2=L2?ctx.measureText(L2).width:0;
+  const need=Math.max(w1,w2)+28;if(need>avail){const k=Math.max(.7,(avail-28)/(need-28));f2=Math.round(f2*k);f3=Math.max(12,Math.round(f3*k));w1*=k;w2*=k}
+  const bw=Math.min(avail,Math.max(w1,w2)+28),lh2=f2*1.25,lh3=f3*1.35,bh=lh2+(L2?lh3+2:0)+14;
+  // 縦長の画面：札を説明のすぐ下（わたあめの上の空き）に置けるよう、お手本の指の円を必要なぶんだけ小さくする
+  // （指の円が赤ちゃんわたあめの半分より小さくなる画面だけ、従来どおり札をなべの上に置く）
+  const side0=W>H&&W/2-R0*1.12-12>=bw;let above=false,aY=0;
+  if(!side0){let hb0=60;try{const hr=$('help').getBoundingClientRect();if(hr.height>0&&+getComputedStyle($('help')).opacity>.05)hb0=hr.bottom+8}catch(e){}
+   const rMax=cy-(hb0+bh+12)-20,rNow=R*.95*gk;
+   if(rMax>=rNow){above=true;aY=hb0+Math.max(0,(rMax-rNow)*.4)}
+   else if(rMax>=R*.5){above=true;aY=hb0;gk=rMax/(R*.95)}}
+  // 横長の画面（PC）でも、わたあめの上に置けるなら上を優先（右上の離れた所にぽつんと出ない）
+  else{let hb0=60;try{const hr=$('help').getBoundingClientRect();if(hr.height>0&&+getComputedStyle($('help')).opacity>.05)hb0=hr.bottom+8}catch(e){}
+   const rMax=cy-(hb0+bh+12)-20;if(rMax>=R*.5){above=true;aY=hb0;gk=Math.min(gk,rMax/(R*.95))}}
+ const gr2=R*Math.min(.95,tgt+.05)*gk,gx=cx+Math.cos(ghost.a)*gr2,gy=cy+Math.sin(ghost.a)*gr2;
+ {
+  // なべのふちの上側（rimY−rh）より上で止め、お手本の指が回る円（中心から R0 ほど）より下に置く
+  const bg0=bowlGeo(cy,R0)||{rimY:bTop>260?Math.min(bTop,H):H,rh:0};
+  // 横長の画面（PC）は横に余裕があるので、わたあめの円の右どなりに置く（なべにかぶらない）
+  const side=side0&&!above;
+  // 右の「見本のわたあめ」棚にかぶるときは、札を棚の上の空き（棚の見出しより上）へ上げる
+  let sideY=cy-bh/2;
+  if(side){const sw=cx-R0*1.12;if(sw>=120){const shL=W-sw+4;if(cx+R0*1.12+bw>shL-6){const rh=Math.min(120,H*.6/3),top=Math.max(70,H*.5-rh*1.5-20);sideY=Math.max(64,top-36-bh)}}}
+  const bt=side?sideY:above?aY:Math.min(H-bh-8,Math.max(cy+R0*.8,bg0.rimY-(bg0.rh||0)-bh-8)),x0=side?cx+R0*1.12:cx-bw/2,mx=x0+bw/2;
+  ctx.fillStyle='rgba(28,10,40,.72)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x0,bt,bw,bh,14);else ctx.rect(x0,bt,bw,bh);ctx.fill();
+  ctx.strokeStyle='rgba(255,230,150,.45)';ctx.lineWidth=1;ctx.stroke();
+  // わたあめのほうを指す小さな三角（下に置くときは上向き、横に置くときは左向き）
+  ctx.fillStyle='rgba(28,10,40,.72)';ctx.beginPath();if(side){const ay=Math.max(bt+12,Math.min(bt+bh-12,cy));ctx.moveTo(x0,ay-9);ctx.lineTo(x0-9,ay);ctx.lineTo(x0,ay+9)}else if(above){ctx.moveTo(cx-9,bt+bh);ctx.lineTo(cx,bt+bh+9);ctx.lineTo(cx+9,bt+bh)}else{ctx.moveTo(cx-9,bt);ctx.lineTo(cx,bt-9);ctx.lineTo(cx+9,bt)}ctx.fill();
+  ctx.textAlign='center';ctx.textBaseline='top';ctx.font='bold '+f2+'px sans-serif';
+  {const yy=bt+7;ctx.fillStyle='#b0508a';ctx.fillText(L1,mx+1,yy+2);ctx.fillStyle='#fff';ctx.fillText(L1,mx,yy)}
+  if(L2){ctx.font='bold '+f3+'px sans-serif';ctx.fillStyle='#ffe79a';ctx.fillText(L2,mx,bt+9+lh2)}
+  ctx.textAlign='center';ctx.textBaseline='alphabetic'}
+ // お手本の指は札より手前に描く
+ // 指の後ろの光の点は、えらんでいる味の色（暗い所で灰色のにごった点に見えないように）
+ const tc=((FL[flavor]||FL[0]).c).map(v=>Math.round(v+(255-v)*.45)).join(',');
+ const tn=first?8:12;for(let k=1;k<tn;k++){const aa=ghost.a-k*.1;ctx.fillStyle='rgba('+tc+','+((.55-k*.042)*(first?.85:1)).toFixed(3)+')';ctx.beginPath();ctx.arc(cx+Math.cos(aa)*gr2,cy+Math.sin(aa)*gr2,(first?9:7)-k*.55,0,TAU);ctx.fill()}
+ const fs=first?46:34;
+ ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(gx,gy,first?16:12,0,TAU);ctx.fill();
+ ctx.font=fs+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('👆',gx+fs*.08,gy-fs*.12);ctx.textBaseline='alphabetic';
+}
+// 下のボタン欄の上端（割りばしとわたあめが重ならないように使う）
+// 下の操作帯の上端。「うまれそう…」の札が出ている間は札の上端までを操作帯とみなし、わたあめが札の下に隠れないよう少し上へ（ゆっくり動かす）
+let bTop=0;function measBottom(){try{const r=document.querySelector('#makeHud .bottom').getBoundingClientRect();if(r.height>0){let t=r.top+14;const om=$('omen');// なべの底は札のすぐ上で止める（札がなべにかぶらない）。札が跳ねる動きの影響を受けないよう、offsetTop で測る
+  if(om&&om.textContent&&om.offsetHeight>0)t=Math.min(t,r.top+om.offsetTop-3);
+ if(!bTop||Math.abs(t-bTop)>240)bTop=t;else bTop+=(t-bTop)*.12}}catch(e){}}
+// R0＝なべ・割りばしなど機械の大きさ、R＝わたあめの大きさ（少しだけ巻いた間は mkZ で寄って大きく見せる）
+var mkZ=1;
+function geom(){const b=bTop>260?Math.min(bTop,H):H*.78;const R0=Math.max(40,Math.min(W*.44,H*.3,(b-118)/2.2));const cx=W/2,cy=Math.min(Math.max(H*.4,118+R0*.95),b-R0*1.1-4);return {cx,cy,R:mode==='make'?R0*mkZ:R0,R0}}
+// 寄りの目標：巻いたいちばん遠い所が小さいほど大きく寄る（最大2倍）。大きく巻くと1倍にもどる
+// 見た目の大きさ m×zoom＝2m−m²/0.85 は m≦0.85 で単調にふえるので、指の位置までのびる感覚はそのまま
+function updZoom(dt){let zt=1;if(prof&&added>=.4&&!isShGoal()){let m=0;for(let i=0;i<N;i++)if(prof.r[i]>m)m=prof.r[i];zt=1+Math.max(0,1-m/.85)}
+ mkZ+=(zt-mkZ)*Math.min(1,dt*2.5);if(Math.abs(zt-mkZ)<.002)mkZ=zt}
+// 巻いたわたあめの「糸のすじ」と「ざらめのきらめき」：やわらかい粒だけだと、ぼやけた「もや」に見えるので、
+// 体の形にそって流れる明るい細い糸（回すと速く流れる）と、ときどき光る小さな粒を重ねて、わたあめの手ざわりを見せる
+// 流れる角度は毎フレーム足していく（T×速さ だと、回す速さが変わった瞬間に糸が飛んでちらつく）
+// 巻き途中のわたあめの「芯」：やわらかい粒だけだと、少し巻いた形がうすく透けて恐竜の形が分かりにくいので、
+// 体の形（となりの向きとまぜてなめらかにした半径）を、その向きの味の色で不透明にぬり、もこもこのふちと光・かげを付けてから粒を重ねる。
+// 向きごとの扇形を別の絵に不透明でぬってから1回でうすく重ねるので、扇形のつなぎ目に線が出ない
+let coreC=null;
+function drawCore(dp,cx,cy,R){
+ if(added<.05)return;let mr=0;for(let i=0;i<N;i++)if(dp.r[i]>mr)mr=dp.r[i];if(mr<.1)return;
+ const hw=Math.ceil(R*(mr+.2)+4),sz=Math.ceil(hw*2*DPR);if(sz<4)return;
+ if(!coreC)coreC=document.createElement('canvas');if(coreC.width!==sz){coreC.width=coreC.height=sz}
+ const g=coreC.getContext('2d');g.globalAlpha=1;g.globalCompositeOperation='source-over';g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,sz,sz);g.setTransform(DPR,0,0,DPR,0,0);
+ const rs=new Float32Array(N);for(let i=0;i<N;i++)rs[i]=(dp.r[(i-2+N)%N]+dp.r[(i-1+N)%N]*2+dp.r[i]*3+dp.r[(i+1)%N]*2+dp.r[(i+2)%N])/9;
+ const da=TAU/N*.6,er=i=>(rs[i]*.97+Math.min(.06,rs[i]*.3))*R,lt=f=>'rgb('+(FL[f]||FL[flavor]).c.map(v=>Math.round(v+(255-v)*.2)).join(',')+')';
+ // 1回目（ow>0）は味の色をこくした色で少し太らせてぬり、2回目に本体の色を重ねる
+ // ＝体の外がわだけに、形にぴったりそった1本のふちどりが残る（うまれた恐竜と同じ見え方。中に線は入らない）
+ const dkc=f=>'rgb('+(FL[f]||FL[flavor]).c.map(v=>Math.round(v*.6)).join(',')+')';g.lineJoin='round';
+ for(const ow of [Math.max(1.5,R*.013),0]){const col=ow?dkc:lt;g.lineWidth=ow*2;
+ for(let i=0;i<N;i++){const a=i/N*TAU,r0=er(i),r1=er((i+1)%N);if(r0<1&&r1<1)continue;
+  g.fillStyle=col(colAt(dp,i,dp.r[i]*.7));
+  g.beginPath();g.moveTo(hw,hw);g.lineTo(hw+Math.cos(a-da)*r0,hw+Math.sin(a-da)*r0);g.lineTo(hw+Math.cos(a)*r0,hw+Math.sin(a)*r0);g.lineTo(hw+Math.cos(a+TAU/N)*r1,hw+Math.sin(a+TAU/N)*r1);g.lineTo(hw+Math.cos(a+TAU/N+da)*r1,hw+Math.sin(a+TAU/N+da)*r1);g.closePath();g.fill();if(ow){g.strokeStyle=g.fillStyle;g.stroke()}}
+ // ふちに丸いふくらみを並べて、綿のかたまりのもこもこした形にする
+ for(let i=0;i<N;i+=2){if(rs[i]<.14)continue;const a=i/N*TAU,q=R*(.045+.05*rs[i])*(.85+.3*hash(i,61)),d=er(i)-q*.55;g.fillStyle=col(colAt(dp,i,dp.r[i]*.98));g.beginPath();g.arc(hw+Math.cos(a)*d,hw+Math.sin(a)*d,q+ow,0,TAU);g.fill()}}
+ // わたあめの粒（しま模様・マーブル）は、かたまりの形の中だけに描く。外へはみ出すと、ふちがぼやけて形が分からなくなる
+ g.globalCompositeOperation='source-atop';g.globalAlpha=.6;drawBody(g,dp,hw,hw,R,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ // 立体感：左上からの光と、下がわのかげ（線ではなく塗りで「ふっくら」を見せる）
+ {let sx=0,sy=0;for(let i=0;i<N;i++){const a=i/N*TAU;sx+=Math.cos(a)*rs[i];sy+=Math.sin(a)*rs[i]}const px=hw+sx/N*R,py=hw+sy/N*R,m=R*mr;g.globalCompositeOperation='source-atop';
+  const hg=g.createRadialGradient(px-m*.25,py-m*.35,0,px-m*.25,py-m*.35,m*.85);hg.addColorStop(0,'rgba(255,255,255,.42)');hg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=hg;g.fillRect(0,0,hw*2,hw*2);
+  const dg=g.createLinearGradient(0,py,0,py+m*.95);dg.addColorStop(0,'rgba(90,10,70,0)');dg.addColorStop(1,'rgba(90,10,70,.24)');g.fillStyle=dg;g.fillRect(0,0,hw*2,hw*2);g.globalCompositeOperation='source-over'}
+ // 以前は少し大きくした同じ絵を2枚うすく重ね、さらに太い影の線を引いていたが、輪郭が2重・3重の「ゴースト」に見えたのでやめた
+ ctx.save();ctx.globalAlpha=Math.min(1,.35+added*2);ctx.drawImage(coreC,cx-hw,cy-hw,hw*2,hw*2);ctx.restore();return true}
+let spunA=0,spunT=0;
+function drawSpun(dp,cx,cy,R){
+ const dt=Math.max(0,Math.min(.1,T-spunT));spunT=T;spunA=(spunA+dt*(.12+spinE*3.2))%(TAU*1000);
+ if(added<.05)return;const fa=Math.min(1,added*1.5);let mr=0;for(let i=0;i<N;i++)if(dp.r[i]>mr)mr=dp.r[i];if(mr<.15)return;
+ const sp=spunA,lw=Math.max(1,R*.011);ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=lw;
+ // 半径はとなりの向きとまぜてなめらかに（いちばん近い向きの値だけだと、トゲトゲの形で糸がギザギザの「白い線画」に見える）
+ const rs=new Float32Array(N);for(let i=0;i<N;i++)rs[i]=(dp.r[(i-2+N)%N]+dp.r[(i-1+N)%N]*2+dp.r[i]*3+dp.r[(i+1)%N]*2+dp.r[(i+2)%N])/9;
+ const pt=(a,f,w)=>{const u=((a%TAU+TAU)%TAU)/TAU*N,i0=Math.floor(u)%N,i1=(i0+1)%N,t=u-Math.floor(u),rv=rs[i0]+(rs[i1]-rs[i0])*t,ii=t<.5?i0:i1;return [Math.min(rv,dp.r[ii]+.04),ii,Math.min(rv,dp.r[ii]+.04)*f*R*(1+w)]};
+ // わたあめの芯のふんわりした厚み：中ほどを味の色で少しだけ濃くして、割りばしがすけて「もや」に見えないように
+ {let sx=0,sy=0,sn=0;for(let i=0;i<N;i+=2){const a=i/N*TAU;sx+=Math.cos(a)*rs[i];sy+=Math.sin(a)*rs[i];sn++}
+  let im=0;for(let i=1;i<N;i++)if(dp.r[i]>dp.r[im])im=i;
+  const c=(FL[colAt(dp,im,dp.r[im]*.4)]||FL[flavor]).c,lc=c.map(v=>Math.round(v+(255-v)*.35)).join(',');
+  const gx=cx+sx/sn*R*.5,gy=cy+sy/sn*R*.5,g=ctx.createRadialGradient(gx,gy,0,gx,gy,R*mr*.8);
+  g.addColorStop(0,'rgba('+lc+','+(.34*fa).toFixed(3)+')');g.addColorStop(.6,'rgba('+lc+','+(.18*fa).toFixed(3)+')');g.addColorStop(1,'rgba('+lc+',0)');
+  ctx.fillStyle=g;ctx.beginPath();for(let i=0;i<=N;i++){const k=i%N,a=k/N*TAU,rr=rs[k]*R*.86;if(i)ctx.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);else ctx.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
+ for(let s=0;s<20;s++){const f=.4+hash(s,13)*.52,a0=hash(s,17)*TAU+sp*(.55+f*.7),span=.32+hash(s,19)*.5;
+  const [r0,i0]=pt(a0+span/2,f,0);if(r0<.2)continue;const c=FL[colAt(dp,i0,r0*f)]||FL[flavor];
+  const lc=c.c.map(v=>Math.round(v+(255-v)*.62)).join(',');
+  ctx.strokeStyle='rgba('+lc+','+((.08+spinE*.24)*fa).toFixed(3)+')';ctx.beginPath();let on=false;
+  let pr=-1;for(let t=0;t<=8;t++){const a=a0+span*t/8,[rv,,rr]=pt(a,f,.035*Math.sin(t*1.3+s*2.1));if(rv<.15){on=false;continue}
+   // 半径が急に変わる所（トゲの根もと）で糸を切る：折れ線のカギ形にならないように
+   if(on&&Math.abs(rv-pr)>.09)on=false;pr=rv;
+   const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;if(on)ctx.lineTo(x,y);else{ctx.moveTo(x,y);on=true}}
+  ctx.stroke()}
+ // ざらめのきらめき（小さな十字の光が、またたくように）
+ ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,lw*.9);
+ for(let s=0;s<7;s++){const tw=Math.sin(T*(1.6+hash(s,23))+s*1.9);if(tw<.55)continue;const k=(tw-.55)/.45,f=.3+hash(s,29)*.55,a=hash(s,31)*TAU+sp*(.55+f*.7);
+  const [rv,,rr]=pt(a,f,0);if(rv<.25)continue;const x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr,z=R*(.025+.03*k);
+  ctx.globalAlpha=.85*k*fa;ctx.beginPath();ctx.moveTo(x-z,y);ctx.lineTo(x+z,y);ctx.moveTo(x,y-z);ctx.lineTo(x,y+z);ctx.stroke()}
+ ctx.restore()}
+function updSugar(){const s=Math.max(0,sugar),b=$('sugarBar'),t=$('sugarTx');b.style.width=s+'%';
+ // もどせるものがない間は「まきもどす」をうすくする（巻く前から目立って、押すボタンに迷わないように）
+ $('redoBtn').classList.toggle('empty',added<.3);
+ // 少し巻いたら、ふ化ボタンの「まず巻いてね」を「もっと巻いてね」にかえ、押せるまであとどれだけかを色のたまり方で見せる
+ {const hb=$('hatchBtn');hb.classList.toggle('more',added>.05);hb.style.setProperty('--p',Math.round(Math.max(0,Math.min(1,added/1.5))*100)+'%')}
+ // 残りが少ないと色が変わり、文字でも知らせる
+ b.style.background=s<25?'linear-gradient(90deg,#ffd27a,#ffb36b)':'';
+ if(t){const tx=s<=0?'ざらめ切れ！ふ化しよう':s<25?'ざらめ のこり少し！':s>=99.5?'🍬 ざらめ まんたん':'🍬 ざらめ のこり '+Math.ceil(s)+'%';if(t.textContent!==tx)t.textContent=tx;t.style.color=s<=0?'#ffe79a':'';t.style.textShadow=s<=0?'0 1px 2px #000':''}}
+function grow(x,y){
+ const {cx,cy,R}=geom();const dx=x-cx,dy=y-cy;const d=Math.hypot(dx,dy)/R;const a=Math.atan2(dy,dx);
+ if(prevA===null){prevA=a;prevP.x=x;prevP.y=y;return}
+ let da=a-prevA;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;prevA=a;
+ const mv=Math.min(.25,Math.hypot(x-prevP.x,y-prevP.y)/R);prevP.x=x;prevP.y=y;
+ const spin=Math.min(Math.abs(da),.6);spinE=Math.min(1,spinE+spin*.5+mv*.4);
+ // 周回カウント（同じ向きに1周するごと）
+ if(dragging&&d>.12&&Math.abs(da)<1.2){lapAcc+=da;if(Math.abs(lapAcc)>=TAU){lapAcc-=Math.sign(lapAcc)*TAU;onLap(x,y,cx,cy,R)}}
+ if(sugar<=0||d<.08)return;
+ const tgt=Math.min(d,1.05);const bi=Math.round(((a+TAU)%TAU)/TAU*N)%N;
+ const amt=spin*.32+mv*.18+.003;let used=0,nb=false;
+ // かがみ巻き：左右反対の位置にも同じだけ巻く
+ const mbi=(N*1.5-bi)%N|0;const cs=mirror&&mbi!==bi?[bi,mbi]:[bi];
+ for(const c0 of cs)for(let k=-4;k<=4;k++){const i=(c0+k+N)%N;const fo=1-Math.abs(k)/5;
+  if(prof.r[i]<tgt){const ad=Math.min(tgt-prof.r[i],amt*fo);prof.r[i]+=ad;used+=ad;prof.cnt[i][flavor]+=ad+.0001;
+   // 巻いた順に色の帯を記録（味を変えるとしま模様に）
+   const b=prof.L[i],lb=b[b.length-1],pe=b.length>1?b[b.length-2][0]:0;
+   if(lb&&lb[1]===flavor)lb[0]=prof.r[i];
+   else if(lb&&lb[0]-pe<.02){lb[1]=flavor;lb[0]=prof.r[i]}
+   else{b.push([prof.r[i],flavor]);if(b.length>6)b.splice(0,1);if(lb)nb=true}}
+  else prof.cnt[i][flavor]+=amt*fo*.05;
+ }
+ if(used>0){if(cs.length>1)mirUsed=true;added+=used*(cs.length>1?.75:1);sugar-=used*(cs.length>1?2.1:2.6);updSugar();
+  if(Math.random()<.12)noise(.08,3000+Math.random()*3000,6000,.06);
+  if(Math.random()<.6)parts.push({x,y,vx:(cx-x)*.02+(Math.random()-.5)*40,vy:(cy-y)*.02+(Math.random()-.5)*40,l:1,c:flavor});
+  if(cs.length>1&&Math.random()<.6){const mx=2*cx-x;parts.push({x:mx,y,vx:(cx-mx)*.02+(Math.random()-.5)*40,vy:(cy-y)*.02+(Math.random()-.5)*40,l:1,c:flavor})}
+  if(added>1.5&&sugar>0){const hb=$('hatchBtn');if(hb.disabled){hb.disabled=false;$('redoBtn').classList.remove('pulse');$('mirBtn').classList.remove('pulse');hb.classList.toggle('tip',(save.made|0)<3);hb.classList.remove('ready');void hb.offsetWidth;hb.classList.add('ready');tone(1047,.12,'triangle',.08);tone(1568,.16,'triangle',.07,null,.08);setTimeout(()=>hb.classList.remove('ready'),950)}}
+  if(sugar<=0){sugar=0;updSugar();$('hatchBtn').disabled=false;$('hatchBtn').classList.remove('tip');$('hatchBtn').textContent='ざらめ切れ！ふ化！';$('hatchBtn').classList.add('flash');tone(880,.15,'triangle',.2);tone(660,.2,'triangle',.2,null,.12)}
+ }
+ if(nb){const st=stripesOf(prof);if(st>mkStripe){mkStripe=st;if(st>=2){const nm=patName(st);stripeFx={t:nm,l:1.6};[660,880,1100,1320,1568].slice(0,st).forEach((f,i)=>tone(f,.09,'triangle',.08,null,i*.05));
+   if(st===3)say2('しましまになってきた！');else if(st===4)say2('マーブルもようだ〜！');else if(st>=5)say2('ミルフィーユみたい…！')}}}
+ if(added>.5&&!firstPulse&&!helpMini)setHelpMini();
+}
+let mkStripe=1,stripeFx=null;
+// 🪞かがみ巻き（左右対称）と 🧹まきなおし
+let mirror=false,mirUsed=false,mirFx=0,redoArm=0;
+function setMirror(v,quiet){mirror=!!v;$('mirBtn').classList.toggle('on',mirror);try{save.mir=mirror?1:0;store()}catch(e){}
+ if(quiet)return;mirFx=1;
+ if(mirror){[660,990,1320].forEach((f,i)=>tone(f,.12,'triangle',.1,null,i*.06));if(mode==='make'&&added>=1.5)say2(pick(['かがみの世界だ〜','左右おんなじになるよ','つばさが生えそう！']))}
+ else{[1320,990,660].forEach((f,i)=>tone(f,.1,'triangle',.08,null,i*.05))}
+ toast(mirror?'🪞 かがみ巻き ON<br><span style="font-size:13px">左右おなじ形に巻けるよ（ざらめも少し多く使う）</span>':'🪞 かがみ巻き OFF')}
+// ↩️ ひと筆もどす：指をおろすたびに形を覚えておき、1回おすごとに1筆ずつ戻す
+let undoStk=[];
+function snapMk(){if(mode!=='make'||!prof)return;if(redoArm){redoArm=0;$('redoBtn').classList.remove('warn')}const l=undoStk[undoStk.length-1];if(l&&l.added===added&&l.sugar===sugar)return;
+ undoStk.push({r:prof.r.slice(),cnt:prof.cnt.map(a=>a.slice()),L:prof.L.map(b=>b.map(x=>x.slice())),sugar,added,u:[mirUsed,sqUsed,altUsed,mkLaps]});if(undoStk.length>15)undoStk.shift()}
+function undoMk(){
+ let s=null;while(undoStk.length){const c=undoStk.pop();let df=0;for(let i=0;i<N;i++)df+=Math.abs(c.r[i]-prof.r[i]);if(df>.01){s=c;break}}
+ if(!s||s.added<.3)return false;
+ const {cx,cy,R}=geom();
+ for(let i=0;i<N;i+=2){const dr=prof.r[i]-s.r[i];if(dr>.03){const a=i/N*TAU,rr=prof.r[i]*R,v=50+Math.random()*70;parts.push({x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,l:.7,c:SP[prof.c[i]]?prof.c[i]:flavor})}}
+ // もどした筆で使った「かがみ・ぎゅっ・こうご巻き」の印と周回数も、いっしょにもどす（使っていない子のカードや称号に残っていた）
+ if(s.u)[mirUsed,sqUsed,altUsed,mkLaps]=s.u;
+ prof.r=s.r;prof.cnt=s.cnt;prof.L=s.L;sugar=s.sugar;added=s.added;updSugar();prevA=null;mkStripe=Math.max(1,stripesOf(prof));mkF=null;
+ // もどした形をすぐ調べ直す（次の判定まで最大0.4秒、恐竜の顔・足・しっぽが消えて、巻く前の赤ちゃんの顔がちらっと出ていた）
+ try{omen()}catch(e){}omenT=.4;
+ const hb=$('hatchBtn');hb.disabled=added<1.5;if(sugar>0){hb.textContent='ふ化！';hb.classList.remove('flash')}
+ [990,784,587].forEach((f,i)=>tone(f,.08,'triangle',.08,null,i*.05));noise(.15,1800,700,.08);
+ undoN++;if(undoN===1||undoN%4===0)toast('↩️ ひと筆もどした<br><span style="font-size:13px">'+(undoStk.length?'おすたびに、1筆ずつもどるよ':'これ以上もどすと、まっさらに')+'</span>');
+ else say2(pick(['ちょっと前のわたしだ','しゅるしゅる〜','巻きもどし〜','ここからやり直し？']));
+ return true}
+let undoN=0;
+function doRedo(){
+ if(mode!=='make')return;
+ if(added<.3){pop(.8);babyBub={t:'まだ もどすものがないよ',l:1.6};return}
+ if(!redoArm&&undoMk())return;
+ if(!redoArm||T-redoArm>2.2){redoArm=T;$('redoBtn').classList.add('warn');pop(.7);toast('🧹 もう1回おすと、まっさらに');clearTimeout(doRedo.t);doRedo.t=setTimeout(()=>{redoArm=0;$('redoBtn').classList.remove('warn')},2200);return}
+ redoArm=0;undoStk=[];$('redoBtn').classList.remove('warn');clearTimeout(doRedo.t);
+ // わたあめがほどけて飛びちる
+ const {cx,cy,R}=geom();for(let i=0;i<36;i++){const a=i/36*TAU,bi=Math.round(i/36*N)%N,rr=prof.r[bi]*R,v=90+Math.random()*120;parts.push({x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,l:.9,c:prof.r[bi]>.1&&SP[prof.c[bi]]?prof.c[bi]:flavor})}
+ noise(.35,2500,600,.2);tone(700,.25,'sine',.12,250);
+ prof=newProf();sugar=100;added=0;prevA=null;MK.omenReset(true);mkF=null;mkSp='';mkStripe=1;mkLaps=0;mkCombo=0;mkLapBest=0;fitHi=0;mirUsed=false;altUsed=false;sq=null;sqUsed=false;mkBub=null;
+ updSugar();$('omen').textContent='';const hb=$('hatchBtn');hb.disabled=true;hb.classList.remove('flash');hb.textContent='ふ化！';
+ toast('🧹 まっさら！<br><span style="font-size:13px">'+pick(['もう一回、ぐるぐるしよ','こんどはどんな形にする？','ざらめも満タンにもどったよ'])+'</span>')}
+// 🤏ぎゅっ：わたあめを長おし → 指の位置までへこむ（ざらめが少しもどる）
+let sq=null,sqUsed=false,sqSnd=0;
+function sqInside(x,y){if(!prof||added<1.5||!fe('sq'))return false;const {cx,cy,R}=geom();const dx=x-cx,dy=y-cy,d=Math.hypot(dx,dy)/R;if(d<.1)return false;const bi=Math.round(((Math.atan2(dy,dx)+TAU)%TAU)/TAU*N)%N;return d<=prof.r[bi]+.04}
+function sqStart(){
+ sq={t:0,n:0};prevA=null;lapAcc=0;mkCombo=0;mkSur=1;
+ tone(180,.18,'sine',.22,110);noise(.12,900,300,.12);
+ if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}
+ if(!save.sqTip){save.sqTip=1;store();toast('🤏 ぎゅっ！<br><span style="font-size:13px">指を内側へ動かすと、そこがへこむよ</span>')}
+ else say2(pick(['ぎゅっ…！','むぎゅ〜','そこ、へこむよ？','かたちを彫る気だね']))}
+function sqAt(x,y,dt){
+ const {cx,cy,R}=geom();const dx=x-cx,dy=y-cy;const d=Math.max(.1,Math.hypot(dx,dy)/R);const bi=Math.round(((Math.atan2(dy,dx)+TAU)%TAU)/TAU*N)%N;
+ const mbi=(N*1.5-bi)%N|0;const cs=mirror&&mbi!==bi?[bi,mbi]:[bi];let cut=0;
+ for(const c0 of cs)for(let k=-3;k<=3;k++){const i=(c0+k+N)%N;const fo=1-Math.abs(k)/4;const tg=d+(1-fo)*.12;
+  if(prof.r[i]>tg){const nr=Math.max(tg,prof.r[i]-dt*1.6*fo);cut+=prof.r[i]-nr;prof.r[i]=nr;
+   const b=prof.L[i];for(const x of b)if(x[0]>nr)x[0]=nr;while(b.length>1&&b[b.length-2][0]>=nr-1e-4)b.pop()}}
+ if(cut>0){sq.n+=cut;sqUsed=true;sugar=Math.min(100,sugar+cut*1.2);updSugar();spinE=Math.min(1,spinE+.15);
+  if(sugar>0&&$('hatchBtn').textContent!=='ふ化！'){const hb=$('hatchBtn');hb.textContent='ふ化！';hb.classList.remove('flash')}
+  sqSnd-=dt;if(sqSnd<=0){sqSnd=.09;tone(140+Math.random()*60,.1,'sine',.1,90);if(Math.random()<.5)noise(.06,1200,400,.06)}
+  if(Math.random()<.35){const a=Math.atan2(dy,dx)+(Math.random()-.5)*.6,rr=prof.r[bi]*R;parts.push({x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr,vx:Math.cos(a)*(40+Math.random()*60),vy:Math.sin(a)*(40+Math.random()*60)-20,l:.6,c:SP[prof.c[bi]]?prof.c[bi]:flavor,star:1})}}
+}
+function drawSq(dt){
+ if(!sq)return;sq.t+=dt;const x=finger.x,y=finger.y,p=Math.min(1,sq.t*5);
+ ctx.save();ctx.globalAlpha=.85*p;ctx.strokeStyle='#ffe79a';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.lineDashOffset=T*30;
+ ctx.beginPath();ctx.arc(x,y,16+Math.sin(T*12)*2,0,TAU);ctx.stroke();ctx.setLineDash([]);
+ ctx.font='26px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🤏',x+22,y-26);
+ ctx.font='bold 14px sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(50,15,50,.85)';ctx.strokeText('ぎゅっ',x-26,y-30);ctx.fillStyle='#ffe79a';ctx.fillText('ぎゅっ',x-26,y-30);
+ if(mirror){const mx=2*geom().cx-x;ctx.globalAlpha=.45*p;ctx.strokeStyle='#bfefff';ctx.beginPath();ctx.arc(mx,y,14,0,TAU);ctx.stroke()}
+ ctx.restore()}
+$('mirBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();setMirror(!mirror)});
+$('redoBtn').addEventListener('click',e=>{e.stopPropagation();initAudio();doRedo()});
+// ぐるぐる周回：1周ごとに音階が上がる・きらきら・連続記録
+let lapAcc=0,lapB0=0,mkLaps=0,mkCombo=0,mkLapBest=0,lapPops=[],lapBig=null;
+const LAPNT=[523,587,659,784,880,1047,1175,1319,1568,1760,2093,2349,2637];
+const LAPSAY={5:'ぐるぐる5周！',10:'めがまわる〜！10周！',15:'ふわっふわになってきた！',20:'ぐるぐる名人だ…！',30:'まだ回るの！？',50:'もう竜巻だよ〜！'};
+function onLap(x,y,cx,cy,R){
+ mkLaps++;mkCombo++;if(mkCombo>mkLapBest)mkLapBest=mkCombo;
+ const n=mkCombo,big=n%5===0;
+ tone(LAPNT[Math.min(n-1,LAPNT.length-1)],.14,'triangle',.08);
+ if(big){tone(LAPNT[Math.min(n+1,LAPNT.length-1)],.2,'sine',.07,null,.06);tone(LAPNT[Math.min(n+3,LAPNT.length-1)],.25,'sine',.06,null,.12);lapBig={n,l:1.5}}
+ lapPops.push({x,y,n,l:1});if(lapPops.length>6)lapPops.shift();
+ if(navigator.vibrate)try{navigator.vibrate(big?[12,40,18]:8)}catch(e){}
+ if(alt&&mode==='make'){flavor=flavor===alt.a?alt.b:alt.a;altUsed=true;markFl();altFx={c:flavor,l:.6};tone(FL[flavor]&&flavor===alt.a?1320:990,.08,'sine',.07,null,.04)}
+ if(prof){const k=big?16:6;for(let i=0;i<k;i++){const a=i/k*TAU+Math.random()*.3,bi=Math.round(((a%TAU+TAU)%TAU)/TAU*N)%N,rr=Math.max(.2,prof.r[bi])*R,v=(big?120:60)+Math.random()*60;
+  parts.push({x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,l:big?1:.6,c:prof.r[bi]>.1&&SP[prof.c[bi]]?prof.c[bi]:flavor,star:1})}}
+ const sv=LAPSAY[n]||(n>50&&n%10===0?n+'周…すごすぎ！':null);if(sv)say2(sv);
+ if(n===20&&!(save.lapBest>=20)){save.lapBest=20;const nw=checkBadges();if(nw.length){store();toast(nw.join('<br>'))}}
+}
+// 巻いている途中のわたあめがしゃべる（のぞき目＋ふきだし）
+let mkHx=null,mkHy=0;// 巻き途中の顔の位置（なめらかに動かす）
+let mkHs=0,mkHb=0,babyE=0;// 顔の大きさ（R を1とした目の半径）・顔が動きだすときのまばたき・赤ちゃんの顔の最後の大きさ
+let mkF=null,mkSp='',mkSur=0,mkBub=null,mkBubCD=2.5,mkIdle=0;
+const MKSAY={chibi:['まだちっちゃいよ','もうちょっと巻いて〜'],oomofu:['おもたい…','でっかくなってきた！'],nobi:['首がスースーする','空が近い！'],pata:['とべそうな気がする！','うでがパタパタする'],gabu:['口がでかくなってきた','なんでも食べられそう'],shippo:['しっぽ長っ','うしろが重い〜'],toge:['チクチクする！','ギザギザだぜ'],petan:['ぺちゃんこ…','すきまに入れそう'],manmaru:['まんまる〜','ころがりたい'],niji:['いろんな味がする！','虹みたいな気分'],king:['なんか…えらくなってきた','ひれふせ…なんちゃって'],cola:['シュワシュワする','ケプッ'],matcha:['にがい…でも落ちつく','ほぅ…'],ginga:['お星さまが見える…','宇宙の味がする'],futsu:['ふつう…かな？','ふつうも悪くないよ']};
+function say2(t){mkBub={t,l:2.6};mkBubCD=3.2+Math.random()*2.2;tone(1100+Math.random()*500,.06,'sine',.06);tone(1500+Math.random()*500,.06,'sine',.05,null,.07)}
+function mkLine(sp){
+ if(sugar<=0)return pick(['はやく出して〜！','「ふ化！」をおして〜','もう巻けないよ〜']);
+ if(sugar<28)return pick(['そろそろ…うまれそう','おなかの中がムズムズ','もうすぐ会えるね']);
+ if(spinE>.75)return pick(['めがまわる〜','はやいはやい！','ふわわわわ','ぐるぐる〜っ！']);
+ if(!dragging&&mkIdle>4)return pick(['つづきは？','ねえ、もっと巻いて','ふ化させてもいいよ？','つついてもいいよ？'].concat(fe('sq')?['長おしで、ぎゅっとへこむよ？']:[],fe('redo')&&!undoN?['失敗しても↩️で1筆もどせるよ']:[]));
+ if(fe('sq')&&!(save.sqMade>=1)&&!sqUsed&&Math.random()<.12)return pick(['わたしを長おしすると、ぎゅっとへこむよ','巻きすぎたら、長おしでぎゅっ！']);
+ if(sqUsed&&mkSp!=='toge'&&!(save.sqToge>=1)&&Math.random()<.2)return pick(['ぎゅっ・ぎゅっと何か所もへこませると…トゲトゲ？','へこみを交互に作ってみて！']);
+ if(mkStripe<2&&added>2.5&&Math.random()<.3)return pick(['下の味をかえると、しましまになるよ','とちゅうで味をかえてみて？']);
+ if(fe('alt')&&!alt&&!(save.altMil>=1)&&prevFl!=null&&prevFl!==flavor&&Math.random()<.15)return pick(['いまの味をもう一度おすと、🔁こうご巻き！','同じ味ボタンを2回おすと、1周ごとに味がかわるよ']);
+ if(alt&&mkStripe<5&&Math.random()<.25)return pick(['外へ外へ、ぐるぐる広げて！','1周ごとに味がかわってる〜','ミルフィーユまで、あと少し？']);
+ if(fe('mir')&&!mirror&&!(save.mirPata>=1)&&Math.random()<.1)return pick(['下の🪞をおすと、左右おなじに巻けるよ','🪞かがみ巻きで、つばさが作れるかも？']);
+ if(mirror&&mkSp!=='pata'&&Math.random()<.25)return pick(['左と右をのばすと、つばさになるかも','横にぐーんと巻いてみて！']);
+ if(save.made&&!(save.lapBest>=20)&&!mkCombo&&Math.random()<.12)return pick(['指をはなさず、何周できるかな？','ぐるぐる回るほど、ふわふわになるよ']);
+ if(save.made>=2&&save.order&&SPI[save.order]!=null){// 注文の中身は画面の上の札（ordTop）にいつも出ているので、ふきだしではくり返さない（同じ文が2つ並んで見えた）
+  if(sp===save.order)return pick(['注文どおりかも！','いまの形、いい感じ！'])}
+ return pick(MKSAY[sp]||MKSAY.futsu);
+}
+// 巻き途中は「わたあめ＋顔」だけにする。足先・しっぽ・背びれも先に見せていたときは、いびつな形ほど部品がばらばらに付いて、
+// どこが頭でどこが体か分からなかった。足・しっぽ・背びれは「ふ化！」をおしてから生える（形の変化も大きく見える）
+// 顔の置き場所（R を1とした [x,y]）：頭の向きの近くで、目と口が形のふちからはみ出さないだけの広さがあるふくらみの中。
+// くびれた首の上に目がのると「体の途中に目が付いた」ように見えるので、ふちまでの距離を測ってえらぶ。
+// 頭の向きの線の上だけでさがすと、片がわへふくらんだ形で目がふちにくっついたので、線の左右へもずらしてさがす
+function mkFaceP(p,f){
+ const s0=seedR(),v=i=>Math.max(s0,p.r[(i+N)%N]),X=[],Y=[];
+ for(let i=0;i<N;i++){const a=i/N*TAU,r=(v(i-2)+v(i-1)*2+v(i)*3+v(i+1)*2+v(i+2))/9;X.push(Math.cos(a)*r);Y.push(Math.sin(a)*r)}
+ const a=f.headI/N*TAU,hr=p.r[f.headI],nx=-Math.sin(a),ny=Math.cos(a),ca=Math.cos(a)*hr,sa=Math.sin(a)*hr,es=eyeK(f),need=es*3.6;let best=-1e9,bp=[ca*.68,sa*.68];
+ for(let j=0;j<=14;j++)for(let q=-5;q<=5;q++){const k=.36+j*.04,o=q*.035,fx=ca*k+nx*o,fy=sa*k+ny*o,x=fx,y=fy-es*.4;let d=81;
+  // ふちの外がわの場所は候補にしない
+  const w=(Math.round(Math.atan2(y,x)/TAU*N)+N)%N;if(x*x+y*y>=X[w]*X[w]+Y[w]*Y[w])continue;
+  for(let i=0;i<N;i++){const dx=X[i]-x,dy=Y[i]-y,e=dx*dx+dy*dy;if(e<d)d=e}
+  // 広さが足りる所の中では、頭の向きの .68 に近い所。どこも足りなければいちばん広い所
+  const c=Math.min(Math.sqrt(d),need)-Math.abs(k-.68)*.03-Math.abs(o)*.08;if(c>best){best=c;bp=[fx,fy]}}
+ return bp}
+// 巻きはじめの「まるい芯」の半径：巻いた所がまだ細い間も、赤ちゃんの顔が必ずまるいわたあめの上にのるように
+// （細くのびたわたあめより顔が大きく、目とほっぺが体の外に浮いて見えた）。形ができるころ（added 2）には消える。見た目だけで、判定には使わない
+function seedR(){const a=added||0;if(a<.05||a>=2)return 0;const q=Math.max(0,Math.min(1,(a-1.3)/.7));return (W>H?.32:.27)*(.75+.25*Math.min(1,a/.3))*(1-q*q*(3-2*q))}
+// 巻き途中の目の大きさ：小さく巻いた子ほど目も小さく（寄って大きく映すと、体の半分が目玉に見えた）。ふ化の「ため」もここから始める
+const eyeK=f=>.036*Math.max(.7,Math.min(1,.5+(f&&f.mean||0)*1.25));
+function drawPeek(cx,cy,R,dt){
+ mkSur=Math.max(0,mkSur-dt*2);mkIdle=dragging?0:mkIdle+dt;
+ if(!mkF||added<1.5){mkHx=null;return}
+ const ha=mkF.headI/N*TAU,fp=mkFaceP(prof,mkF),hr=Math.hypot(fp[0],fp[1])*R;
+ // 頭の向きの判定が変わったとき、顔が別の場所へ瞬間移動しないよう、体の上をすべるように追いかける（R を1とした位置で覚える）
+ // 形ができた瞬間は、まん中の「赤ちゃんの顔」の場所と大きさから始め、ぱちっとまばたきして頭のほうへすべっていく
+ // （前は赤ちゃんの顔をうすく消しながら新しい顔を出していたので、途中で顔が2つ重なり、右目の上に灰色の丸が見えた）
+ {const tx=fp[0],ty=fp[1],ts=eyeK(mkF);if(mkHx==null){mkHs=babyE||ts;mkHx=0;mkHy=mkHs*.5;mkHb=.16}
+  else{const k=Math.min(1,dt*7),ks=Math.min(1,dt*10);mkHx+=(tx-mkHx)*k;mkHy+=(ty-mkHy)*k;mkHs+=(ts-mkHs)*ks;mkHb=Math.max(0,mkHb-dt)}}
+ const hx=cx+mkHx*R,hy=cy+mkHy*R;
+ // 目は小さめ（.055 だと、もこもこの体に大きな白い目玉をのせたように見えた）
+ // 目のまわりには体の色のこいふちを細く付けて、白目だけが浮かないようにする。ふ化の「ため」で .055 までなめらかに大きくなる
+ const es=Math.max(R*mkHs,3.6)*(1+mkSur*.35);const bl=((T%3.7)<.12||mkHb>0)?.12:1,eyc=rgb((FL[colAt(prof,mkF.headI,prof.r[mkF.headI]*.68)]||FL[flavor]).c,.55);
+ let lx,ly;if(dragging){const dx=finger.x-hx,dy=finger.y-hy,dd=Math.hypot(dx,dy)||1;lx=dx/dd;ly=dy/dd}else{lx=Math.sin(T*.7);ly=Math.cos(T*.5)*.5}
+ ctx.globalAlpha=1;
+ // ほっぺ：巻く前の赤ちゃん・ふ化の「ため」・うまれた恐竜と同じように、ここでも付ける（形ができたとたんに、ほっぺが消えていた）
+ ctx.fillStyle='rgba(255,100,145,.45)';for(const sd of [-1,1]){ctx.beginPath();ctx.ellipse(hx+sd*es*2.5+es*.2,hy+es*.45,es*.5,es*.3,0,0,TAU);ctx.fill()}
+ for(const ex of [-1.1,1.1]){const x0=hx+ex*es*1.2,y0=hy-es,eo=Math.max(1,es*.13);
+  // つむった目は、うまれたあとと同じ下向きのまるい線
+  if(bl<.5){ctx.strokeStyle='#2a1030';ctx.lineWidth=Math.max(1.3,es*.3);ctx.lineCap='round';ctx.beginPath();ctx.arc(x0,y0-es*.15,es*.62,.14*Math.PI,.86*Math.PI);ctx.stroke();continue}
+  ctx.fillStyle=eyc;ctx.beginPath();ctx.ellipse(x0,y0,es+eo,es*bl+eo,0,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(x0,y0,es,es*bl,0,0,TAU);ctx.fill();
+  // 黒目を大きめに（白目ばかりが目立つと、体の上に白い玉が2つのって見えた）
+  const px=x0+lx*es*.3,py=y0+ly*es*.3;ctx.fillStyle='#2a1030';ctx.beginPath();ctx.ellipse(px,py,es*.66*(1-mkSur*.3),es*.7*bl*(1-mkSur*.3),0,0,TAU);ctx.fill();
+  if(bl>.5){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px+es*.18,py-es*.2,es*.2,0,TAU);ctx.fill();if(sugar<28){ctx.beginPath();ctx.arc(px-es*.15,py+es*.2,es*.1,0,TAU);ctx.fill()}}}
+ // 口：速く回すと「お」の口、ふだんはにっこり
+ if(spinE>.6||mkSur>.3){ctx.fillStyle='#7a1838';ctx.beginPath();ctx.ellipse(hx+es*.4,hy+es*1.1,es*.45,es*.55,0,0,TAU);ctx.fill()}
+ else{ctx.strokeStyle='#5a1838';ctx.lineWidth=Math.max(1.5,es*.25);ctx.lineCap='round';ctx.beginPath();ctx.arc(hx+es*.5,hy+es*.7,es*.6,.2,Math.PI-.2);ctx.stroke()}
+ if(mkSur>.2){ctx.fillStyle='#ffe79a';ctx.font='bold '+Math.round(es*2.6)+'px sans-serif';ctx.textAlign='center';ctx.fillText('！',hx+es*3.4,hy-es*2.2)}
+ ctx.globalAlpha=1;
+ // ふきだし
+ if(mkBub){mkBub.l-=dt;if(mkBub.l<=0){mkBub=null;return}
+  // 上のお知らせが出ている間は、つぶやきを休む（読むものを1つにする）。出る・消えるは手早く（半分すけた灰色の札に見える時間を短く）
+  if($('toast').classList.contains('on'))return;
+  const a=Math.min(1,mkBub.l*9,(2.6-mkBub.l)*12);ctx.globalAlpha=Math.max(0,a);let fs=15;ctx.font='bold '+fs+'px sans-serif';let tw=ctx.measureText(mkBub.t).width+22;
+  if(tw>W-12){fs=Math.max(10,Math.floor(fs*(W-12)/tw));ctx.font='bold '+fs+'px sans-serif';tw=ctx.measureText(mkBub.t).width+22}
+  // ふきだしは顔だけでなく、わたあめのふちより上に出す（顔とわたあめを隠さない）
+  const bx=Math.max(6+tw/2,Math.min(W-6-tw/2,hx));
+  // 頭の向きのふちだけでなく、ふきだしの横はばに入る所すべての、いちばん高いふちより上に（頭のもこもこにかぶっていた）
+  let oy=cy+Math.sin(ha)*Math.max(prof.r[mkF.headI]*R,hr+es*2);for(let i=0;i<N;i++){const a=i/N*TAU,r=(prof.r[i]*1.07+.03)*R;if(Math.abs(cx+Math.cos(a)*r-bx)<tw/2+4)oy=Math.min(oy,cy+Math.sin(a)*r)}
+  // 上の限界：説明の札が出ているときはその下（186）、出ていなければ注文の小さな札のすぐ下（134）まで上げてよい
+  const lim=$('help').style.display==='none'?134:186,upY=Math.min(hy-es*3.4-24,oy-36),up=hy-es*3.4-24>=lim;const by=up?Math.max(lim,upY):hy+es*2.6+30;const tx=Math.max(bx-tw/2+12,Math.min(bx+tw/2-12,hx));
+  ctx.fillStyle='rgba(255,250,253,.96)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx-tw/2,by-15,tw,30,14);else ctx.rect(bx-tw/2,by-15,tw,30);ctx.fill();
+  ctx.beginPath();if(up){ctx.moveTo(tx-6,by+14);ctx.lineTo(tx+6,by+14);ctx.lineTo(tx+2,by+24)}else{ctx.moveTo(tx-6,by-14);ctx.lineTo(tx+6,by-14);ctx.lineTo(tx+2,by-24)}ctx.fill();
+  ctx.fillStyle='#4a1d4a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(mkBub.t,bx,by+1);ctx.textBaseline='alphabetic';ctx.globalAlpha=1}
+}
+// 「🥚 うまれそう…」の札（形の予感・ふ化後の小さなプレビュー・名前の1行収め）は app/make.js（MK.omen / MK.omenReset）
+function omen(){MK.omen()}
+$('hatchBtn').addEventListener('click',e=>{e.stopPropagation();if(mode!=='make'||added<1.5)return;doHatch()});
+function doHatch(){
+ updCol(prof);const p={r:prof.r.slice(),c:prof.c.slice(),cnt:prof.cnt,L:prof.L.map(b=>b.map(x=>x.slice()))};const f=feats(p);const sp=classify(f);
+ delete p.cnt;fillBlank(p,f.dom);
+ const stp=stripesOf(p);if(stp>(save.stripe||0))save.stripe=stp;
+ if(mirUsed){save.mirMade=(save.mirMade||0)+1;if(sp==='pata')save.mirPata=(save.mirPata||0)+1}
+ if(sqUsed){save.sqMade=(save.sqMade||0)+1;if(sp==='toge')save.sqToge=(save.sqToge||0)+1}
+ if(altUsed&&stp>=5)save.altMil=(save.altMil||0)+1;
+ const isNew=!save.found[sp];
+ const pers=Math.floor(Math.random()*PERS.length);
+ const name=FL[f.dom].n.replace('ざらめ','ザラメ')+'の'+pick(NICK);
+ const say=pick(PERS[pers][1]);
+ const shiny=Math.random()<(sp==='ginga'||sp==='king'?.15:.06);if(shiny)save.shiny=(save.shiny||0)+1;
+ cur={p,f,sp,name,pers,say,isNew,shiny,st:stp,laps:mkLaps,lapBest:mkLapBest,mir:mirUsed,sq:sqUsed,alt:altUsed};
+ // 小さく巻いた子は、ふ化の前にぷくっとふくらんで見やすい大きさに（形はそのまま）
+ {let mr=0;for(const v of p.r)if(v>mr)mr=v;cur.zm=Math.max(1,Math.min(1.6,.78/Math.max(.2,mr)),Math.min(2.1,1/(mr+.3)))}
+ // つくる画面で寄っていた大きさから、そのままふ化へつなぐ（一度小さくもどらない）
+ cur.z0=mkZ;cur.zm=Math.max(cur.zm,mkZ);
+ // 顔も、巻き途中の場所からうまれたあとの場所へなめらかに動かす
+ if(mkHx!=null)cur.fx0=[mkHx,mkHy];
+ // しっぽの先まで画面に入る大きさまでに（左へ長い子は、寄ったままだとしっぽが画面の外で切れていた）。z0 からなめらかに引く
+ try{const ti=WDINO.tailPos(p,f);let er=0;for(let d=-3;d<=3;d++)er=Math.max(er,p.r[(ti+d+N)%N]);er=er*1.07+.03;
+  const reach=er+(.4+.16*er+(sp==='shippo'?.2:sp==='king'?.15:0))*.95;cur.rc=reach;cur.zm=Math.min(cur.zm,Math.max(.8,(W/2-8)/(geom().R0*reach)))}catch(e){}
+ // ふ化・カードでは大きく映すので、体の絵を画面の細かさに合わせて作る（引きのばしでぼやけて「もや」に見えないように）
+ {let ck=2;try{ck=geom().R0*cur.zm*Math.min(2,window.devicePixelRatio||1)/CS/1.3}catch(e){}cur.cache=cacheBody(p,ck)}
+ cur.lapRec=mkLapBest>=5&&mkLapBest>lapB0;if(mkLapBest>(save.lapBest||0))save.lapBest=mkLapBest;
+ cur.ordSp=save.order;cur.ordCust=MK.ordCust;
+ // はじめの2ひきは注文帯を出していないので、たまたま合っていても「注文どおり！」にしない（見たことのない注文の話が急に出ていた）
+ cur.ordOK=sp===save.order&&((save.made|0)>=2||!!shGoal);
+ if(cur.ordOK){save.ordDone=(save.ordDone||0)+1;newOrder()}
+ const L=lenOf(f,0);cur.len=L;cur.best=!save.best[sp]||L>save.best[sp];cur.prevBest=save.best[sp]||0;if(cur.best)save.best[sp]=L;
+ save.found[sp]=(save.found[sp]||0)+1;save.made++;cur.no=save.made;
+ const rec={p:serialize(p),sp,name,pers,say};if(shiny)rec.sh=1;cur.rec=rec;
+ save.dinos.push(rec);if(save.dinos.length>40)save.dinos.shift();
+ cur.news=checkUnlocks().concat(checkBadges());
+ store();
+ mode='hatch';hatchT=0;setHum(0);hideToast();$('makeHud').classList.add('hide');
+ tone(300,.8,'sine',.2,900);
+ if(cur.zm>1.05){tone(420,.45,'sine',.09,1250,.2);tone(840,.3,'triangle',.05,1700,.45)}
+ // ピキッ…ピキッ…（からが割れそうな音）
+ noise(.05,4200,2600,.18,.58);tone(2400,.04,'square',.05,null,.58);noise(.05,4600,3000,.2,.74);tone(2800,.04,'square',.05,null,.74);noise(.04,5000,3400,.16,.84);tone(3200,.03,'square',.04,null,.84);
+}
+// 誕生カード：カードの上の空きに恐竜がちょうど収まる大きさと位置（カードが長い・画面が低いときも隠れない）
+let cardTop=0,cardTT=-9,cfS=0,cfY=0;
+// いまの子の見た目の大きさ（頭が真上でない子や、王冠・ツノのある子でも、上の文字や画面のふちに頭がかからないように）
+function curBox(){if(!cur.fb){try{cur.fb=WDINO.fitBox(cur,1,1)}catch(e){}if(!cur.fb||!isFinite(cur.fb.u))cur.fb={u:(cur.f.top||.8)*1.07+.1,l:.9,r:.7}}return cur.fb}
+function cardFit(S0){
+ if(T-cardTT>.3||!cardTop){cardTT=T;try{const cb=document.querySelector('#card .cardbox');if(cb&&cb.offsetHeight>0)cardTop=cb.offsetTop}catch(_){}}
+ const ct=cardTop>40?cardTop:H*.55,b=curBox(),up=b.u+.22,dn=WDINO.footLine(cur,1)+.16;
+ const Sm=Math.min(Math.max(S0*.5,Math.min(S0,(ct-18)/(up+dn))),(W-10)/(b.l+b.r));
+ const y=Math.max(10+up*Sm,(ct-6-(up+dn)*Sm)/2+up*Sm);
+ if(!cfS){cfS=Sm;cfY=y}else{cfS+=(Sm-cfS)*.15;cfY+=(y-cfY)*.15}
+ return {S:cfS,y:cfY};
+}
+// 誕生カード：全長・ふわふわ度がカタカタ数え上がって、★が1つずつ「キン！」と光る
+let ccTok=0;
+function cardCount(len,fw,r){
+ const tok=++ccTok,t0=performance.now(),D=850;let lastTick=-1,done=false;
+ const eL=$('kLen'),eF=$('kFw'),eR=$('kRare');if(!eL||!eF||!eR)return;
+ const fin=()=>{if(done)return;done=true;const q=$('card').classList.contains('hide'),tone2=(...a)=>{if(!q)tone(...a)};eL.textContent=len;eF.textContent=fw;eL.classList.remove('cup');eF.classList.remove('cup');eL.classList.add('cdone');eF.classList.add('cdone');
+  for(let i=0;i<r;i++)setTimeout(()=>{if(tok!==ccTok)return;const st=document.createElement('span');st.className='rstar';st.textContent='★';eR.appendChild(st);tone2(1200+i*260,.18,'triangle',.09,1900+i*300)},120+i*170);
+  setTimeout(()=>{if(tok!==ccTok)return;const b=$('kBest');if(b){b.style.visibility='visible';b.classList.add('rstar');tone2(784,.2,'triangle',.12,null);tone2(1175,.3,'triangle',.1,null,.1)}},160+r*170)};
+ const step=()=>{if(tok!==ccTok||done)return;if($('card').classList.contains('hide')){fin();return}
+  const k=Math.min(1,(performance.now()-t0)/D),e=1-Math.pow(1-k,3);
+  eL.textContent=Math.round(len*e);eF.textContent=Math.round(fw*e);
+  const tk=Math.floor(k*12);if(tk!==lastTick&&k<1){lastTick=tk;tone(500+tk*45,.03,'square',.025,null)}
+  if(k<1)requestAnimationFrame(step);else fin()};
+ requestAnimationFrame(step);
+ setTimeout(()=>{if(tok===ccTok&&!done)fin()},D+400); // 裏に回ってrAFが止まっても最終値は必ず出す
+}
+function showCard(){
+ cardTop=0;cfS=0;
+ const s=SPECIES[SPI[cur.sp]];const f=cur.f;
+ const len=cur.len,fw=Math.round(f.mean*100+f.colors*7+Math.min(60,(cur.laps||0)*2));
+ const os=SPECIES[SPI[cur.ordSp]];
+ // 工房うまれの通し番号と、いまいる住人の中で何番目に大きいか（結果の小さなごほうび）
+ let rankHtml='';cur.rank=0;
+ // 「住人」は洞窟に出てくる24ひきまで（下のボタンの「住人 24 ひき」と数をそろえる）
+ try{const ds=(save.dinos||[]).slice(-24);let big=0;for(const o of ds){if(o===cur.rec)continue;try{if(lenOf(feats(deser(o.p)),o.g)>len)big++}catch(_){}}
+  const n=ds.length,k=big+1;cur.rank=n>=3?k:0;
+  rankHtml='<div class="desc krank"><span>🎫 工房うまれ 第'+(cur.no||save.made)+'号</span>'+(n>=3?' ・ '+(k===1?'<b style="color:#e05000">👑 住人'+n+hiki(n)+'で いちばん大きい！</b>':'<span>🏅 住人'+n+hiki(n)+'中 '+k+'番目の大きさ</span>'):'')+'</div>'}catch(e){rankHtml=''}
+ const ordHtml=cur.ordOK?'<div class="ordres ok">🧾 注文どおり！ '+cur.ordCust+'が大よろこび🎉（達成 '+save.ordDone+' 回）</div>'
+  :(os&&(cur.no||0)>2?'<div class="ordres ng">🧾 注文は「'+(save.found[os.id]?os.n:os.h)+'」だったけど…<br>「まあ、これはこれで」（注文は まだ待ってるよ）</div>':'');
+ $('card').innerHTML='<div class="cardbox">'+(cur.isNew?'<div class="new">NEW! 新種発見</div>':'')+
+ '<div class="sp">'+s.n+(cur.shiny?'<span class="shinytag">✨キラキラ個体</span>':'')+'</div><div class="nm"><span id="kName">'+cur.name+'</span> <button class="mini" id="kRen">✏️ 名前をかえる</button></div><div id="kRenP"></div>'+
+ '<div class="st"><div>全長：<b id="kLen" class="cup">0</b>cm'+(cur.best&&cur.prevBest?' <b id="kBest" style="color:#e05000;visibility:hidden">🏆自己ベスト！</b>':'')+'</div><div>ふわふわ度：<b id="kFw" class="cup">0</b>'+(cur.laps?' <small style="opacity:.8">🌀'+cur.laps+'周</small>':'')+'</div><div>性格：'+PERS[cur.pers][0]+'</div><div>味：'+(f.colors>=3?'ミックス':FL[f.dom].n)+((cur.st||1)>=2?' <b style="color:#c0508a">🍥'+patName(cur.st)+'</b>':'')+'</div>'+
+ '<div>レア度：<span class="rare" id="kRare"></span>'+(cur.mir?' <small style="color:#2a7aa0;font-weight:bold">🪞かがみ</small>':'')+(cur.sq?' <small style="color:#a0602a;font-weight:bold">🤏ぎゅっ</small>':'')+(cur.alt?' <small style="color:#7a50b0;font-weight:bold">🔁こうご</small>':'')+'</div><div>なき声：'+(VOICE[cur.sp]||'ガオッ')+'</div></div>'+rankHtml+ordHtml+(cur.lapRec?'<div class="desc" style="color:#e05000;font-weight:bold;margin:4px 0">🌀 連続ぐるぐる 自己ベスト '+cur.lapBest+'周！</div>':'')+(cur.news&&cur.news.length?'<div class="news">'+cur.news.join('<br>')+'</div>':'')+
+ '<div class="say">「'+cur.say+'」</div><div class="desc">'+s.d+'<br>📖 ずかん '+SPECIES.filter(q=>save.found[q.id]).length+' / '+SPECIES.length+' 種'+(cur.isNew?'（1種ふえた！）':'')+'</div>'+
+ /* 注文とちがったときは、上に同じ注文のヒントが出ているので、くり返さない */
+ (()=>{if(!save.order)newOrder();if(ordHtml&&!cur.ordOK)return '';const ns=SPECIES[SPI[save.order]];return ns&&save.made>=2?'<div class="desc nextord">💡 つぎの注文 <span class="rare" style="white-space:nowrap">'+'★'.repeat(ns.r)+'</span><br>「'+ns.h+'」</div>':''})()+
+ '<div class="next"><button id="kCave" class="nb1'+(save.made<=1?' pulse':'')+'">🕯️ どうくつで<br>見てみよう<small>'+(save.made<=1?'この子が住みつくよ':save.made<=6?'なでる・えさ・夜':'住人 '+Math.min(save.dinos.length,24)+' '+hiki(Math.min(save.dinos.length,24)))+'</small></button><button id="kAgain" class="nb2">🍭 もう1ぴき<br>作ろう<small>ずかん '+nFound()+' / '+SPECIES.length+'</small></button></div>'+
+ '<div style="text-align:center;margin-top:6px"><button class="mini" id="kZ">📖 ずかんを見る</button> <button class="mini" id="kImg">🖼️ 画像でほぞん</button>'+(MOUSE?'<div style="font-size:12px;opacity:.75;margin-top:4px">⌨️ Enter：もう1ぴき ／ C：どうくつ</div>':'')+'</div></div>';
+ show('card');cur.cardT=T;
+ cardCount(len,fw,s.r);
+ // いちばん大きい子のときは、数え終わったあとに「ジャジャーン」
+ if(cur.rank===1){const c0=cur;setTimeout(()=>{if(cur!==c0||$('card').classList.contains('hide'))return;const e=document.querySelector('#card .krank');if(e)e.classList.add('kwin');[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.1,null,i*.09))},1300+s.r*170)}
+ $('kImg').onclick=e=>{e.stopPropagation();initAudio();saveImg(cur)};
+ $('kAgain').onclick=e=>{e.stopPropagation();startMake()};
+ $('kCave').onclick=e=>{e.stopPropagation();startCave()};
+ $('kZ').onclick=e=>{e.stopPropagation();zkCard=cur;openZukan()};
+ $('kRen').onclick=e=>{e.stopPropagation();initAudio();pop(1.1);const pn=$('kRenP');pn.style.margin='4px 0';
+  renamePanel(pn,cur.f.dom,n=>{cur.name=n;if(cur.rec)cur.rec.name=n;$('kName').textContent=n;pn.innerHTML='';const nw=checkBadges();store();if(nw.length)toast(nw.join('<br>'));cur.mouth=1;voice(cur)})};
+}
+
+// ---------- 画像でほぞん：巻いた形 → うまれた恐竜 のカード画像（app/photo.js の window.WPHOTO へ分けた） ----------
+const PHOTO=window.WPHOTO({get T(){return T},$,toast,noise,tone,pop,hash,drawBody,drawDino,stripesOf,patName,lenOf,SPECIES,SPI,VOICE,TAU});
+function saveImg(dn){PHOTO.saveImg(dn)}
+
+// ---------- どうくつ ----------
+let caveD=[],caveBg=null,food=null,lantern=null,caveDirty=false,photo=0,drips=[],dripCD=2;
+// 天窓・流れ星は app/sky.js（window.WSKY）へ分けた。流れ星の状態と次に流れるまでの時間は向こうで持つ
+const SKY=window.WSKY({
+ get save(){return save},get T(){return T},get W(){return W},get H(){return H},get caveBg(){return caveBg},get caveD(){return caveD},
+ get mode(){return mode},get night(){return night},get photo(){return photo},
+ setLantern:v=>{lantern=v},setDirty:()=>{caveDirty=true},addFly:(x,y,l)=>addFly(x,y,l),
+ etone,toast,pick,hash,WISH
+});
+function skyW(){return SKY.w()}
+function skyX(){return SKY.x()}
+// ---------- 夜の洞窟 ----------
+let night=0,nightK=0,flies=[];
+function addFly(x,y,l){if(flies.length>=45)flies.shift();flies.push({x,y,vx:(Math.random()-.5)*30,vy:-10-Math.random()*20,ph:Math.random()*9,c:Math.floor(Math.random()*5),l:l||1e9})}
+function setNight(v,quiet){
+ night=v;$('cNight').innerHTML=v?'☀️<small>あさ</small>':'🌙<small>よる</small>';if(v)$('cNight').classList.remove('tipGlow');
+ // 上のヒント帯も、昼・夜に合わせて出しなおす（朝にもどしても「いまは本当の夜」と出たままだった）
+ if(mode==='cave')try{showTip(true)}catch(e){}
+ if(v){BOSS.sleep();
+  flies=flies.filter(f=>f.l<1e8);for(let i=0;i<10;i++)addFly(Math.random()*W,H*.3+Math.random()*H*.6);
+  caveD.forEach((d,i)=>{d.tgt=null;d.awake=0;d.bub=pick(['おやすみ','ふぁ〜','ねむい…','zzz']);d.bt=1.4;d.bdl=i*.08});
+  if(!quiet){[784,659,523,392,330].forEach((f,i)=>etone(f,1.4,'sine',.07,i*.28,true));toast(room===1?'🌌 夜の水晶の間<br><span style="font-size:13px">壁画と同じ順にならして共鳴させると…<br>天井から なにかが ふってくる？</span>':'🌙 洞窟の夜<br><span style="font-size:13px">恐竜をタップで寝言・すき間でホタルを放つ<br>🌠天窓の流れ星をつかまえよう</span>')}SKY.soon()}
+ else{flies.forEach(f=>f.l=Math.min(f.l,1+Math.random()*2));
+  caveD.forEach((d,i)=>{d.vy=180+Math.random()*120;d.bub=pick(['おはよ〜','ふぁ〜あ','よくねた！','あさだ！']);d.bt=1.6;d.bdl=i*.06});
+  if(!quiet){[392,523,659,784,1047].forEach((f,i)=>etone(f,.6,'triangle',.07,i*.09,true));toast('☀️ おはよう！')}}
+}
+// ---------- 泉のおつげ（水たまり占い） ----------
+// 本体は app/pud.js（window.WPUD）へ分けた。おつげの連打よけの待ち時間は向こうで持つ。運勢（LUCK）とアドバイス（ADV）は data.js
+// inPud / fortune / drawPuddle は今までどおりの名前で呼べるように橋わたしだけ残す（PUD は下の BOSS のあとで作る）
+function inPud(x,y){return PUD.inPud(x,y)}
+function fortune(x,y){PUD.fortune(x,y)}
+function drawPuddle(g,dt){PUD.draw(g,dt)}
+function startCave(){
+ // 誕生カードの紙ふぶき・粒は持ちこまない（洞窟の床に散らばって、ごみに見えていた）
+ initAudio();mode='cave';show('caveHud');parts=[];conf=[];caveD=[];food=null;lantern=null;photo=0;choirEnd=0;/* 合唱の途中で出て、すぐもどると「うた」が数秒きかなかった */drips=[];dripCD=1.5;EGG.reset(save.kids?20:6);
+ const list=save.dinos.slice(-24);
+ list.forEach((o,i)=>{try{const dn=makeDn(o);const lane=Math.random();caveD.push({dn,o,gcd:2+Math.random()*4,heart:0,x:W*(.14+Math.random()*.72),lane,dir:Math.random()<.5?1:-1,sp:12+Math.random()*20,jy:0,vy:0,ph:Math.random()*9,bub:'',bt:0,mouth:0,blinkT:Math.random()*4,tgt:null,rest:Math.random()*3})}catch(e){}});
+ caveOwn=caveD.length;
+ // 住人が少ないときは、野生の恐竜があそびに来る
+ // 味は、住人とも野生どうしともちがう色にする（同じ黄色の子が2ひき並ぶと、重なったとき1つのかたまりに見えた）
+ const wf=[0,1,2,3,4].filter(f=>!caveD.some(d=>d.dn.f.dom===f)).sort(()=>Math.random()-.5);
+ for(let i=caveOwn;i<3;i++){try{const p=randProf(wf[i-caveOwn],i%3);const pers=Math.floor(Math.random()*PERS.length);const dn={p,f:feats(p),sp:'futsu',name:'やせいの'+pick(NICK),pers,say:pick(PERS[pers][1]),wild:1};dn.cache=cacheBody(p);
+  caveD.push({dn,o:null,gcd:2+Math.random()*4,heart:0,x:W*(.14+Math.random()*.72),lane:Math.random(),dir:Math.random()<.5?1:-1,sp:12+Math.random()*20,jy:0,vy:0,ph:Math.random()*9,bub:i===caveOwn?'あそびに来たよ':'',bt:i===caveOwn?2.5:0,bdl:1,mouth:0,blinkT:Math.random()*4,tgt:null,rest:Math.random()*3})}catch(e){}}
+ caveBig=caveD.length<=4?1.55:caveD.length<=8?1.22:1;caveTall=caveD.length<=8?1.3:1.15;
+ // 入ったときの並び：奥行きと横位置をそれぞれ等分してふりわける（みんなが同じ所に固まって重ならない・床の手前まで使う）
+ try{const n=caveD.length,shf=()=>{const a=caveD.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  if(n>1){shf().forEach((k,j)=>{caveD[k].lane=Math.min(.97,(j+.15+Math.random()*.7)/n)});const sl=W*.72/n;shf().forEach((k,j)=>{caveD[k].x=W*.14+sl*(j+.5)+(Math.random()-.5)*sl*.5})}}catch(e){}
+ // はじめから、しっぽの先まで画面に入る所に立たせる
+ caveD.forEach(d=>{const q=caveEdge(d,caveS(d));d.x=Math.max(q[0],Math.min(q[1],d.x))});
+ caveD.sort((a,b)=>a.lane-b.lane);
+ room=0;roomFade=0;CR.reset();ORG.reset();
+ night=0;nightK=0;/* ヒント帯は昼・夜で変わるので、前に来たときの夜を先に消しておく */
+ showTip(true);
+ buildRoom();
+ PUD.reset();SKY.reset(4+Math.random()*4);gapX=-1;
+ flies=[];night=0;nightK=0;$('cNight').innerHTML='🌙<small>よる</small>';$('cNight').classList.toggle('tipGlow',(save.tip||0)===3);hintD=null;
+ {const hr=new Date().getHours();if((hr>=21||hr<5)&&caveOwn>=2){setNight(1,true);nightK=1;$('caveMsg').innerHTML='🌙 夜だよ。恐竜をタップで寝言<small>☀️で朝に ・ 🌠流れ星もタップしてみて</small>'}}
+ BOSS.reset((save.tip||0)<2?30+Math.random()*10:save.boss?18+Math.random()*14:9+Math.random()*5);
+ if(doorOpen()&&!save.doorSeen){save.doorSeen=1;store();setTimeout(()=>{if(mode==='cave'&&room===0){toast('🚪 ゴゴゴ…<b>右のとびら</b>が開いた！<br><span style="font-size:13px">奥の部屋をのぞいてみよう</span>');[392,523,659,784].forEach((f,i)=>etone(f,.7,'sine',.06,i*.12,true));const dg=doorGeo();lantern={x:dg.x,y:dg.y-dg.h*.5,t:2.5}}},1200)}
+}
+// ---------- 奥の部屋「水晶の間」 ----------
+// 水晶の楽器・壁画・共鳴は app/crystal.js（window.WCRYSTAL）へ分けた。壁画の並びや共鳴中の状態は向こうで持つ。
+// room（いまどの部屋か）・とびら・部屋の背景（buildRoom）は洞窟全体で使うので本体に残す。
+let room=0,roomFade=0;
+const DOOR_NEED=5;
+const doorOpen=()=>save.made>=DOOR_NEED;
+const CRF=[0,1,2,3,4,6,7],CRN=[294,330,392,440,523,587,659];
+const CR=window.WCRYSTAL({
+ get save(){return save},get T(){return T},get W(){return W},get H(){return H},
+ get mode(){return mode},get room(){return room},get caveBg(){return caveBg},get caveD(){return caveD},
+ get parts(){return parts},get conf(){return conf},get night(){return night},
+ recNote:k=>ORG.recNote(k),orgBusy:()=>ORG.busy(),
+ hiki,etone,noise,toast,store,checkBadges,pick,fanfare,addFly,rgb,FL,CRF,CRN,TAU
+});
+const {muralGeo,inMural,crAt,ringCr,playMural,drawCrRoom}=CR;
+function buildRoom(){
+ const r1=room===1;caveBg={st:[],cr:[],room};
+ for(let x=-20;x<W+20;x+=18+Math.random()*30)caveBg.st.push({x,w:14+Math.random()*26,h:20+Math.random()*H*(r1?.1:.14)});
+ for(let i=0;i<(r1?18:9);i++)caveBg.cr.push({x:Math.random()*W,y:H*.15+Math.random()*H*.42,s:((r1?4:6)+Math.random()*(r1?8:12))*(H>W*1.45?1.25:1),c:r1?pick([2,4,5,6,7]):Math.floor(Math.random()*5),ph:Math.random()*9});
+ caveBg.mu=[];for(let i=0;i<(r1?4:7);i++)caveBg.mu.push({x:Math.random()*W,y:H*.64+Math.random()*H*.34,s:5+Math.random()*7,c:Math.floor(Math.random()*5),ph:Math.random()*9});
+ caveBg.mu.sort((a,b)=>a.y-b.y);
+ if(!r1){const pw=Math.min(W*.2,120);caveBg.pud={x:W*(.3+Math.random()*.4),y:H*.88,w:pw,h:Math.max(10,Math.min(H*.03,pw*.22)),rip:[]};
+  caveBg.mu=caveBg.mu.filter(m=>Math.abs(m.x-caveBg.pud.x)>caveBg.pud.w*1.1||Math.abs(m.y-caveBg.pud.y)>caveBg.pud.h*3);
+  caveBg.sky=W*(.3+Math.random()*.4);
+  // 壁のろうそく：まん中の高さの空きに。結晶が重なる所はよける。とびらの札（右はし）にはかからない位置
+  {const s=Math.max(9,Math.min(W*.032,17));caveBg.cd=(W>H?[[.13,.44],[.38,.38],[.62,.43],[.82,.37]]:[[.2,.45],[.55,.38]]).map(([a,b],i)=>({x:W*a,y:H*b,s,ph:i*2.4}));
+   caveBg.cr=caveBg.cr.filter(q=>!caveBg.cd.some(c=>Math.abs(q.x-c.x)<c.s*3+q.s&&Math.abs(q.y-c.y+c.s)<c.s*3+q.s))}
+  // 天井からぶら下がる「わたあめのしずく」（上の空きをうめる飾り）
+  caveBg.ct=[];const nct=H>W*1.3?4:3,sw0=skyW()*.5+24;
+  for(let i=0;i<nct;i++){const x=W*(.08+(i+.5)/nct*.7)+(Math.random()-.5)*W*.06;if(Math.abs(x-caveBg.sky)<sw0)continue;
+   // 上のヒント吹き出し（〜約120px）より下にぶら下げて、重ならないようにする
+   const s0=Math.max(9,Math.min(W*.045,20))*(.8+Math.random()*.45);
+   caveBg.ct.push({x,len:Math.max(128+s0*1.2,H*(.17+Math.random()*.1)),s:s0,c:Math.floor(Math.random()*5),c2:Math.floor(Math.random()*5),ph:Math.random()*9})}
+  // しずくの顔に結晶が重ならないように（ゆれる幅の分も広めによける）
+  caveBg.cr=caveBg.cr.filter(q=>!caveBg.ct.some(c=>Math.abs(q.x-c.x)<c.s*1.5+q.s*1.2+c.len*.07&&Math.abs(q.y-c.len)<c.s*1.4+q.s*1.2))}
+ else{caveBg.big=[];const hs=Math.min(W*.06,H*.055,34);for(let i=0;i<7;i++){const q=i/6;caveBg.big.push({x:W*(.27+.63*q),y:H*(.56-.08*Math.sin(Math.PI*q)),s:hs*(.85+.3*Math.sin(Math.PI*q)),i,lit:0})}
+  CR.ensureMural()}
+}
+function doorGeo(){const w=Math.min(W*.15,64),h=Math.min(H*.15,96);return {x:room?w*.5+10:W-w*.5-10,y:H*.625,w,h}}
+function inDoor(x,y){const d=doorGeo();return Math.abs(x-d.x)<d.w*.62&&y<d.y+8&&y>d.y-d.h-38}
+function arch(g,x,y,hw,h){g.beginPath();g.moveTo(x-hw,y);g.lineTo(x-hw,y-h+hw);g.arc(x,y-h+hw,hw,Math.PI,TAU);g.lineTo(x+hw,y);g.closePath()}
+function goRoom(r){
+ room=r;roomFade=1;ORG.reset();CR.stopDemo();buildRoom();BOSS.reset();SKY.stop();food=null;drips=[];lantern=null;
+ caveD.forEach((d,i)=>{const S=caveS(d);d.x=r?S+Math.random()*W*.2:W-S-Math.random()*W*.2;d.dir=r?1:-1;d.tgt=null;d.rest=0;d.bdl=.4+i*.05;d.bub=pick(r?['ここどこ？','キラキラ！','ひんやり〜','おくのへや！']:['もどってきた','ただいま〜','あったかい']);d.bt=1.6});
+ noise(.5,500,150,.18);etone(r?523:392,.8,'sine',.06,.1,true);etone(r?784:262,.9,'sine',.05,.3,true);
+ if(r){save.room=(save.room||0)+1;const nw=checkBadges();store();doneTip(4);
+  toast('🚪 奥の部屋「<b>水晶の間</b>」<br><span style="font-size:13px">水晶をタップすると音が鳴るよ<br>上の壁画と同じ順にならすと…？</span>'+(nw.length?'<br>'+nw.join('<br>'):''))}
+ showTip(true);
+}
+// ---------- オルゴール箱（自由演奏を録音 → 恐竜がえんそう・洞窟のBGMにまざる） ----------
+// 本体は app/orgel.js（window.WORGEL）へ分けた。録音中・演奏中の状態は向こうで持つ。
+// songBgm（洞窟のBGMに自分の曲を流している最中か）は BGM の進行が使うので本体に残す。
+let songBgm=0;
+const ORG=window.WORGEL({
+ get save(){return save},get T(){return T},get W(){return W},get H(){return H},
+ get mode(){return mode},get room(){return room},get caveD(){return caveD},
+ setLantern:v=>{lantern=v},ringCr:(k,demo)=>ringCr(k,demo),
+ tone,etone,noise,toast,store,checkBadges,pick,fanfare,CRN,TAU
+});
+const {boxGeo,inBox,boxTap,recNote,drawBox}=ORG;
+function drawDoor(g){
+ const d=doorGeo(),op=room===1||doorOpen();
+ g.fillStyle=room?'#2c3a66':'#4a3260';arch(g,d.x,d.y,d.w*.5+6,d.h+6);g.fill();
+ const gr=g.createLinearGradient(0,d.y-d.h,0,d.y);
+ if(!op){gr.addColorStop(0,'#2a1a20');gr.addColorStop(1,'#120a10')}else if(room){gr.addColorStop(0,'#5a3058');gr.addColorStop(1,'#2a1430')}else{gr.addColorStop(0,'#2a5a9a');gr.addColorStop(1,'#0e2448')}
+ g.fillStyle=gr;arch(g,d.x,d.y,d.w*.5,d.h);g.fill();
+ if(op){for(let i=0;i<5;i++){const tw=.5+.5*Math.sin(T*2+i*1.7);g.fillStyle=room?'rgba(255,200,170,'+(.4*tw).toFixed(3)+')':'rgba(170,230,255,'+(.5*tw).toFixed(3)+')';g.beginPath();g.arc(d.x+(hash(i,3)-.5)*d.w*.6,d.y-d.h*(.15+hash(i,4)*.6),1.5+tw*2,0,TAU);g.fill()}}
+ else{g.fillStyle='#7a5434';for(let i=0;i<3;i++){g.save();g.translate(d.x,d.y-d.h*(.22+i*.26));g.rotate((i-1)*.14);g.fillRect(-d.w*.56,-5,d.w*1.12,10);g.restore()}
+  g.font='bold 18px sans-serif';g.textAlign='center';g.fillText('🔒',d.x,d.y-d.h*.36)}
+}
+// とびらの札：暗さの上に描く（濃い札＋明るい文字。画面の端から少し内側へ）
+function drawDoorLabel(g){
+ const d=doorGeo(),op=room===1||doorOpen();
+ // はじめて洞窟に来た人（1ぴき目）には札を出さない（情報を減らす。とびら自体の🔒は見える）
+ if(!op&&!room&&(save.made||0)<2&&(save.tip||0)<4)return;
+ const nd=Math.max(1,DOOR_NEED-save.made),tx=room?'◀ もどる':op?'奥の部屋 ▶':'🔒あと'+nd+hiki(nd)+'で開く';
+ g.font='bold 14px sans-serif';g.textAlign='center';g.textBaseline='middle';
+ const tw=g.measureText(tx).width,bw=tw+18,bh=24,mg=8;
+ const cx=Math.max(bw/2+mg,Math.min(W-bw/2-mg,d.x)),cy=d.y-d.h-24;
+ g.fillStyle=op?'rgba(20,50,90,.92)':'rgba(40,18,30,.92)';g.strokeStyle=op?'#9fd8ff':'#ffcf7a';g.lineWidth=1.5;
+ g.beginPath();if(g.roundRect)g.roundRect(cx-bw/2,cy-bh/2,bw,bh,12);else g.rect(cx-bw/2,cy-bh/2,bw,bh);g.fill();g.stroke();
+ // 札ととびらをつなぐひも
+ g.beginPath();g.moveTo(Math.max(cx-bw/2+10,Math.min(cx+bw/2-10,d.x)),cy+bh/2);g.lineTo(d.x,d.y-d.h-4);g.stroke();
+ g.fillStyle=op?'#ffffff':'#fff1c2';g.fillText(tx,cx,cy+1);g.textBaseline='alphabetic';
+}
+// ---------- ザラメ大王 ----------
+// 本体は app/boss.js（window.WBOSS）へ分けた。大王の状態と次に来るまでの時間は向こうで持つ。
+const BOSS=window.WBOSS({
+ get save(){return save},get T(){return T},get W(){return W},get H(){return H},
+ get caveD(){return caveD},get parts(){return parts},get conf(){return conf},
+ get photo(){return photo},get night(){return night},get room(){return room},
+ setFood:v=>{food=v},setDirty:()=>{caveDirty=true},
+ tone,noise,toast,store,checkBadges,pick,hash,spreadTgt:(l,x)=>spreadTgt(l,x),TAU
+});
+// ---------- 泉のおつげ（水たまり） ----------
+const PUD=window.WPUD({
+ get save(){return save},get T(){return T},get caveBg(){return caveBg},get caveD(){return caveD},get parts(){return parts},
+ etone,noise,toast,store,checkBadges,pick,caveS:d=>caveS(d),caveGround:d=>caveGround(d),drawDino,flOpen,PLAYFL,FL,SPECIES,LUCK,ADV,TAU
+});
+function caveS(d){return Math.min(W*.24,(26+d.lane*22)*(0.7+d.dn.f.mean)*Math.min(1,W/420+.25)*(1+Math.min(10,d.o&&d.o.g||0)*.05)*caveBig*(H>W*1.45?caveTall:1))}
+// 洞窟のヒント（1行ずつ、やったら次へ）
+let caveOwn=0,caveBig=1,caveTall=1;
+const TIPS=['👆 恐竜をタップしてみよう','👆 地面のすき間をタップ → ざらめをまく','💧 水たまりをタップすると…？','🌙 上の「よる」ボタンで夜にしてみよう','🚪 右のとびら → 奥の部屋へ'];
+function showTip(fresh){const t=save.tip||0;const m=$('caveMsg');let s;
+ if(room===1)s='💎 水晶をタップ → 音が鳴る<small>壁画と同じ順にならすと…？ ・ 左下の箱で🎙録音</small>';
+ // 夜は、すき間をタップしてもざらめではなくホタルが出る。もう夜なのに「夜にしてみよう」とも言わない
+ else if(night&&(t===1||t===3))s='🌙 ねている子をタップ → 寝言<small>すき間でホタル ・ ☀️ボタンで朝に</small>';
+ else if(t===4&&!doorOpen())s=TIPS[4]+'<small>恐竜を'+DOOR_NEED+'ひき生むと開くよ（あと'+Math.max(1,DOOR_NEED-save.made)+hiki(Math.max(1,DOOR_NEED-save.made))+'）</small>';
+ else if(t<TIPS.length)s=TIPS[t]+'<small>'+(!caveOwn?'やせいの恐竜があそびに来ている ・ 🍭で仲間をつくろう':'ほかの遊び方は「？」ボタン')+'</small>';
+ else s=(caveOwn?'住人 '+caveOwn+' '+hiki(caveOwn):'やせいの恐竜があそびに来ている')+'<small>遊び方は「？」 ・ 🍭で仲間をふやそう</small>';
+ try{$('cNight').classList.toggle('tipGlow',room===0&&t===3&&!night)}catch(e){}
+ // 上のボタンは段階的に：はじめの1ぴき目（ヒント3つ目まで）は「うた」「写真」をかくして、触る場所を絞る
+ try{const few=(save.made||0)<2&&t<3;$('cChoir').classList.toggle('hide',few);$('cPhoto').classList.toggle('hide',few);
+  if(!few&&!save.btnSeen){save.btnSeen=1;store();['cChoir','cPhoto'].forEach(id=>{const b=$(id);b.classList.add('tipGlow');setTimeout(()=>b.classList.remove('tipGlow'),2600)})}}catch(e){}
+ m.innerHTML=s;if(!fresh){m.classList.remove('tipnew');void m.offsetWidth;m.classList.add('tipnew')}}
+// 先にやった遊びは覚えておき、その番が来たら飛ばす（同じことを2回たのまない）
+function doneTip(n){const t=save.tip||0,b=1<<n,had=(save.tipD||0)&b;save.tipD=(save.tipD||0)|b;
+ if(t!==n){if(n>t&&!had)store();return}
+ let k=n+1;while(k<TIPS.length&&(save.tipD&(1<<k)))k++;
+ {save.tip=k;store();showTip();tone(1175,.1,'triangle',.1,null,.15);tone(1568,.14,'triangle',.1,null,.23)}}
+function caveGround(d){return H*.66+d.lane*H*.25}
+function caveTap(x,y){
+ if(SKY.hit(x,y))return;
+ if(BOSS.hit(x,y)){lantern={x,y,t:1};BOSS.tickle();return}
+ if(inDoor(x,y)){if(room||doorOpen())goRoom(room?0:1);else{lantern={x,y,t:1};noise(.15,300,150,.2);tone(140,.15,'square',.06);tone(120,.15,'square',.05,null,.12);toast('🔒 奥の部屋はまだ開かない<br><span style="font-size:13px">恐竜をあと <b>'+Math.max(1,DOOR_NEED-save.made)+'</b> '+hiki(Math.max(1,DOOR_NEED-save.made))+'生むと開くよ</span>')}return}
+ if(EGG.tap(x,y))return;
+ if(room===0&&caveBg&&caveBg.ct){for(const c of caveBg.ct){const a=Math.sin(T*.7+c.ph)*.07,tx=c.x+Math.sin(a)*c.len,ty=Math.cos(a)*c.len;if(Math.hypot(x-tx,y-ty)<c.s*1.7){c.ph+=1.6;c.len*=.97;setTimeout(()=>{c.len/=.97},180);lantern={x:tx,y:ty,t:.7};const f=[523,587,659,784,880][c.c]||660;tone(f,.18,'sine',.1);tone(f*1.5,.14,'triangle',.05,null,.06);
+  const nd=caveD.filter(d=>!d.sleep)[0];if(nd&&nd.bt<=0){nd.bub=pick(['ぷるん！','おいしそう…','とどかない〜','ゆれてる！']);nd.bt=1.4;nd.vy=180}return}}}
+ if(room===1&&inBox(x,y)){boxTap(x);return}
+ if(room===1){const k=crAt(x,y);if(k>=0){lantern={x,y,t:.8};ringCr(k);return}if(inMural(x,y)){lantern={x,y,t:1.2};playMural();return}}
+ let best=null,bd=1e9;
+ for(const d of caveD){const S=caveS(d),gy=caveGround(d);const cy=gy-d.dn.f.footY*S-d.jy;const dd=Math.hypot(x-d.x,y-cy);if(dd<S*1.1&&dd<bd){bd=dd;best=d}}
+ // 水たまりの上に恐竜が立っていても、足もとより下（水面）をタップしたら水たまりを優先
+ if(best&&room===0&&inPud(x,y)){const S=caveS(best);if(y>caveGround(best)-best.dn.f.footY*S*.35||(save.tip||0)===2&&bd>S*.55)best=null}
+ lantern={x,y,t:night?.8:1.5};
+ if(night&&best&&!(best.awake>0)){
+  best.awake=3.5;best.vy=90;best.bub='💭 '+pick(DREAM);best.bt=3;best.bdl=0;
+  etone(392,.5,'sine',.06,0,true);etone(330,.6,'sine',.05,.18,true);noise(.35,500,250,.06);
+  save.dream=(save.dream||0)+1;const nw=checkBadges();store();if(nw.length)toast(nw.join('<br>'));doneTip(0);return}
+ if(night&&!best&&!inPud(x,y)){
+  for(let i=0;i<3;i++)addFly(x+(Math.random()-.5)*20,y+(Math.random()-.5)*20);
+  const f=BSC[5+Math.floor(Math.random()*7)]*2;etone(f,.5,'sine',.06,0,true);etone(f*1.5,.4,'sine',.03,.08,true);
+  save.fly=(save.fly||0)+3;caveDirty=true;return}
+ if(best){best.vy=260+Math.random()*120;best.mouth=1;best.bub=Math.random()<.5?pick(PERS[best.dn.pers][1]):'ガオー！';best.bt=2.2;if(Math.random()<.35)best.bub=VOICE[best.dn.sp]||'ガオー！';if(best.dn.wild&&Math.random()<.4)best.bub=pick(['やせいだよ！','ここ、いいとこだね','なかまがほしいな','きみが巻いたの？']);voice(best.dn);doneTip(0)}
+ else if(inPud(x,y)){fortune(x,y);doneTip(2)}
+ else if(caveD.length){doneTip(1);food={x,y:Math.max(y,H*.66),t:6};tone(1200,.08,'triangle',.15);tone(1500,.08,'triangle',.12,null,.06);tone(1800,.08,'triangle',.1,null,.12);
+  const go=caveD.filter(()=>Math.random()<.75);spreadTgt(go,x);go.forEach(d=>d.rest=0)}
+}
+// えさに集まるとき、みんなが同じ点をめざして重ならないよう、横一列に間をあけて目標をふりわける
+function spreadTgt(list,x){
+ if(!list.length)return;const ds=list.slice().sort((a,b)=>a.x-b.x);
+ const gap=ds.reduce((s,d)=>s+caveS(d),0)/ds.length*1.5,n=ds.length;
+ // 画面のはしにまいたときは、列ごと内がわへずらす（1ぴきずつはしで止めると、何びきも同じ点をめざして重なっていた）
+ const mg=d=>{const q=caveReach(d);return Math.min(caveS(d)*Math.max(q[0],q[1])+3,W*.4)},lo=mg(ds[0]),hi=W-mg(ds[n-1]),g=n>1?Math.min(gap,(hi-lo)/(n-1)):0,x0=Math.max(lo,Math.min(hi-g*(n-1),x-g*(n-1)/2));
+ ds.forEach((d,i)=>{const m=mg(d);d.tgt=Math.max(m,Math.min(W-m,x0+i*g+(Math.random()-.5)*8));d.tgtT=0});
+}
+// 恐竜の中心から、しっぽの先・手の先までの長さ（大きさ1・右むきのときの [左,右]）。1ぴきにつき1回だけ見つもる
+function caveReach(d){if(!d.reach){d.reach=[1,.9,.9];try{const b=WDINO.fitBox(d.dn,1,1);if(b.l>0&&b.r>0&&b.u>0&&isFinite(b.l+b.r+b.u))d.reach=[b.l,b.r,b.u]}catch(e){}}return d.reach}
+// 頭（いちばん高い所）の画面での高さ。ふきだし・「タップ」の札・ハート・寝息は、ここを基準に出す
+// （体の中心から一定の高さに出していたときは、背の低い子のふきだしが頭から遠くはなれて浮いて見えた）
+function caveTop(d){const S=caveS(d);let fl=d.dn.f.footY;try{const v=WDINO.footLine(d.dn,1);if(isFinite(v))fl=v}catch(e){}return caveGround(d)-(fl+caveReach(d)[2])*S-(d.jy||0)}
+// いまの向きで、しっぽも手も画面から出ない横位置の範囲 [左のはし,右のはし]
+function caveEdge(d,S){const q=caveReach(d),f=d.dir>0;return [Math.min(S*(f?q[0]:q[1])+3,W*.4),W-Math.min(S*(f?q[1]:q[0])+3,W*.4)]}
+// ---------- なかよしタマゴ（あいさつした2ひきから、ときどきタマゴ） ----------
+// app/egg.js（window.WEGG）へ分けた。タマゴと次に産めるまでの時間は向こうで持つ
+const EGG=window.WEGG({
+ get save(){return save},get T(){return T},get W(){return W},get room(){return room},get photo(){return photo},get mode(){return mode},
+ get caveD(){return caveD},get parts(){return parts},
+ setLantern:v=>{lantern=v},addOwn:()=>{caveOwn++;/* 上の帯に「住人 ○ひき」と出ているときは、数も増やす */if((save.tip||0)>=TIPS.length)showTip(true)},caveGround:d=>caveGround(d),lenOf,
+ etone,tone,noise,toast,store,checkUnlocks,checkBadges,pick,rgb,feats,classify,serialize,makeDn,voice,fanfare,FL,SPECIES,SPI,NICK,N,TAU
+});
+// ヒント「水たまりをタップ」の間だけ、水たまりのふちを光らせて小さな札を出す（恐竜が上に立っていても場所が分かる）
+function drawPudHint(g){
+ if(room===0&&!photo&&!BOSS.b&&(save.tip||0)===0&&caveD.length&&!night){drawDinoHint(g);return}
+ if(room===0&&!photo&&!BOSS.b&&(save.tip||0)===1&&caveD.length&&!food&&!night){drawGapHint(g);return}
+ const p=caveBg&&caveBg.pud;if(!p||room!==0||photo||(save.tip||0)!==2||BOSS.b)return;
+ g.save();
+ for(let j=0;j<2;j++){const q=((T*.6+j*.5)%1);g.globalAlpha=(1-q)*.75;g.strokeStyle='#bfe6ff';g.lineWidth=2.5*(1-q)+1;g.beginPath();g.ellipse(p.x,p.y,p.w*(1+q*.35),p.h*(1+q*.9),0,0,TAU);g.stroke()}
+ const bob=Math.sin(T*4)*3,lb='💧 ここをタップ',fs=13;g.font='bold '+fs+'px sans-serif';g.textAlign='center';
+ const tw=g.measureText(lb).width+18,bx=Math.max(tw/2+6,Math.min(W-tw/2-6,p.x)),by=Math.min(H-14,p.y+p.h+20)+bob;
+ g.globalAlpha=.92;g.fillStyle='rgba(20,40,80,.88)';g.beginPath();if(g.roundRect)g.roundRect(bx-tw/2,by-15,tw,22,11);else g.rect(bx-tw/2,by-15,tw,22);g.fill();
+ g.strokeStyle='rgba(190,230,255,.8)';g.lineWidth=1.2;g.stroke();
+ g.globalAlpha=1;g.fillStyle='#dff3ff';g.fillText(lb,bx,by+1);
+ g.restore();
+}
+// ヒント「恐竜をタップ」の間だけ、まん中に近い1ぴきの頭の上に「👆 タップ」の札（しゃべっている間は出さない）
+let hintD=null,hintCD=0;
+function drawDinoHint(g){
+ hintCD-=1/60;if(!hintD||caveD.indexOf(hintD)<0||hintCD<=0){hintCD=4;let b=null,bs=1e9;for(const d of caveD){const s=Math.abs(d.x-W/2)-d.lane*W*.2;if(s<bs){bs=s;b=d}}hintD=b}
+ const d=hintD;if(!d||d.bt>0)return;const S=caveS(d),hy=caveTop(d)-19;
+ const bob=Math.sin(T*4.5)*4,lb='👆 タップ',x=Math.max(40,Math.min(W-40,d.x)),y=Math.max(150,hy)+bob;
+ g.save();const q=(T*.9)%1;g.globalAlpha=(1-q)*.6;g.strokeStyle='#ffe79a';g.lineWidth=2*(1-q)+1;g.beginPath();g.ellipse(d.x,caveGround(d),S*(.5+q*.5),S*(.14+q*.12),0,0,TAU);g.stroke();
+ g.font='bold 13px sans-serif';g.textAlign='center';const tw=g.measureText(lb).width+18;
+ g.globalAlpha=.92;g.fillStyle='rgba(60,30,10,.85)';g.beginPath();if(g.roundRect)g.roundRect(x-tw/2,y-15,tw,22,11);else g.rect(x-tw/2,y-15,tw,22);g.fill();
+ g.beginPath();g.moveTo(x-5,y+7);g.lineTo(x+5,y+7);g.lineTo(x,y+13);g.fill();
+ g.globalAlpha=1;g.fillStyle='#ffe79a';g.fillText(lb,x,y+1);g.restore();
+}
+// ヒント「地面のすき間をタップ」の間だけ、恐竜のいない地面にきらっと光る目印（ときどき空いた場所へゆっくり移る）
+let gapX=-1,gapCD=0,gapLb=null;
+function drawGapHint(g){
+ const gy=H*.7;gapCD-=1/60;
+ if(gapX<0||gapCD<=0){gapCD=2.5;let bx=W/2,bs=-1;for(let i=0;i<9;i++){const x=W*(.15+i*.0875);let m=1e9;for(const d of caveD){const S=caveS(d),dy=Math.abs(caveGround(d)-gy);if(dy>S*1.6)continue;m=Math.min(m,Math.abs(d.x-x)-S)}
+   const p=caveBg.pud;if(p&&Math.abs(p.y-gy)<p.h*4)m=Math.min(m,Math.abs(p.x-x)-p.w);if(m>bs){bs=m;bx=x}}if(gapX<0)gapX=bx;else gapX+=(bx-gapX)*.5}
+ g.save();const x=gapX,q=(T*.8)%1;
+ g.globalAlpha=(1-q)*.7;g.strokeStyle='#ffe79a';g.lineWidth=2*(1-q)+1;g.beginPath();g.ellipse(x,gy,10+q*26,3+q*8,0,0,TAU);g.stroke();
+ for(let i=0;i<5;i++){const a=T*2+i*1.26,tw=.5+.5*Math.sin(T*5+i*2);g.globalAlpha=.4+.5*tw;g.fillStyle='#ffe79a';/* 四角の点は床のごみに見えたので、4つの先がとがった小さな星に */const px=x+Math.cos(a)*12,py=gy-6+Math.sin(a)*4-tw*4,r=2.5+tw*2.5,q2=r*.28;g.beginPath();g.moveTo(px,py-r);g.lineTo(px+q2,py-q2);g.lineTo(px+r,py);g.lineTo(px+q2,py+q2);g.lineTo(px,py+r);g.lineTo(px-q2,py+q2);g.lineTo(px-r,py);g.lineTo(px-q2,py-q2);g.closePath();g.fill()}
+ const lb='✨ すき間をタップ',bob=Math.sin(T*4)*3;g.font='bold 13px sans-serif';g.textAlign='center';const tw=g.measureText(lb).width+18,bx=Math.max(tw/2+6,Math.min(W-tw/2-6,x)),by=gy-24+bob;gapLb={x:bx,y:gy-24,w:tw,t:T};
+ g.globalAlpha=.92;g.fillStyle='rgba(60,30,10,.85)';g.beginPath();if(g.roundRect)g.roundRect(bx-tw/2,by-15,tw,22,11);else g.rect(bx-tw/2,by-15,tw,22);g.fill();
+ g.globalAlpha=1;g.fillStyle='#ffe79a';g.fillText(lb,bx,by+1);
+ g.restore();
+}
+// 洞窟の壁のろうそく（岩の棚の上。昼はともり、夜は火が消える）
+const WARM=document.createElement('canvas');WARM.width=WARM.height=128;{const hg=WARM.getContext('2d'),gr=hg.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,190,110,1)');gr.addColorStop(.35,'rgba(255,150,80,.45)');gr.addColorStop(1,'rgba(255,120,70,0)');hg.fillStyle=gr;hg.fillRect(0,0,128,128)}
+function drawCandle(g,c,NK){
+ const s=c.s,x=c.x,y=c.y,on=Math.max(0,1-NK*1.2);
+ g.fillStyle='#4a2f60';g.beginPath();g.ellipse(x,y,s*2,s*1.1,0,0,Math.PI);g.fill();
+ g.fillStyle='#6b4a84';g.beginPath();g.ellipse(x,y,s*2,s*.36,0,0,TAU);g.fill();
+ // ろう（わたあめ色）と、たれたしずく
+ g.fillStyle='#ffe3f1';g.fillRect(x-s*.42,y-s*1.6,s*.84,s*1.6);g.beginPath();g.ellipse(x,y,s*.42,s*.13,0,0,TAU);g.fill();
+ g.fillStyle='#ffc2df';g.beginPath();g.ellipse(x,y-s*1.6,s*.42,s*.15,0,0,TAU);g.fill();
+ g.beginPath();g.ellipse(x-s*.26,y-s*1.3,s*.13,s*.34,0,0,TAU);g.fill();g.beginPath();g.ellipse(x+s*.2,y-s*1.42,s*.12,s*.22,0,0,TAU);g.fill();
+ g.fillStyle='#4a2a3a';g.fillRect(x-s*.05,y-s*1.86,s*.1,s*.26);
+ if(on>.05){const fl=on*(1+.08*Math.sin(T*9+c.ph)+.05*Math.sin(T*23+c.ph*3)),lean=Math.sin(T*2.3+c.ph)*s*.1,by=y-s*1.72;
+  for(const [k,col] of [[1,'#ff9a3c'],[.62,'#fff0a0']]){const h=s*1.15*fl*k,w=s*.34*fl*k;g.fillStyle=col;g.beginPath();g.moveTo(x+lean*k,by-h);g.bezierCurveTo(x+w*.5+lean*k,by-h*.6,x+w,by-h*.35,x+w*.7,by-h*.1);g.quadraticCurveTo(x,by+h*.12,x-w*.7,by-h*.1);g.bezierCurveTo(x-w,by-h*.35,x-w*.5+lean*k,by-h*.6,x+lean*k,by-h);g.fill()}}
+}
+// しずくのわたあめの粒の並び（毎フレーム作り直さない）
+const CT_PF=[[0,0,1],[-.55,.15,.7],[.55,.12,.72],[-.25,-.45,.62],[.3,-.42,.6],[0,.5,.55]];
+function drawCave(dt){
+ const g=ctx;const R1=room===1;EGG.tick(dt);
+ // タマゴのころあい：なかよしの2ひきが近よっていく
+ if(EGG.ready()&&!R1&&!night&&Math.random()<dt*.25){const own=caveD.filter(d=>d.o&&d.tgt==null);let bp=null,bd=.35;
+  for(let i=0;i<own.length;i++)for(let j=i+1;j<own.length;j++){const q=Math.abs(own[i].lane-own[j].lane);if(q<bd){bd=q;bp=[own[i],own[j]]}}
+  if(bp){const [a,b]=bp;a.dir=b.x>a.x?1:-1;b.dir=-a.dir;a.rest=b.rest=0;a.gcd=Math.min(a.gcd,.5);b.gcd=Math.min(b.gcd,.5);if(a.bt<=0){a.bub=pick(['♪','あ、あの子','おーい']);a.bt=1.2}}}
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,R1?'#0f1834':'#1d1230');bg.addColorStop(.6,R1?'#1a2246':'#2a1838');bg.addColorStop(1,R1?'#0a0e1e':'#120a1c');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ // 奥の壁：わたあめの岩山2段（地面の上が、何もない真っ暗な空きに見えないように）
+ drawHills(H*.62+6,Math.min(W*.2,110),R1?['#1f2a54','#2a3868']:['#3b2552','#4f3164']);
+ // 地面
+ g.fillStyle=R1?'#25305a':'#3a2448';g.beginPath();g.moveTo(0,H*.62);for(let x=0;x<=W;x+=20)g.lineTo(x,H*.62+Math.sin(x*.03)*6);g.lineTo(W+2,H*.62+Math.sin(W*.03)*6);/* 右はしまで地面をつなぐ（幅が20で割り切れないと、右はしに黒い三角のすき間が出ていた） */g.lineTo(W+2,H);g.lineTo(0,H);g.fill();
+ g.fillStyle=R1?'#1c2648':'#2c1a3a';for(let i=0;i<14;i++){const x=(i*97)%W,y=H*.7+((i*53)%100)/100*H*.28;g.beginPath();g.ellipse(x,y,20+i%3*10,5,0,0,TAU);g.fill()}
+ // 天窓（夜は星空が見える）
+ if(!R1)SKY.drawWindow(g,nightK);
+ // 鍾乳石
+ g.fillStyle=R1?'#18203e':'#2a1a3c';for(const s of caveBg.st){g.beginPath();g.moveTo(s.x-s.w/2,0);g.lineTo(s.x+s.w/2,0);g.lineTo(s.x,s.h);g.fill()}
+ // わたあめのしずく（天井からぶら下がってゆれる）
+ if(!R1&&caveBg.ct)for(const c of caveBg.ct){const a=Math.sin(T*.7+c.ph)*.07,tx=c.x+Math.sin(a)*c.len,ty=Math.cos(a)*c.len,s=c.s*(1+Math.sin(T*1.3+c.ph)*.04);
+  g.strokeStyle='rgba(255,235,250,.28)';g.lineWidth=1.2;g.beginPath();g.moveTo(c.x,0);g.lineTo(tx,ty-s*.6);g.stroke();
+  CT_PF.forEach((p,i)=>{g.fillStyle=rgb(FL[i%2?c.c2:c.c].c,.78);g.beginPath();g.arc(tx+p[0]*s,ty+p[1]*s,p[2]*s,0,TAU);g.fill()});
+  g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(tx-s*.3,ty-s*.35,s*.22,0,TAU);g.fill();
+  const sl=nightK>.5,bl=((T+c.ph)%4.2)<.12;g.fillStyle='#4a2a48';g.strokeStyle='#4a2a48';g.lineWidth=Math.max(1.2,s*.09);
+  if(sl||bl){[-1,1].forEach(q=>{g.beginPath();g.arc(tx+q*s*.28,ty+s*.02,s*.11,.15,Math.PI-.15);g.stroke()})}
+  else{[-1,1].forEach(q=>{g.beginPath();g.arc(tx+q*s*.28,ty,s*.09,0,TAU);g.fill()})}
+  g.beginPath();g.arc(tx,ty+s*.2,s*.08,.2,Math.PI-.2);g.stroke();
+  if(sl){g.fillStyle='rgba(220,230,255,'+(.5+.4*Math.sin(T*1.5+c.ph)).toFixed(3)+')';g.font='bold '+Math.round(s*.6)+'px sans-serif';g.fillText('z',tx+s*.9,ty-s*.7-((T*6+c.ph*3)%10))}}
+ // 結晶（わたあめ結晶）
+ for(const c of caveBg.cr){const tw=.6+.4*Math.sin(T*2+c.ph);g.fillStyle=rgb(FL[c.c].c,tw);
+  const sh=(x,y,s,lean)=>{g.beginPath();g.moveTo(x+lean*s,y-s);g.lineTo(x+s*.5,y);g.lineTo(x,y+s*.6);g.lineTo(x-s*.5,y);g.fill()};
+  sh(c.x,c.y,c.s,0);if(!R1){g.fillStyle=rgb(FL[c.c].c,tw*.75);sh(c.x-c.s*.55,c.y+c.s*.25,c.s*.6,-.35);sh(c.x+c.s*.55,c.y+c.s*.3,c.s*.5,.35)}
+  g.fillStyle='rgba(255,255,255,'+(tw*.55).toFixed(3)+')';g.fillRect(c.x-c.s*.12,c.y-c.s*.55,c.s*.12,c.s*.4)}
+ // 光るキノコ
+ for(const m of caveBg.mu){const tw=.7+.3*Math.sin(T*1.5+m.ph);g.fillStyle='#e8d8f0';g.fillRect(m.x-m.s*.18,m.y-m.s,m.s*.36,m.s);g.fillStyle=rgb(FL[m.c].c,tw);g.beginPath();g.ellipse(m.x,m.y-m.s,m.s*.8,m.s*.55,0,Math.PI,TAU);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(m.x-m.s*.3,m.y-m.s*1.2,m.s*.12,0,TAU);g.fill()}
+ if(caveBg.cd)for(const c of caveBg.cd)drawCandle(g,c,nightK);
+ drawDoor(g);
+ if(R1)drawCrRoom(g,dt);
+ drawPuddle(g,dt);
+ // ざらめ
+ BOSS.update(dt);const boss=BOSS.b;
+ if(food){food.t-=dt;const nn=food.big?40:10,sp=food.big?110:40;/* 白い四角の点だけだと床のごみに見えたので、味の色の小さな金平糖のひし形に。まいた瞬間は上から落ちてくる。消えぎわは小さく */
+  for(let i=0;i<nn;i++){const s=(food.big?4+(i%3):3.4+hash(i,4)*1.6)*Math.min(1,food.t*2);if(s<=0)continue;const fq=Math.max(0,Math.min(1,(food.t-5.7-hash(i,6)*.1)/.2)),fx=food.x+(hash(i,1)-.5)*sp,fy=food.y+(hash(i,2)-.5)*(food.big?24:14)-(food.big?0:fq*fq*34);
+   g.fillStyle=food.big?(i%3===0?'#ffdc96':'#fffae6'):rgb(FL[i%5].c.map(v=>Math.round(v+(255-v)*.4)),1);g.beginPath();g.moveTo(fx,fy-s);g.lineTo(fx+s*.8,fy);g.lineTo(fx,fy+s);g.lineTo(fx-s*.8,fy);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(fx-s*.2,fy-s*.3,s*.24,0,TAU);g.fill()}if(food.t<=0)food=null}
+ EGG.draw(g,dt);
+ const scary=boss&&boss.ph!=='out',BSZ=BOSS.size();
+ // ヒントが「水たまりをタップ」の間は、水たまりにかぶる子が少し奥へ歩いてよける（奥の子ほど先に描くので、並びも直す）
+ const pudLm=!R1&&!night&&!photo&&(save.tip||0)===2&&caveBg.pud?Math.max(.2,((caveBg.pud.y-caveBg.pud.h*1.7-6)/H-.66)/.25):null;/* 水たまりのまわりに広がる光の輪が、足に重ならない所まで */
+ if(pudLm!=null)caveD.sort((a,b)=>a.lane-b.lane);
+ // 恐竜
+ for(const d of caveD){
+  const S=caveS(d);
+  d.bk=pudLm!=null&&d.lane>pudLm&&Math.abs(d.x-caveBg.pud.x)<caveBg.pud.w+S*.75;if(d.bk){d.lane=Math.max(pudLm,d.lane-dt*.18);if(d.tgt==null&&d.rest>0)d.ph+=dt*6}
+  if(d.awake>0)d.awake-=dt;
+  d.sleep=night&&!(d.awake>0)&&!(scary&&Math.abs(d.x-boss.x)<BSZ*2.4)&&d.singAt==null;
+  if(d.sleep){d.tgt=null;d.rest=Math.max(d.rest,.5);d.blinkT=-.05}
+  else if(night&&d.awake>0){d.ph+=0}
+  else if(scary&&Math.abs(d.x-boss.x)<BSZ*2.4){const away=d.x<boss.x?-1:1;d.dir=away;d.tgt=null;d.rest=0;d.x+=away*d.sp*2.6*dt;d.ph+=dt*12;d.x=Math.max(S*.6,Math.min(W-S*.6,d.x));if(Math.random()<dt*.4&&d.bt<=0){d.bub=pick(['ひえ〜','こわい〜','食べないで','ぷるぷる']);d.bt=1.2}}
+  else if(d.tgt!=null){const dx=d.tgt-d.x;d.dir=dx>0?1:-1;d.x+=d.dir*Math.min(Math.abs(dx),d.sp*2.2*dt);d.tgtT=(d.tgtT||0)+dt;if(Math.abs(dx)<4||d.tgtT>6){d.tgt=null;d.rest=2;d.bub='もぐもぐ';d.bt=1.5;if(Math.random()<.3)pop(.8);
+   const boost=d.boost;d.boost=0;
+   if(d.o){const g0=d.o.g||0;if(g0<10&&Math.random()<(boost?1:.5)){d.o.g=g0+1;d.bub=g0+1>=10?'これ以上はムリ！':'ちょっと大きくなった！';d.bt=2;d.vy=200;tone(660,.12,'triangle',.15);tone(990,.15,'triangle',.15,null,.1);caveDirty=true}}}d.ph+=dt*9}
+  else if(d.rest>0){d.rest-=dt}
+  else{d.x+=d.dir*d.sp*dt;d.ph+=dt*6;if(Math.random()<dt*.25){d.rest=1+Math.random()*3}const q=caveEdge(d,S);if(d.dir<0&&d.x<q[0])d.dir=1;else if(d.dir>0&&d.x>q[1])d.dir=-1}
+  d.gcd-=dt;d.heart=Math.max(0,d.heart-dt);
+  if(d.gcd<=0&&d.tgt==null&&!night){for(const e of caveD){if(e===d||e.gcd>0||e.tgt!=null)continue;if(Math.abs(e.x-d.x)<(S+caveS(e))*(caveD.length<=4?1:.8)&&Math.abs(e.lane-d.lane)<.35){
+    const gp=pick(GREET);d.dir=e.x>d.x?1:-1;e.dir=-d.dir;d.rest=e.rest=2.4;d.bub=gp[0];d.bt=1.6;e.bub=gp[1];e.bt=1.6;e.bdl=.7;d.heart=e.heart=2.4;d.gcd=e.gcd=9+Math.random()*8;
+    tone(700+Math.random()*300,.1,'sine',.12);tone(900+Math.random()*300,.1,'sine',.1,null,.7);
+    if(EGG.ready()&&room===0&&d.o&&e.o&&Math.random()<(save.kids?.35:.7))EGG.lay(d,e);break}}
+   if(d.gcd<=0)d.gcd=1}
+  if(d.singAt!=null&&T>=d.singAt){d.singAt=null;d.vy=230;d.mouth=1;d.rest=Math.max(d.rest,1.2);d.bub=d.final?'♪♪♪':'♪';d.bt=d.final?1.6:.9;
+   if(!d.final){const f=d.note;etone(f,.7,d.dn.sp==='king'||d.dn.sp==='oomofu'?'sawtooth':'triangle',d.dn.sp==='king'||d.dn.sp==='oomofu'?.03:.08,0,true);etone(f*2,.35,'sine',.025,.01,true)}d.final=0}
+  if(d.jy>0||d.vy>0){d.vy-=900*dt;d.jy+=d.vy*dt;if(d.jy<=0){d.jy=0;d.vy=0}}
+  // 重なりすぎないように、となりの子と距離をとる（あいさつ中・タマゴ中・えさに向かう途中・ねている時も）
+  // 列（奥行き）が少しちがっても、画面の上で体が重なって見えるなら間をあける
+  // 住人が4ひきまでなら、となりの子の側にしっぽが向いているときは、その長さの分も広くあける（しっぽが、となりの子の体に重なっていた）。
+  // 向かい合っている2ひきと、えさに集まる途中の子は、今までどおりの近さにする（あいさつの届く距離も、この間に合わせて少し広い）
+  const xb=d.x;
+  {const di=caveD.indexOf(d);for(let k=0;k<caveD.length;k++){const e=caveD[k];if(e===d)continue;const Se=caveS(e),dyp=Math.abs(e.lane-d.lane)*H*.25,lim=Math.max(H*.125,(S+Se)*.8);if(dyp>=lim)continue;const dx=d.x-e.x,ad=Math.abs(dx),fd=(dx<0)===(d.dir>0),fe2=(dx>0)===(e.dir>0);
+   let mk=(S+Se)*(caveD.length>10?.55:caveD.length>4?.66:.72);if(caveD.length<=4&&!(fd&&fe2)&&d.tgt==null&&e.tgt==null)mk=Math.max(mk,Math.min((S+Se)*.95,(S*caveReach(d)[fd?1:0]+Se*caveReach(e)[fe2?1:0])*.85));const md=mk*(1-.45*dyp/lim);if(ad<md){const sg=ad>.5?Math.sign(dx):(di<k?-1:1),ov=md-ad,k2=d.sleep?.5:1;d.x+=sg*Math.min(ov*.5,(ov*dt*4+dt*14)*k2);if(d.tgt!=null&&ad<md*.5)d.tgtT=(d.tgtT||0)+dt*2;
+   // 歩いていてとなりの子にぶつかったら、ひと息ついて引きかえす（足ぶみしながら押しつづけ、相手を画面のはしへ追いやっていた）
+   if(d.tgt==null&&!night&&!scary&&d.rest<=0&&d.dir===-sg){d.dir=sg;d.rest=.5+Math.random()*.9}}}}
+  {const q=caveEdge(d,S),k=Math.min(1,dt*2.5);if(d.x<q[0])d.x+=(q[0]-d.x)*k;else if(d.x>q[1])d.x-=(d.x-q[1])*k}
+  // 休んでいる子が間をあけるために動くときも、足を動かす（足を止めたまま床の上を横にすべって見えた）
+  d.pu=Math.max(0,(d.pu||0)-dt);if(!night&&dt>0&&Math.abs(d.x-xb)>dt*8)d.pu=.15;if(d.pu>0&&d.tgt==null&&d.rest>0&&!d.bk)d.ph+=dt*6;
+  d.mouth=Math.max(0,d.mouth-dt*1.5);if(!d.sleep){d.blinkT-=dt;if(d.blinkT<-.12)d.blinkT=2+Math.random()*4}
+  const gy=caveGround(d);
+  // 跳ねている間は、高いほど影を小さく・うすく（大きい影が下に残ると、足が離れて浮いているだけに見えた）
+  {const jq=Math.min(1,d.jy/S);g.fillStyle='rgba(0,0,0,'+(.3-.14*jq).toFixed(3)+')';g.beginPath();g.ellipse(d.x,gy,S*.7*(1-.4*jq),S*.12*(1-.3*jq),0,0,TAU);g.fill()}
+  const moving=!d.sleep&&!(night&&d.awake>0)&&(d.tgt!=null||d.rest<=0||d.bk||d.pu>0);
+  const br=d.sleep?1+Math.sin(T*1.6+d.ph)*.035:1;
+  g.save();g.translate(d.x,gy);g.scale(1,br);
+  WDINO.wantHi(d.dn,S*DPR);
+  drawDino(g,d.dn,0,-d.dn.f.footY*S-d.jy,S,{stand:1,flip:d.dir<0,walk:moving?d.ph:0,mouth:d.mouth,blink:d.sleep||d.blinkT<0,t:T});
+  g.restore();
+ }
+ BOSS.draw(g);
+ // 暗さ
+ nightK+=(night-nightK)*Math.min(1,dt*1.5);const NK=nightK;
+ // わたあめホタル（更新）
+ for(let i=flies.length-1;i>=0;i--){const f=flies[i];f.l-=dt;if(f.l<=0){flies.splice(i,1);continue}
+  f.vx+=(Math.random()-.5)*60*dt;f.vy+=(Math.random()-.5)*60*dt-(f.y>H*.9?20*dt:0);const sp=Math.hypot(f.vx,f.vy);if(sp>28){f.vx*=28/sp;f.vy*=28/sp}
+  f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.x<8)f.vx=Math.abs(f.vx);if(f.x>W-8)f.vx=-Math.abs(f.vx);if(f.y<H*.12)f.vy=Math.abs(f.vy);if(f.y>H-8)f.vy=-Math.abs(f.vy)}
+ const k=dk.getContext('2d');k.setTransform(1,0,0,1,0,0);k.globalAlpha=1;k.globalCompositeOperation='source-over';k.clearRect(0,0,dk.width,dk.height);
+ {const a0=photo?.4:(caveOwn<=3?.5:.62),a=a0+((caveOwn<=3?.86:.9)-a0)*NK*(photo?.6:1);k.fillStyle='rgba('+Math.round(6-4*NK)+','+Math.round(2+2*NK)+','+Math.round(14+14*NK)+','+a.toFixed(3)+')'}
+ k.fillRect(0,0,dk.width,dk.height);
+ k.setTransform(DPR,0,0,DPR,0,0);k.globalCompositeOperation='destination-out';
+ const hole=(x,y,r,a)=>{if(!(r>0)||!(a>0))return;if(x+r<0||x-r>W||y+r<0||y-r>H)return;k.globalAlpha=Math.min(1,a);k.drawImage(HOLE,x-r,y-r,r*2,r*2)};
+ for(const d of caveD){const S=caveS(d);hole(d.x,caveGround(d)-d.dn.f.footY*S-d.jy,S*(2.4-NK*.6),d.sleep?.7+.12*Math.sin(T*1.6+d.ph):.85)}
+ for(const f of flies){const tw=.5+.5*Math.sin(T*3+f.ph);hole(f.x,f.y,34+tw*16,(.35+.4*tw)*Math.min(1,f.l))}
+ for(const c of caveBg.cr)hole(c.x,c.y,c.s*4,.5+.2*Math.sin(T*2+c.ph));
+ if(!R1&&caveBg.ct)for(const c of caveBg.ct){const a=Math.sin(T*.7+c.ph)*.07;hole(c.x+Math.sin(a)*c.len,Math.cos(a)*c.len,c.s*3.6,.55+.12*Math.sin(T*1.3+c.ph))}
+ for(const m of caveBg.mu)hole(m.x,m.y-m.s,m.s*5,.45+.2*Math.sin(T*1.5+m.ph));
+ if(food)hole(food.x,food.y,food.big?110:50,Math.min(food.big?.85:.6,food.t*.2));
+ if(!R1)EGG.glow(hole);
+ if(boss)hole(boss.x,boss.y,BOSS.size()*2.3,.9);
+ if(caveBg.pud){const p=caveBg.pud;hole(p.x,p.y,p.w*1.3,.45+.1*Math.sin(T*1.3)+(p.rip.length?.15:0))}
+ if(lantern){lantern.t-=dt;hole(lantern.x,lantern.y,110,Math.max(0,Math.min(.9,lantern.t)));if(lantern.t<=0)lantern=null}
+ // ろうそくのまわりは明るく（夜は火が消える）
+ const cOn=Math.max(0,1-NK*1.2);if(caveBg.cd&&cOn>0)for(const c of caveBg.cd)hole(c.x,c.y-c.s*2.2,c.s*9*(1+.05*Math.sin(T*9+c.ph)),.8*cOn);
+ if(!R1)SKY.holes(hole,NK);
+ {const dg=doorGeo();hole(dg.x,dg.y-dg.h*.55,dg.w*1.3,room||doorOpen()?.6:.4)}
+ if(R1&&caveBg.big){const rs=CR.resoT()>0;for(const c of caveBg.big)hole(c.x,c.y-c.s,c.s*(3.2+c.lit*3+(rs?2:0)),Math.min(.95,.5+.4*c.lit+(rs?.3:0)));const m=muralGeo();hole(m.x,m.y,m.w*.75,CR.demo()?.75:.5)}
+ k.globalAlpha=1;k.globalCompositeOperation='source-over';
+ g.drawImage(dk,0,0,W,H);
+ // ろうそくの暖かい明かり（暗さの上に、光を足す）
+ if(caveBg.cd&&cOn>0){g.save();g.globalCompositeOperation='lighter';for(const c of caveBg.cd){const r=c.s*7*(1+.06*Math.sin(T*9+c.ph)+.03*Math.sin(T*23+c.ph*3));g.globalAlpha=.34*cOn;g.drawImage(WARM,c.x-r,c.y-c.s*2.2-r,r*2,r*2)}g.restore()}
+ // 流れ星（夜だけ・タップで願いごと）
+ if(R1)SKY.stop();else SKY.draw(g,dt,NK);
+ // ホタルの光の粒・寝息のZ（暗さの上）
+ for(const f of flies){const tw=.5+.5*Math.sin(T*3+f.ph),al=Math.min(1,f.l)*(.55+.45*tw);
+  g.fillStyle=rgb(FL[f.c].c,al*.35);g.beginPath();g.arc(f.x,f.y,5+tw*3,0,TAU);g.fill();
+  g.fillStyle='rgba(255,255,240,'+al.toFixed(3)+')';g.beginPath();g.arc(f.x,f.y,1.8+tw,0,TAU);g.fill()}
+ if(NK>.05){g.textAlign='left';for(const d of caveD){if(!d.sleep)continue;const S=caveS(d);const hy=caveTop(d)+S*.08;
+  for(let j=0;j<3;j++){const q=((T*.45+d.ph*.13+j/3)%1);g.globalAlpha=NK*Math.sin(q*Math.PI)*.85;g.fillStyle='#cfe0ff';g.font='bold '+Math.round(10+q*8)+'px sans-serif';g.fillText('z',d.x+d.dir*S*.3+q*S*.5+Math.sin(q*6+j)*4,hy-q*S*.9)}}
+  g.globalAlpha=1;g.textAlign='center'}
+ // しずく（洞窟の反響音）
+ dripCD-=dt;if(dripCD<=0&&caveBg.st.length){dripCD=1.8+Math.random()*3.5;const P=caveBg.pud;
+  if(P&&Math.random()<.4){let s=caveBg.st[0];for(const q of caveBg.st)if(Math.abs(q.x-P.x)<Math.abs(s.x-P.x))s=q;if(Math.abs(s.x-P.x)<P.w*.8)drips.push({x:s.x,y:s.h,vy:0,gy:P.y,r:0,pud:1});else{const s2=pick(caveBg.st);drips.push({x:s2.x,y:s2.h,vy:0,gy:H*.63+Math.random()*H*.3,r:0})}}
+  else{const s=pick(caveBg.st);drips.push({x:s.x,y:s.h,vy:0,gy:H*.63+Math.random()*H*.3,r:0})}}
+ for(let i=drips.length-1;i>=0;i--){const d=drips[i];
+  if(d.r===0){d.vy+=700*dt;d.y+=d.vy*dt;g.fillStyle='rgba(190,220,255,.8)';g.beginPath();g.ellipse(d.x,d.y,2,3.5,0,0,TAU);g.fill();
+   if(d.y>=d.gy&&d.pud){d.r=.01;caveBg.pud.rip.push({x:d.x,y:d.gy,r:0});const f=700+Math.random()*300;etone(f,.12,'sine',.09,0,true);etone(f*.5,.25,'sine',.05,.02,true);drips.splice(i,1);continue}
+   if(d.y>=d.gy){d.r=.01;const f=1300+Math.random()*900;tone(f,.07,'sine',.07,f*.5);tone(f*.9,.07,'sine',.025,f*.45,.22);tone(f*.85,.07,'sine',.012,f*.4,.45)}}
+  else{d.r+=dt*1.2;if(d.r>1){drips.splice(i,1);continue}g.strokeStyle='rgba(190,220,255,'+(1-d.r)*.6+')';g.lineWidth=1.2;g.beginPath();g.ellipse(d.x,d.gy,4+d.r*26,1.5+d.r*6,0,0,TAU);g.stroke()}}
+ if(R1&&!photo)drawBox(g);
+ EGG.label(g);if(!photo)drawDoorLabel(g);try{drawPudHint(g)}catch(e){}
+ // ふきだし（暗さの上）
+ g.textAlign='center';g.font='bold 13px sans-serif';
+ if(caveDirty){caveDirty=false;const nw=checkBadges();store();if(nw.length){toast(nw.join('<br>'));fanfare()}}
+ BOSS.drawBub(g,dt);
+ for(const d of caveD){if(d.heart>0){const S=caveS(d);const hy=caveTop(d)-Math.max(S*.4,36)-(2.4-d.heart)*14;/* あいさつのふきだしの上に出す */g.globalAlpha=Math.min(1,d.heart);g.fillStyle='#ff6fb0';g.font='bold 16px sans-serif';g.fillText('♥',d.x+d.dir*S*.5,hy);g.globalAlpha=1}}
+ g.font='bold 13px sans-serif';
+ // 恐竜のふきだし：重なるときは上へずらして積む（しっぽ＋細い線で持ち主を示す）
+ const bl=[],dq=doorGeo();for(const d of caveD){if(d.bdl>0){d.bdl-=dt;continue}if(d.bt>0){d.bt-=dt;if(!d.bub)continue;const y=caveTop(d)-10;const w=g.measureText(d.bub).width+14,by=Math.max(30,y),cl=v=>Math.max(w/2+4,Math.min(W-w/2-4,v));
+   // ほかの子の体と「すき間をタップ」の札をかくさない位置をえらぶ：しっぽが持ち主に届く範囲で横へ、だめなら少し上へ。
+   // いまの位置を少し優先して、歩いている間に行ったり来たりしないように
+   let bc=1e9,so=0,su=0;const mo=Math.max(0,w/2-14);
+   for(const u of [0,28])for(const o of [0,-.5,.5,-1,1]){const x0=cl(d.x+o*mo)-w/2,y0=by-22-u;let c=Math.abs(o)*.15+(u?.25:0)+(d.bSo!=null&&(d.bSo!==o||d.bSu!==u)?.2:0);
+    const hit=(l,t,r,b)=>{const ox=Math.min(x0+w,r)-Math.max(x0,l),oy=Math.min(y0+24,b)-Math.max(y0,t);if(ox>0&&oy>0)c+=ox*oy/(w*24)*4};
+    for(const e of caveD){if(e===d)continue;const s=caveS(e),ey=caveGround(e)-e.dn.f.footY*s-e.jy;hit(e.x-s*.65,ey-s*.75,e.x+s*.65,ey+s*.6)}
+    // とびらの札と錠前もかくさない（右はしの子のふきだしが、🔒にかぶっていた）
+    if(!photo)hit(dq.x-dq.w*.55,dq.y-dq.h-38,dq.x+dq.w*.55,dq.y-dq.h*.25);
+    if(gapLb&&T-gapLb.t<.1)hit(gapLb.x-gapLb.w/2,gapLb.y-18,gapLb.x+gapLb.w/2,gapLb.y+10);
+    if(c<bc){bc=c;so=o;su=u}}
+   d.bSo=so;d.bSu=su;const to=so*mo;d.bX=d.bX==null?to:d.bX+(to-d.bX)*Math.min(1,dt*8);
+   bl.push({d,w,bx:cl(d.x+d.bX),by,u:su,ty:by})}else{d.bOff=0;d.bX=d.bSo=null}}
+ bl.sort((a,b)=>b.by-a.by);const pl=[];
+ for(const b of bl){let ty=b.by-b.u;for(let k=0;k<8;k++){let hit=null;for(const p of pl){if(Math.abs(p.bx-b.bx)<(p.w+b.w)/2+4&&Math.abs(p.ty-ty)<27){hit=p;break}}if(!hit)break;ty=hit.ty-28}
+  ty=Math.max(30,ty);b.ty=ty;const off=ty-b.by;b.d.bOff=(b.d.bOff||0)+(off-(b.d.bOff||0))*Math.min(1,dt*10);pl.push(b)}
+ for(const b of pl){const d=b.d;const dy=b.by+(d.bOff||0);const tx=Math.max(b.bx-b.w/2+10,Math.min(b.bx+b.w/2-10,d.x));g.globalAlpha=Math.max(0,Math.min(1,d.bt*7));/* 消えるのは手早く（半分すけた灰色の札に見える時間を短く） */
+  if(dy<b.by-6){g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;g.beginPath();g.moveTo(tx,dy+6);g.lineTo(Math.max(6,Math.min(W-6,d.x)),b.by+4);g.stroke()}
+  g.fillStyle='#fff';g.beginPath();g.roundRect?g.roundRect(b.bx-b.w/2,dy-22,b.w,24,10):g.rect(b.bx-b.w/2,dy-22,b.w,24);g.fill();
+  g.beginPath();g.moveTo(tx-5,dy+1);g.lineTo(tx+5,dy+1);g.lineTo(tx,dy+7);g.closePath();g.fill();
+  g.fillStyle='#4a1d4a';g.fillText(d.bub,b.bx,dy-6);g.globalAlpha=1}
+ if(photo){const m=10;g.strokeStyle='rgba(255,250,253,.95)';g.lineWidth=6;g.beginPath();g.roundRect?g.roundRect(m,m,W-m*2,H-m*2,16):g.rect(m,m,W-m*2,H-m*2);g.stroke();
+  g.textAlign='center';g.font='bold '+Math.round(Math.min(W*.065,26))+'px sans-serif';g.fillStyle='rgba(0,0,0,.5)';const ty=H*.1,pt=R1?'💎 わたあめ洞窟・水晶の間':'🕯️ わたあめ洞窟';const pmw=W-40;g.fillText(pt,W/2+2,ty+2,pmw);g.fillStyle='#fff';g.fillText(pt,W/2,ty,pmw);
+  g.font='bold 13px sans-serif';const dd=new Date();const sub='住人 '+caveOwn+' '+hiki(caveOwn)+' ・ずかん '+nFound()+'/'+SPECIES.length+(save.title?' ・ '+save.title:'');g.fillStyle='#ffe79a';g.fillText(sub,W/2,ty+22,pmw);
+  if(save.song&&save.song.length&&save.songName){g.font='12px sans-serif';g.fillStyle='rgba(200,235,255,.9)';g.fillText('♪ 洞窟のテーマ「'+save.songName+'」',W/2,ty+40,pmw)}
+  g.font='12px sans-serif';g.fillStyle='rgba(255,255,255,.75)';g.fillText(dd.getFullYear()+'.'+(dd.getMonth()+1)+'.'+dd.getDate()+' ・ わたあめ恐竜工房',W/2,H-22)}
+ if(roomFade>0){g.fillStyle='rgba(4,2,10,'+roomFade.toFixed(3)+')';g.fillRect(0,0,W,H);roomFade=Math.max(0,roomFade-dt*1.8)}
+}
+
+// ---------- ずかん ----------
+// ずかんの画面（openZukan・shapeOf・drawShadow・openDetail）は app/zukan.js（window.WZUKAN）へ分けた。
+// 本体の状態は getter / setter で渡す（save は load() で入れかわることがあるので値ではなく getter）
+const {openZukan,shapeOf,drawShadow,openDetail}=window.WZUKAN({
+ get save(){return save},get T(){return T},get fromCard(){return !!zkCard&&zkCard===cur},backToCard,
+ setMode:v=>{mode=v},setOrder:(c,t)=>{MK.setOrder(c,t)},setGoal:g=>{shGoal=g},
+ $,hiki,toast,store,show,checkUnlocks,checkBadges,SPECIES,BADGES,UNLOCK,flOpen,VOICE,PERS,initAudio,voice,tone,pop,fanfare,
+ makeDn,drawDino,drawBody,newProf,lenOf,N,TAU,startMake,setHelpBig,renamePanel
+});
+
+// ---------- 入力 ----------
+// 巻くのは「はじめにさわった1本の指」だけ（dragP）。2本目の指や手のひらがふれると、巻く位置が2か所を行き来して形がくずれていた
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{
+ initAudio();
+ if(e.pointerType==='mouse'&&e.button>0)return;
+ if(mode==='make'&&dragging&&!e.isPrimary)return;
+ if(mode==='make'&&nopeHatch(e.clientX,e.clientY))return;
+ if(mode==='make'&&!dragging&&sideHit.length&&sideTap(e.clientX,e.clientY))return;
+ if(mode==='make'){snapMk();dragging=true;dragP=e.pointerId;prevA=null;finger.x=e.clientX;finger.y=e.clientY;pdn={x:e.clientX,y:e.clientY,t:T,mv:0};grow(e.clientX,e.clientY);try{cv.setPointerCapture(e.pointerId)}catch(_){}}
+ else if(mode==='cave'){if(photo){photo=0;$('caveHud').classList.remove('hide');pop(.9)}else caveTap(e.clientX,e.clientY)}
+ else if(mode==='title'){titleTap(e.clientX,e.clientY)}
+ else if(mode==='card'&&cur){cur.mouth=1;cur.jt=T;cur.tapN=(cur.tapN||0)+1;voice(cur);if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}for(let i=0;i<8;i++){const a=Math.random()*TAU,v=80+Math.random()*160;parts.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:1,c:Math.floor(Math.random()*5),star:1})}}
+});
+cv.addEventListener('pointermove',e=>{
+ // PC：棚のビン・見本の上では指の形のカーソルに
+ // 乗せた瞬間にそのビン・見本が小さくゆれて「押せる物」だと分かるように（同じ物の上では1回だけ）
+ if(MOUSE&&!dragging){const on=mode==='make'?sideHit.find(h=>{const dx=(e.clientX-h.x)/h.rx,dy=(e.clientY-h.y)/h.ry;return dx*dx+dy*dy<=1}):null;const cu=on?'pointer':'';if(cv.style.cursor!==cu)cv.style.cursor=cu;
+  const hid=on?on.id:'';if(hid!==sideHov){sideHov=hid;if(on&&(sideFx[hid]==null||T-sideFx[hid]>.6))sideFx[hid]=T}}
+ if(mode==='make'&&dragging){if(dragP!=null&&e.pointerId!==dragP)return;
+  // マウスのボタンを画面の外ではなしたとき：もどってきたら巻くのをやめる（おしていないのに巻き続けない）
+  if(e.pointerType==='mouse'&&!e.buttons){up(e);return}
+  finger.x=e.clientX;finger.y=e.clientY;if(pdn)pdn.mv=Math.max(pdn.mv,Math.hypot(e.clientX-pdn.x,e.clientY-pdn.y));if(!sq)grow(e.clientX,e.clientY)}});
+// 灰色の「ふ化！」をおしたとき：ボタンは無効なので下のキャンバスに届く。ここで受けて「まずは巻いてね」と知らせる（巻いたことにはしない）
+let nopeN=0;
+function nopeHatch(x,y){
+ const hb=$('hatchBtn');if(!hb||!hb.disabled)return false;
+ const r=hb.getBoundingClientRect();if(!r.width||x<r.left-4||x>r.right+4||y<r.top-4||y>r.bottom+4)return false;
+ nopeN++;pdn=null;hb.classList.remove('nope');void hb.offsetWidth;hb.classList.add('nope');setTimeout(()=>hb.classList.remove('nope'),500);
+ tone(220,.1,'square',.06,180);tone(196,.12,'square',.05,150,.09);
+ if(navigator.vibrate)try{navigator.vibrate([10,40,10])}catch(_){}
+ babyHappy=.6;babyBub={t:nopeN>2?'ぐるぐるしたら押せるよ〜':added>.05?'もうちょっと ぐるぐるして！':'まずは ぐるぐる巻いてね！',l:1.6};
+ return true;
+}
+// つんつん：巻き途中のわたあめを軽くタップすると、ぷるんとゆれて反応する
+let pdn=null,dragP=null,pokeJ=0,pokeN=0;
+let babyBub=null;// つんつん（POKE）・赤ちゃん（BABYSAY）のセリフは data.js
+function poke(){
+ // 巻く前・巻きはじめ：まん中の「わたあめの赤ちゃん」をつつくと、にっこりする
+ if(mode==='make'&&prof&&added<1.5&&pdn&&pdn.mv<=12&&T-pdn.t<=.35){const {cx,cy,R}=geom();if(Math.hypot(pdn.x-cx,pdn.y-cy)<R*.6){pokeJ=.7;babyHappy=1.1;babyBub={t:pick(BABYSAY),l:1.6};tone(700+Math.random()*200,.12,'sine',.16,1100);tone(1400,.08,'sine',.08,null,.08);
+  for(let i=0;i<5;i++){const q=Math.random()*TAU,v=50+Math.random()*70;parts.push({x:pdn.x,y:pdn.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v-40,l:.6,c:flavor,star:1})}}else tapPuff(pdn.x,pdn.y);return}
+ if(mode!=='make'||!prof||added<1.5||!pdn||pdn.mv>12||T-pdn.t>.35)return;
+ const {cx,cy,R}=geom();const dx=pdn.x-cx,dy=pdn.y-cy;const a=Math.atan2(dy,dx);const bi=Math.round(((a+TAU)%TAU)/TAU*N)%N;
+ if(Math.hypot(dx,dy)>prof.r[bi]*R+16){tapPuff(pdn.x,pdn.y);return}
+ pokeJ=1;pokeN++;mkSur=1;babyHappy=.9;tone(520+Math.random()*120,.18,'sine',.2,900);tone(260,.12,'sine',.12,180,.05);
+ for(let i=0;i<6;i++){const q=Math.random()*TAU,v=60+Math.random()*90;parts.push({x:pdn.x,y:pdn.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v-40,l:.7,c:prof.c[bi],star:1})}
+ say2(pokeN>=6&&Math.random()<.5?pick(['もう！巻くか、ふ化させるか、どっちか！','つつきすぎ〜！','ぷんぷん（ふわふわ）']):pick(POKE));
+}
+// タップだけでも「ぽふっ」と少し巻ける（ぐるぐるが苦手な人・はじめての人向け。回したほうがたくさん巻ける）
+let tapPN=0;
+function tapPuff(x,y){
+ if(mode!=='make'||!prof||sugar<=0||sq)return;
+ const {cx,cy,R}=geom();const dx=x-cx,dy=y-cy,dd=Math.hypot(dx,dy);if(dd<R*.12||dd>R*1.35)return;
+ const a=Math.atan2(dy,dx),r0=Math.min(dd,R*1.05),pt=q=>[cx+Math.cos(q)*r0,cy+Math.sin(q)*r0];
+ const sv=dragging;dragging=false;prevA=null;
+ try{for(const o of [-.35,0,.35]){const p=pt(a+o);grow(p[0],p[1])}}catch(e){}
+ dragging=sv;prevA=null;tapPN++;
+ noise(.14,900,2600,.08);tone(420+Math.random()*80,.12,'sine',.12,760);
+ for(let i=0;i<9;i++){const q=Math.random()*TAU,v=40+Math.random()*90;parts.push({x,y,vx:Math.cos(q)*v,vy:Math.sin(q)*v-30,l:.7,c:flavor,star:i%3?0:1})}
+ if(tapPN<=2||tapPN%6===0)say2(tapPN===1?'ぽふっ！ タップでもちょっと巻けるよ':pick([MOUSE?'おしたまま ぐるっと回すと、もっと巻けるよ':'指をつけたまま ぐるっと回すと、もっと巻けるよ','ぽふぽふ〜','ぐるぐるのほうが、たくさん巻けるよ']));
+}
+// タイトルの恐竜：タップするとジャンプしてしゃべる
+const titleGeo={gY:0,S:0};let titleTaps=0,titleHintT=0,titleHintN=0;
+// タイトルのわたあめ雲（タップで目をさます）
+const tClouds=[],cWake=[];const CSAY=['ふわぁ…おはよ','ぼくも わたあめだよ','巻いたら恐竜になれるかな','むにゃ…ざらめの夢みてた','つくってみて〜','ふわふわでしょ？'];
+function titleTap(x,y){
+ for(const c of tClouds){if(Math.hypot(c.x-x,c.y-y)<c.r){if(!cWake[c.k]||cWake[c.k].l<1.2){cWake[c.k]={l:1.8,t:pick(CSAY)};for(const o of cWake)if(o&&o!==cWake[c.k])o.l=Math.min(o.l,.3);
+   tone(520+c.k*130,.14,'sine',.12,900);noise(.1,1400,3000,.05);for(let i=0;i<8;i++){const a=Math.random()*TAU,v=40+Math.random()*70;parts.push({x:c.x,y:c.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,l:.7,c:PLAYFL[(c.k*2+1)%5],star:0})}}return}}
+ const {gY,S}=titleGeo;let hit=null,bd=1e9;
+ for(const d of demo){const dx=d.x*W-x,dy=(gY-S*.6)-y,dd=Math.hypot(dx,dy);if(dd<S*1.3&&dd<bd){bd=dd;hit=d}}
+ if(!hit){pop(1.3);const bm=$('bMake');bm.classList.remove('pulse');void bm.offsetWidth;bm.classList.add('pulse');clearTimeout(titleTap.pt);titleTap.pt=setTimeout(()=>bm.classList.remove('pulse'),1800);
+  // 恐竜以外の空いた所をタップ → そのまま「つくる」へ（初見の人が迷わないように）
+  clearTimeout(titleTap.gt);titleTap.gt=setTimeout(()=>{if(mode==='title'){bm.classList.remove('pulse');startMake()}},260);
+  for(const d of demo)if(!(d.jt>0)&&Math.random()<.6){d.jt=.6;d.m=.5}
+  for(let i=0;i<5;i++){const a=Math.random()*TAU,v=40+Math.random()*80;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,l:.6,c:Math.floor(Math.random()*5),star:1})}return}
+ titleTaps++;hit.jt=.6;hit.m=1;hit.bt=1.6;hit.tp=1;if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
+ for(const d of demo)if(d!==hit&&d.bt>.15)d.bt=.15; // ふきだしは1つずつ（となりと重ならない）
+ hit.bub=titleTaps===10?'10回も！？ もう友だちだね':titleTaps===25?'…そろそろ「つくる」押して？':pick(save.made?TSAY:TSAY.filter(t=>t.indexOf('どうくつ')<0));/* はじめての人のタイトルには「どうくつ」ボタンがまだ無いので、さそわない */
+ voice(hit.dn);tone(700+Math.random()*300,.1,'sine',.15,1400);
+ for(let i=0;i<16;i++){const a=Math.random()*TAU,v=80+Math.random()*150;parts.push({x:hit.x*W,y:gY-S,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,l:.9,c:hit.dn.p.c[i*6%N]||0,star:1})}
+ // ほかの子もつられてジャンプ
+ demo.forEach((d,i)=>{if(d!==hit)setTimeout(()=>{if(mode==='title'&&!(d.jt>0)){d.tp=0;d.jt=.6;d.m=.6}},200+i*120)});
+}
+// スマホの指では、さわった瞬間（pointerdown）には音を鳴らす許可が出ず、はなした瞬間（pointerup）に出る。
+// ここでも initAudio を呼ばないと、ボタンではなく画面をさわって始めた人は、ずっと音が出なかった
+const up=e=>{if(e&&e.type==='pointerup')initAudio();if(e&&mode==='make'&&dragP!=null&&e.pointerId!==dragP)return;dragP=null;if(mode==='make'){poke();if(mkCombo>=3&&mkCombo%5!==0){lapBig={n:mkCombo,l:1.2,end:1};tone(LAPNT[Math.min(mkCombo-1,LAPNT.length-1)]/2,.2,'sine',.06)}}if(sq&&sq.n>.05&&mode==='make')say2(pick(['へこんだ〜','いい彫りぐあい','ちょっとスッキリした','トゲトゲにもできるよ']));sq=null;pdn=null;dragging=false;prevA=null;lapAcc=0;mkCombo=0;if(mode==='make')MK.redoNews()};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('bMake').onclick=e=>{e.stopPropagation();startMake()};
+$('bCave').onclick=e=>{e.stopPropagation();startCave()};
+$('bZukan').onclick=e=>{e.stopPropagation();initAudio();openZukan()};
+$('mBack').onclick=e=>{e.stopPropagation();setHum(0);mode='title';show('title')};
+$('cBack').onclick=e=>{e.stopPropagation();mode='title';show('title')};
+$('cMake').onclick=e=>{e.stopPropagation();startMake()};
+$('cPhoto').onclick=e=>{e.stopPropagation();initAudio();if(!caveD.length){toast('まだ誰も住んでいないよ');return}
+ photo=1;$('caveHud').classList.add('hide');flash=1;flashAt=null;noise(.12,5000,2000,.3);tone(1800,.05,'square',.06);noise(.1,3000,1500,.2,.12);
+ save.photo=(save.photo||0)+1;const nw=checkBadges();store();toast('📷 写真モード<br><span style="font-size:13px">スクショでどうぞ！ 画面タップでもどる</span>'+(nw.length?'<br>'+nw.join('<br>'):''))};
+$('cNight').onclick=e=>{e.stopPropagation();initAudio();setNight(night?0:1);doneTip(3)};
+// 「？」の一覧（あそび発見リスト）は app/help.js の HELP.render()（本体の renderHelp() から呼ぶ）
+$('cHelp').onclick=e=>{e.stopPropagation();initAudio();pop(1.2);renderHelp();$('caveHelp').classList.remove('hide')};
+$('hClose').onclick=e=>{e.stopPropagation();pop(.9);$('caveHelp').classList.add('hide')};
+$('caveHelp').addEventListener('click',e=>{if(e.target===$('caveHelp'))$('caveHelp').classList.add('hide')});
+// 合唱：左から順にひと声ずつ→最後にみんなで和音
+let choirEnd=0;
+$('cChoir').onclick=e=>{e.stopPropagation();initAudio();if(!caveD.length){toast('まだ誰も住んでいないよ');return}
+ if(T<choirEnd)return;
+ const ARP=[2,4,5,7,9,10,9,7,5,4,7,9,11];
+ const ds=caveD.slice().sort((a,b)=>a.x-b.x);const n=ds.length;const st=Math.min(.24,3/n);
+ const mean=caveD.reduce((s,d)=>s+caveS(d),0)/n;
+ ds.forEach((d,i)=>{d.singAt=T+.15+i*st;d.final=0;let k=ARP[i%ARP.length];if(caveS(d)>mean*1.25)k=Math.max(0,k-5);d.note=BSC[Math.min(BSC.length-1,k)]*(caveS(d)<mean*.8?2:1)});
+ const tEnd=.15+n*st+.25;choirEnd=T+tEnd+1.2;const my=choirEnd;
+ // 途中で洞窟を出入りしたら、前の合唱の「最後の和音」は鳴らさない
+ setTimeout(()=>{if(mode!=='cave'||choirEnd!==my)return;caveD.forEach(d=>{d.singAt=T;d.final=1});[262,330,392,523,659].forEach((f,i)=>etone(f,2.2,'triangle',.05,i*.02,true));etone(131,2.4,'sine',.12,0,true);
+  for(let i=0;i<30;i++)conf.push({x:Math.random()*W,y:-20-Math.random()*H*.3,vx:(Math.random()-.5)*60,vy:80+Math.random()*120,r:Math.random()*TAU,vr:(Math.random()-.5)*10,c:Math.floor(Math.random()*5),w:4+Math.random()*4,l:4});
+  if(n>=5){save.choir=(save.choir||0)+1;const nw=checkBadges();store();if(nw.length)toast(nw.join('<br>'))}},tEnd*1000);
+ toast('🎶 洞窟の合唱！<br><span style="font-size:13px">'+(n>=5?n+hiki(n)+'で歌うよ':'5ひき以上だと称号がもらえるかも')+'</span>');
+};
+// キーボード：矢印キーでぐるぐる（PC用）
+let kAng=0;window.addEventListener('keydown',e=>{
+ // 誕生カード：Enter／スペース＝もう1ぴき、C＝どうくつ（数え上げの0.6秒後から・画像の表示中は無効）
+ if(mode==='card'&&!e.repeat){const iv=$('imgView');if((iv&&!iv.classList.contains('hide'))||$('card').classList.contains('hide')||T-(cur&&cur.cardT||0)<.6)return;
+  const b=(e.key==='Enter'||e.key===' ')?$('kAgain'):(e.key==='c'||e.key==='C')?$('kCave'):null;if(b){e.preventDefault();try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(_){}initAudio();b.click()}return}
+ if(mode==='cave'&&room===1&&!photo&&!e.repeat){initAudio();const nk=parseInt(e.key,10);const b=boxGeo();
+  if(nk>=1&&nk<=7&&caveBg.big){const c=caveBg.big[nk-1];lantern={x:c.x,y:c.y-c.s,t:.8};ringCr(nk-1)}
+  else if(e.key==='r'||e.key==='R')boxTap(b.x+4);else if(e.key==='p'||e.key==='P')boxTap(b.x+b.w-4);return}
+ if(mode!=='make')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){initAudio();if(!e.repeat)snapMk();const {cx,cy,R}=geom();kAng+=(e.key==='ArrowRight'?.25:-.25);if(prevA===null)prevA=kAng;grow(cx+Math.cos(kAng)*R*.8,cy+Math.sin(kAng)*R*.8)}if(e.key===' '){e.preventDefault();if(added>=1.5){doHatch();return}}if((e.key==='m'||e.key==='M')&&fe('mir')&&!e.repeat){initAudio();setMirror(!mirror)}if((e.key==='z'||e.key==='Z'||e.key==='Backspace')&&fe('redo')&&!e.repeat){e.preventDefault();initAudio();doRedo()}const nk=parseInt(e.key,10);if(nk>=1&&nk<=PLAYFL.length){const b=fbox.querySelector('.fl[data-i="'+PLAYFL[nk-1]+'"]')||(flOpen(PLAYFL[nk-1])?null:fbox.querySelector('.fl.lock'));if(b)b.click()}});
+
+// ---------- 描画 ----------
+function drawWorkshopBg(la){
+ const g=ctx;la=la==null?1:la;const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#2b1540');bg.addColorStop(1,'#56244e');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ // 洞窟の壁
+ g.fillStyle='rgba(20,8,30,.6)';g.beginPath();g.moveTo(0,0);for(let i=0;i<=12;i++){const x=W*i/12;g.lineTo(x,30+Math.sin(x*.05)*14+hash(x|0,3)*20)}g.lineTo(W,0);g.fill();
+ // ちょうちん（タイトルだけ。つくる画面ではざらめメーター、ふ化・カードでは文字や恐竜にかぶるので la=0 で消す）
+ if(la<.02)return;g.globalAlpha=la;
+ for(let i=0;i<4;i++){const x=W*(i+.5)/4,y=46+Math.sin(T+i)*3;const gr=g.createRadialGradient(x,y,0,x,y,40);gr.addColorStop(0,'rgba(255,200,120,.35)');gr.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gr;g.fillRect(x-40,y-40,80,80);g.fillStyle='#ff9a6a';g.beginPath();g.ellipse(x,y,8,11,0,0,TAU);g.fill()}
+ g.globalAlpha=1}
+// 横長の画面（PC）：左右の空きに「わたあめ棚」（ざらめのビンと見本のわたあめ）
+// 棚のビン・見本はクリックで味をえらべる（sideHit に当たり判定を毎フレーム記録）
+let sideHit=[],sideHov='';const sideFx={};
+// 見本のわたあめ1つ：白いふち＋味の色のもこもこ＋巻いた筋＋ツヤ（タイトルの雲と同じくっきりした形。光のにじみだけだと「電球」に見えた）
+// s＝半径、k＝明るさ（えらんでいない見本は少しだけ落とす）
+const CANDY=[[0,-.5,.48],[.48,-.18,.46],[.32,.36,.46],[-.32,.36,.46],[-.48,-.18,.46],[0,0,.62]];
+function drawCandy(g,x,y,s,fi,k){const c=FL[fi].c,bl=ad=>{g.beginPath();for(const [ox,oy,r] of CANDY){g.moveTo(x+ox*s+r*s+ad,y+oy*s);g.arc(x+ox*s,y+oy*s,r*s+ad,0,TAU)}g.fill()};
+ g.fillStyle=rgb([255,246,252],k);bl(Math.max(1.5,s*.07));g.fillStyle=rgb(c,k);bl(0);g.fillStyle='rgba(255,255,255,'+(.25*k).toFixed(3)+')';bl(0);
+ g.save();g.lineCap='round';g.lineWidth=Math.max(1.5,s*.07);g.strokeStyle='rgba(255,255,255,'+(.5*k).toFixed(3)+')';
+ g.beginPath();g.arc(x,y,s*.7,.5,1.7);g.stroke();g.beginPath();g.arc(x,y,s*.68,-1.1,-.1);g.stroke();g.beginPath();g.arc(x,y,s*.72,2.4,3.2);g.stroke();
+ g.fillStyle='rgba(255,255,255,'+(.8*k).toFixed(3)+')';g.beginPath();g.ellipse(x-s*.36,y-s*.5,s*.2,s*.1,-.5,0,TAU);g.fill();g.restore()}
+function drawSideDeco(cx,R){
+ sideHit=[];
+ const g=ctx;const sw=cx-R*1.12;if(sw<120||W<H)return;
+ const rr=(x,y,w,h,r)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h)};
+ const live=mode==='make';const cands=[];
+ for(const side of [-1,1]){
+  // 棚は画面のはしではなく、まん中の巻く円のすぐ外に寄せる（左右の棚となべの間が広く空かないように）
+  const w=Math.min(sw*.82,340),mx=side<0?sw-w/2-14:W-sw+w/2+14,rows=3,rh=Math.min(120,H*.6/rows),top=Math.max(70,H*.5-rh*rows/2-20);
+  g.fillStyle='rgba(30,12,36,.35)';rr(mx-w/2-10,top-10,w+20,rh*rows+28,14);g.fill();
+  g.fillStyle='#4a2c34';g.fillRect(mx-w/2-6,top,5,rh*rows+12);g.fillRect(mx+w/2+1,top,5,rh*rows+12);
+  for(let r=0;r<rows;r++){const y=top+(r+1)*rh;const n=Math.max(2,Math.min(5,Math.floor(w/58)));
+   for(let k=0;k<n;k++){const x=mx-w/2+(k+.5)*w/n;const fi=PLAYFL[(k+r*2+(side>0?3:0))%5];const c=FL[fi].c;const id=side+':'+r+':'+k;
+    if((k+r+(side>0?1:0))%3===0){
+     // 見本のわたあめは棚の暗さの上に描く（明るく・大きく）
+     g.fillStyle='#d9b07a';g.fillRect(x-2,y-rh*.42,4,rh*.42);
+     cands.push({x,y,rh,fi,id,k,r});sideHit.push({x,y:y-rh*.62,rx:rh*.42,ry:rh*.5,fi,id})}
+    else{const jw=Math.min(42,w/n*.68),jh=rh*.5,f=sideFx[id],sh=f!=null&&T-f<.5?Math.sin((T-f)*40)*(1-(T-f)*2)*4:0,jx=x-jw/2+sh,jy=y-jh;
+     g.fillStyle='rgba(255,255,255,.13)';rr(jx,jy,jw,jh,8);g.fill();
+     g.fillStyle=rgb(c,.9);rr(jx+3,jy+jh*.38,jw-6,jh*.62-3,6);g.fill();
+     g.fillStyle='rgba(255,255,255,.5)';for(let q=0;q<5;q++)g.fillRect(jx+5+hash(q+k*7,r+side+5)*(jw-10),jy+jh*.45+hash(q,k+r*3)*(jh*.45),2,2);
+     g.fillStyle='rgba(255,255,255,.35)';g.fillRect(jx+4,jy+4,3,jh-10);
+     g.fillStyle='#8a5a3a';rr(jx-2,jy-6,jw+4,8,3);g.fill();
+     sideHit.push({x,y:jy+jh/2,rx:jw*.7,ry:jh*.7,fi,id})}}
+   g.fillStyle='#6a4038';g.fillRect(mx-w/2-6,y,w+12,8);g.fillStyle='rgba(255,220,180,.2)';g.fillRect(mx-w/2-6,y,w+12,2)}
+  // 棚は少し暗くして、まん中のわたあめを主役にする（見本のわたあめだけは上に明るく描く）
+  // （暗くしすぎると中央との明るさの差が大きすぎるので、ごく軽く）
+  g.fillStyle='rgba(22,8,32,.2)';rr(mx-w/2-12,top-12,w+24,rh*rows+32,14);g.fill();
+  // 見出しは大きく明るく（暗い棚の上でも読めるように、こいふちどり）
+  g.font='bold 22px sans-serif';g.textAlign='center';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='rgba(30,8,36,.95)';const hd=side<0?'🍬 ざらめ棚':'🍭 見本のわたあめ';g.strokeText(hd,mx,top-18);g.fillStyle='#fff0b8';g.fillText(hd,mx,top-18);
+  // 棚にマウスを乗せている間は、棚のふちを味の色で光らせる（クリックで味が変わる所だと伝わるように）
+  if(live&&sideHov&&sideHov.charAt(0)===(side<0?'-':'1')){g.save();g.strokeStyle='rgba(255,231,154,'+(.45+.2*Math.sin(T*5))+')';g.lineWidth=2.5;rr(mx-w/2-12,top-12,w+24,rh*rows+32,14);g.stroke();g.restore()}
+  // 案内は「札」にして読みやすく（15px・明るい文字）。巻きはじめたら消す・なれた人（8ひき目から）には出さない
+  if(live&&added<.5&&(save.made|0)<8&&(bTop<=260||top+rh*rows+52<bTop)){const tx=(MOUSE?'👆 クリックで味をかえられる':'👆 タップで味をかえられる');g.font='bold 17px sans-serif';const tw=g.measureText(tx).width+26,ty=top+rh*rows+32;
+   g.fillStyle='rgba(58,22,72,.94)';rr(mx-tw/2,ty-18,tw,30,15);g.fill();g.strokeStyle='rgba(255,231,154,'+(.6+.25*Math.sin(T*3))+')';g.lineWidth=2;g.stroke();g.fillStyle='#fff8dc';g.fillText(tx,mx,ty+3)}}
+ // 見本のわたあめ：えらんでいる味はひときわ明るく、ふわふわ上下する
+ for(const o of cands){const {x,y,rh,fi,id,k,r}=o;const on=live&&fi===flavor,f=sideFx[id],jt=f!=null&&T-f<.6?Math.sin((T-f)/.6*Math.PI):0;
+  const s=rh*.33*(1+jt*.18),bob=Math.sin(T*1.4+k*1.7+r)*2.5-jt*10,cy=y-rh*.62+bob;
+  if(on){g.globalAlpha=.32+.1*Math.sin(T*3);g.drawImage(SPW,x-s*2,cy-s*2,s*4,s*4);g.globalAlpha=1}
+  drawCandy(g,x,cy,s*(on?.86:.78),fi,on?1:.86);
+  const bl=(T+k*1.3+r*2.1)%4.5<.12,ex=s*.24;g.fillStyle='#2a1030';
+  if(bl){g.fillRect(x-ex-2.5,cy,5,1.5);g.fillRect(x+ex-2.5,cy,5,1.5)}else{g.beginPath();g.arc(x-ex,cy,2.4,0,TAU);g.arc(x+ex,cy,2.4,0,TAU);g.fill()}
+  if(on||jt>0){g.strokeStyle='#2a1030';g.lineWidth=1.5;g.beginPath();g.arc(x,cy+s*.16,s*.13,.15*Math.PI,.85*Math.PI);g.stroke()}}
+}
+// 棚のビン・見本をおすと、その味にかえる（えらび中なら「いまは○○味」とゆれるだけ）
+function sideTap(x,y){
+ for(const h of sideHit){const dx=(x-h.x)/h.rx,dy=(y-h.y)/h.ry;if(dx*dx+dy*dy>1)continue;
+  sideFx[h.id]=T;pdn=null;
+  for(let i=0;i<8;i++){const q=Math.random()*TAU,v=50+Math.random()*90;parts.push({x:h.x,y:h.y,vx:Math.cos(q)*v,vy:Math.sin(q)*v-50,l:.7,c:h.fi,star:i%2})}
+  const sayS=t=>{if((added||0)<1.5)babyBub={t,l:1.4};else say2(t)};
+  if(h.fi===flavor){tone(880,.08,'sine',.1,1100);sayS('いまは '+FL[h.fi].n+' 味だよ');return true}
+  const b=fbox.querySelector('.fl[data-i="'+h.fi+'"]');if(b)b.click();
+  noise(.12,4000,2500,.06);sayS(FL[h.fi].n+' 味に かえたよ！');return true}
+ return false}
+// タイトルの恐竜のうしろ：遠くに見える「わたあめの丘」2段（雲と恐竜の間の空きをうめる）。
+// 恐竜と雲が主役なので、背景に近い暗めの色だけを使い、線や顔は付けない。奥の段ほど高く・背景にとけた色
+function drawHills(gY,S,cols){
+ cols=cols||['#59306a','#75407a'];const g=ctx;for(let l=0;l<2;l++){
+  const n=Math.max(5,Math.round(W/(S*(l?1.05:1.35)))),st=W/n,top=S*(l?.9:1.95);
+  g.fillStyle=cols[l];g.beginPath();
+  for(let i=-1;i<=n;i++){const x=(i+.5+(l?.5:0))*st,r=st*(.62+.2*hash(i+2,l+51)),y=gY-top*(.45+.55*hash(i+2,l+57))+Math.sin(T*.5+i*1.7+l)*1.5;
+   g.moveTo(x+r,y);g.arc(x,y,r,0,TAU);g.rect(x-r,y,r*2,Math.max(0,gY-y))}
+  g.fill()}}
+// PCなど横長の画面：タイトルの左右に、ゆれる「見本のわたあめ」の屋台を描いて空きを埋める
+function drawTitleSide(gY){
+ const g=ctx;const sw=W/2-200;if(sw<110||W<H)return;const fh=H-gY;
+ for(const side of [-1,1]){
+  const n=sw>300?4:3;
+  // 屋台の台
+  const tx=side<0?sw*.08:W-sw*.92,tw=sw*.84,ty=H-Math.min(70,fh*.22);
+  g.fillStyle='#6a4038';if(g.roundRect){g.beginPath();g.roundRect(tx,ty,tw,H-ty+10,10);g.fill()}else g.fillRect(tx,ty,tw,H-ty);
+  g.fillStyle='rgba(255,220,180,.25)';g.fillRect(tx,ty,tw,3);
+  for(let s2=0;s2<6;s2++){g.fillStyle=s2%2?'#ffd3ec':'#ff8fc6';g.globalAlpha=.55;g.fillRect(tx+s2*tw/6,ty+10,tw/6,10)}g.globalAlpha=1;
+  for(let k=0;k<n;k++){
+   const fx=tx+tw*(k+.5)/n,h=fh*(.34+.2*hash(k,side+7)),sz=Math.min(sw/n*.62,fh*.16,74);
+   const sway=Math.sin(T*.9+k*1.3+side)*.05,fi=PLAYFL[(k*2+(side>0?1:0))%5];
+   g.save();g.translate(fx,ty);g.rotate(sway);
+   g.fillStyle='#d9b07a';g.fillRect(-3,-h,6,h);g.fillStyle='#b88a52';g.fillRect(0,-h,2,h);
+   const bob=Math.sin(T*1.6+k)*2;
+   g.globalAlpha=.3;g.drawImage(SP[fi],-sz*1.2,-h-sz*1.2+bob,sz*2.4,sz*2.4);g.globalAlpha=1;drawCandy(g,0,-h+bob,sz*.68,fi,.94);
+   // 1本おきに、こっちを見る目
+   if((k+(side>0?1:0))%2===0){const bl=(T+k*1.7)%4<.12,ex=sz*.2,ey=-h-sz*.05+bob;g.fillStyle='#2a1030';
+    if(bl){g.fillRect(-ex-3,ey,6,1.5);g.fillRect(ex-3,ey,6,1.5)}else{g.beginPath();g.arc(-ex,ey,2.6,0,TAU);g.arc(ex,ey,2.6,0,TAU);g.fill()}}
+   g.restore()}
+  g.font='bold 19px sans-serif';g.textAlign='center';g.fillStyle='#ffeeb8';g.fillText(side<0?'🍭 わたあめ屋台':'🍭 きょうの見本',tx+tw/2,gY+32)}
+}
+const bowlC=[255,140,200];
+function drawMachine(cx,cy,R){
+ const g=ctx;
+ // 回転するなべ
+ g.save();g.translate(cx,cy);
+ // 巻く場所：ほんのり光る「わたあめ皿」（巻く前は目立たせる）
+ const em=Math.max(0,1-(added||0)/1.2),tc=(FL[flavor]||FL[0]).c;for(let k=0;k<3;k++)bowlC[k]+=(tc[k]-bowlC[k])*.08;const fc=bowlC.map(Math.round),fa=(k)=>'rgba('+fc[0]+','+fc[1]+','+fc[2]+','+Math.max(0,k).toFixed(3)+')';
+ const bg=g.createRadialGradient(0,0,R*.05,0,0,R*1.1);bg.addColorStop(0,fa(.16+em*.14+.05*Math.sin(T*2)));bg.addColorStop(.6,fa(.06+em*.05));bg.addColorStop(1,fa(0));g.fillStyle=bg;g.beginPath();g.arc(0,0,R*1.1,0,TAU);g.fill();
+ // 巻く前：ざらめが渦をまいて割りばしに吸いこまれる
+ if(em>.02){for(let i=0;i<26;i++){const ph=((T*.45+hash(i,21))%1),rr=R*(1.05-ph*.95),a=-ph*5.5+i*TAU/26+T*.3;const sz=1.5+(1-ph)*2.2;g.fillStyle=i%3?fa(em*(.25+ph*.6)):'rgba(255,255,255,'+(em*(.2+ph*.5)).toFixed(3)+')';g.fillRect(Math.cos(a)*rr-sz/2,Math.sin(a)*rr-sz/2,sz,sz)}
+  const pr=R*(.13+.03*Math.sin(T*3.2));const sg=g.createRadialGradient(0,0,0,0,0,pr*2.2);sg.addColorStop(0,'rgba(255,255,255,'+(.55*em).toFixed(3)+')');sg.addColorStop(.45,fa(.35*em));sg.addColorStop(1,fa(0));g.fillStyle=sg;g.beginPath();g.arc(0,0,pr*2.2,0,TAU);g.fill()}
+ // （巻く範囲の大きな点線の円は、目標の形なのか巻ける範囲なのか分からなかったのでやめた。ただよう光の粒は、回している間だけ）
+ const dA=Math.min(1,(added||0)*4)*Math.min(1,spinE*2);if(dA>.02)for(let i=0;i<14;i++){const a=T*2.2+i*TAU/14;const rr=R*(1.0+.08*Math.sin(T*3+i));g.fillStyle='rgba(255,255,255,'+(.3*dA).toFixed(3)+')';g.fillRect(Math.cos(a)*rr,Math.sin(a)*rr,2,2)}
+ g.restore();
+}
+// わたあめ機の「回るなべ」：割りばしの下の空きに置く（スペースがあるときだけ）
+function bowlGeo(y,R){const e=bTop>260?Math.min(bTop,H):H;if(e>=H)return null;const top=y+R*1.1;const rw=Math.min(W*.38,R*.95,170);
+ if(e-top>=58)return {e,rw,rh:rw*.13,rimY:e-Math.min(54,(e-top)*.62)};
+ // PCなど横長で下の空きが少ない画面：巻く円の下のほうに少しかかってもなべを置く（細長い割りばしだけにならない）
+ const t2=y+R*.74;if(W>H&&e-t2>=60){const r2=Math.min(rw,140);return {e,rw:r2,rh:r2*.13,rimY:e-Math.min(44,(e-t2)*.45)}}
+ // スマホ縦で下の空きが少ないとき（注文帯が出る3びき目から・背の低い画面）：浅いなべにして必ず置く
+ // （なべが消えて茶色い箱だけになり、「うまれそう」の札が出たとたんに、なべが急に現れていた）
+ const t3=y+R*.86;if(W<=H&&e-t3>=40)return {e,rw,rh:rw*.13,rimY:e-Math.max(22,Math.min(36,(e-t3)*.5))};
+ return null}
+function drawBowl(x,b,part){const g=ctx,fc=bowlC.map(Math.round).join(','),em=Math.max(0,1-(added||0)/1.2),sp=mode==='make'?spinE:0;const {e,rw,rh,rimY}=b;
+ if(part==='back'){
+  // 光るなべの中（えらんだ味の色）＋回るざらめ
+  const ig=g.createRadialGradient(x,rimY,0,x,rimY,rw);ig.addColorStop(0,'rgba('+fc+','+(.55+.2*em+.25*sp).toFixed(3)+')');ig.addColorStop(.7,'rgba(40,16,50,.95)');ig.addColorStop(1,'#1c0c24');g.fillStyle=ig;g.beginPath();g.ellipse(x,rimY,rw,rh,0,0,TAU);g.fill();
+  for(let i=0;i<16;i++){const a=T*(2.5+sp*8)+i*TAU/16,k=.35+.5*hash(i,31);g.fillStyle=i%3?'rgba('+fc+',.8)':'rgba(255,255,255,.75)';g.fillRect(x+Math.cos(a)*rw*k-1.2,rimY+Math.sin(a)*rh*k-1.2,2.4,2.4)}
+  // なべの上にただよう光（巻く前・回しているときに強く）
+  const ga=.12+em*.12+sp*.18,gg=g.createRadialGradient(x,rimY,0,x,rimY-rh,rw*1.1);gg.addColorStop(0,'rgba('+fc+','+ga.toFixed(3)+')');gg.addColorStop(1,'rgba('+fc+',0)');g.fillStyle=gg;g.fillRect(x-rw*1.1,rimY-rw*1.1,rw*2.2,rw*1.1+rh);return}
+ // 手前のなべの胴（上のふちの手前半分〜下へすぼまる）
+ const bg=g.createLinearGradient(x-rw,0,x+rw,0);bg.addColorStop(0,'#8c7aa0');bg.addColorStop(.3,'#f1e9f7');bg.addColorStop(.55,'#c9b8d8');bg.addColorStop(1,'#6e5a84');g.fillStyle=bg;
+ g.beginPath();g.ellipse(x,rimY,rw,rh,0,Math.PI,0,true);g.quadraticCurveTo(x+rw*.96,e-6,x+rw*.66,e);g.lineTo(x-rw*.66,e);g.quadraticCurveTo(x-rw*.96,e-6,x-rw,rimY);g.fill();
+ // しましまの帯
+ const by=rimY+(e-rimY)*.5;g.save();g.beginPath();g.ellipse(x,rimY,rw,rh,0,Math.PI,0,true);g.quadraticCurveTo(x+rw*.96,e-6,x+rw*.66,e);g.lineTo(x-rw*.66,e);g.quadraticCurveTo(x-rw*.96,e-6,x-rw,rimY);g.clip();
+ for(let i=-6;i<6;i++){g.fillStyle=i%2?'rgba(255,143,198,.55)':'rgba(255,211,236,.45)';g.beginPath();const sx=x+i*rw*.2+(T*14%(rw*.4));g.moveTo(sx,by-6);g.lineTo(sx+rw*.2,by-6);g.lineTo(sx+rw*.2-8,by+7);g.lineTo(sx-8,by+7);g.fill()}g.restore();
+ g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=3;g.beginPath();g.ellipse(x,rimY,rw,rh,0,Math.PI,0,true);g.stroke();
+ g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1.5;g.beginPath();g.ellipse(x,rimY,rw,rh,0,Math.PI,0,false);g.stroke();
+ // 巻く前：なべからざらめの光の粒がゆっくり立ちのぼり、割りばしの先の赤ちゃんへ（棒だけの空きを埋める）
+ // （うすい糸も4本出していたが、止まって見ると背景の細い傷に見えたのでやめた。糸は、回している間だけ下で描く）
+ if(em>.05&&mode==='make'&&sp<.3){const {cy,R}=geom(),top=cy+R*.3;if(rimY-top>30){g.save();
+  for(let i=0;i<10;i++){const ph=(T*.32+hash(i,57))%1,s=hash(i,59)-.5,px=x+s*rw*1.4*(1-ph)+Math.sin(T*2+i)*6,py=rimY-ph*(rimY-top),sz=1.4+(1-ph)*1.6;
+   g.globalAlpha=em*Math.sin(ph*Math.PI)*.8;g.fillStyle=i%3?'rgba('+fc+',1)':'#fff';g.fillRect(px-sz/2,py-sz/2,sz,sz)}
+  g.restore()}}
+ // 回しているとき：なべから糸がわたあめへ立ちのぼる
+ if(sp>.05&&mode==='make'){g.strokeStyle='rgba('+fc+','+(sp*.35).toFixed(3)+')';g.lineWidth=1.2;const {cy,R}=geom();for(let i=0;i<6;i++){const sx=x+(i/5-.5)*rw*1.5,wv=Math.sin(T*6+i*1.3)*14;g.beginPath();g.moveTo(sx,rimY);g.quadraticCurveTo(sx*.5+x*.5+wv,(rimY+cy)/2,x+(i/5-.5)*R*.5,cy+R*.2);g.stroke()}}}
+function drawStick(x,y,R,off){const g=ctx;let e=bTop>260?Math.min(bTop,H):H;const y0=y+off;if(e<=y0)return;
+ const bw=bowlGeo(y,R);if(bw){drawBowl(x,bw,'back');e=Math.max(y0,bw.rimY+bw.rh*.3)}
+ // 割りばし：2本がくっついた太めの棒（スマホでも存在感が出るように）
+ const sw=Math.max(6,Math.min(11,R*.062));g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x-sw+3,y0,sw*2,e-y0);
+ g.fillStyle='#e2bb84';g.fillRect(x-sw,y0,sw*2,e-y0);g.fillStyle='#f3d7a8';g.fillRect(x-sw+1.5,y0,2,e-y0);g.fillStyle='#b88a52';g.fillRect(x-.75,y0,1.5,e-y0);g.fillStyle='#c99a62';g.fillRect(x+sw-2,y0,2,e-y0);
+ // 割りばしが長く見えるときは、下のほうに味の色のしましまの「持ち手の紙」を巻く（回している間はしまが流れて、棒が回って見える）
+ // 長さは棒の先（y0）ではなくわたあめの中心（y）から測る（ふ化をおした瞬間に、持ち手の紙の長さが変わらないように）
+ {const len=e-y;if(len>R*.7&&e-y0>12){const gh=Math.min(len*.45,R*.6,e-y0),gw=sw+2,gy=e-gh,st=12,sh=dragging?(T*36)%st:0;
+  g.save();g.beginPath();g.rect(x-gw,gy,gw*2,gh);g.clip();g.fillStyle='#fff6ee';g.fillRect(x-gw,gy,gw*2,gh);
+  g.fillStyle=rgb((FL[flavor]||FL[0]).c,.85);for(let s=-gw*2-st+sh;s<gh+gw*2;s+=st){g.beginPath();g.moveTo(x-gw,gy+s);g.lineTo(x+gw,gy+s-gw*1.1);g.lineTo(x+gw,gy+s-gw*1.1+5);g.lineTo(x-gw,gy+s+5);g.closePath();g.fill()}
+  g.fillStyle='rgba(255,255,255,.45)';g.fillRect(x-gw+2,gy,3,gh);g.fillStyle='rgba(60,20,40,.18)';g.fillRect(x+gw-4,gy,4,gh);g.restore();
+  g.fillStyle='rgba(255,255,255,.7)';g.fillRect(x-gw,gy,gw*2,2)}}
+ // なべのまん中の「回る軸」：割りばしの根もとに丸い台座（棒がなべにささって浮いて見えないように）
+ if(bw){try{const hy=bw.rimY+bw.rh*.05,hw=sw*2.4,hh=Math.max(4,sw*.8);
+  g.fillStyle='#7a5a6a';g.beginPath();g.ellipse(x,hy+hh*.9,hw,hh,0,0,TAU);g.fill();
+  g.fillStyle='#b896a8';g.fillRect(x-hw,hy,hw*2,hh*.9);
+  g.fillStyle='#e8d0de';g.beginPath();g.ellipse(x,hy,hw,hh,0,0,TAU);g.fill();
+  g.fillStyle='#e2bb84';g.beginPath();g.ellipse(x,hy,sw*1.05,hh*.45,0,0,TAU);g.fill();
+  const rot=dragging?(T*6)%TAU:0;g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(x+Math.cos(rot)*hw*.7,hy+Math.sin(rot)*hh*.7,Math.max(1.5,sw*.22),0,TAU);g.fill();
+  // 回る軸の「えり」：台座から割りばしをつかむ短い円すい（棒が軸にささって回っているように見せる）
+  const ch=Math.max(8,sw*1.5),cbw=hw*.62,ctw=sw*1.3,cy0=hy-ch;
+  const cg=g.createLinearGradient(x-cbw,0,x+cbw,0);cg.addColorStop(0,'#8c7090');cg.addColorStop(.32,'#f4e8f2');cg.addColorStop(.6,'#c6a8c0');cg.addColorStop(1,'#6a4e6e');
+  g.fillStyle=cg;g.beginPath();g.moveTo(x-ctw,cy0);g.lineTo(x+ctw,cy0);g.lineTo(x+cbw,hy);g.ellipse(x,hy,cbw,hh*.55,0,0,Math.PI);g.lineTo(x-ctw,cy0);g.closePath();g.fill();
+  // 回しているときは、えりの細い溝が流れる
+  g.save();g.beginPath();g.moveTo(x-ctw,cy0);g.lineTo(x+ctw,cy0);g.lineTo(x+cbw,hy);g.lineTo(x-cbw,hy);g.closePath();g.clip();
+  const ph=dragging?(T*5)%1:0;g.strokeStyle='rgba(90,50,90,.35)';g.lineWidth=1.2;
+  for(let k=0;k<4;k++){const u=((k+ph)/4)*2-1,sx=x+u*(ctw+cbw)/2;g.beginPath();g.moveTo(x+u*ctw,cy0);g.lineTo(sx+u*(cbw-ctw)/2,hy);g.stroke()}g.restore();
+  g.fillStyle='#e8d6e4';g.beginPath();g.ellipse(x,cy0,ctw,Math.max(1.5,hh*.3),0,0,TAU);g.fill();
+  g.fillStyle='#e2bb84';g.beginPath();g.ellipse(x,cy0,sw*.95,Math.max(1,hh*.2),0,0,TAU);g.fill()}catch(e){}
+  drawBowl(x,bw,'front');return}
+ // 割りばし立て（ボタン欄の上で止まる）
+ if(e<H){g.fillStyle='#8a5a3a';g.beginPath();if(g.roundRect)g.roundRect(x-26,e-20,52,22,7);else g.rect(x-26,e-20,52,22);g.fill();g.fillStyle='#b07850';g.fillRect(x-26,e-20,52,5);g.fillStyle='rgba(255,220,180,.5)';g.fillRect(x-20,e-10,40,2)}}
+
+// ふ化の「ため」：割りばしの先に残った、わたあめの台。恐竜はこの上に足をのせて座る
+// （足が宙に浮かず、「棒に巻いたわたあめが、そのまま恐竜になった」と見えるように）。割れた瞬間に、かけらになって飛びちる
+// dx＝恐竜の中心から割りばしまでの横のずれ。足の間に割りばしが見えないよう、台のまん中を体のすそまで盛り上げてつなぐ
+// af＝割れたあとの平たさ（0→1）。割れたら、ぺたんと横に広がった「わたあめの雲」になって足もとに残る
+// （台がいきなり消えると、足の下に何もない宙に浮いた絵になっていた）。al＝こさ
+function drawSeat(x,gy,S,y,R,dx,af,al){try{
+ af=af||0;const q=Math.min(1,hatchT/.3),k=.35+.65*q*q*(3-2*q),lk=WDINO.legK(cur.p,cur.f),hw=Math.min(W*.44,S*(cur.fw||.3)*1.12*k*(1+.3*af)),top=gy-S*.1*lk;
+ // なべのふちより下へは広げない（大きく巻いた子では、台を平たくする）
+ let vs=.92;const bw=bowlGeo(y,R);if(bw)vs=Math.max(.45,Math.min(vs,(bw.rimY-top)/Math.max(1,hw*1.1)));
+ // 割れたあとは平たく。着地の瞬間はもう一段ぺたんとつぶれて、ふわっともどる
+ if(af)vs+=(.34*(hatchT>1.5?1-.35*Math.exp((1.5-hatchT)*8):1)-vs)*af;
+ // 下のほうは棒へむかってすぼめる（平たい雲が棒に刺さっているのではなく、棒に巻いたわたあめに見えるように）
+ const c=(FL[cur.f.dom]||FL[0]).c,g=ctx,B=[[-.74,.42,.3],[.74,.42,.3],[-.36,.42,.42],[.36,.42,.42],[0,.56,.46],[0,.82,.26]];
+ // 盛り上げる幅は2本の足の間いっぱい、高さは足の間でいちばん高いすそまで（足のわきに、暗い背景のすき間が点のように残っていた）
+ const hg=Math.max(.05,(cur.fw||.3)-.15),br=Math.min(.56,Math.max(.36,hg/((cur.fw||.3)*1.12)+.04));
+ let up=0;for(const q of [-.6,0,.6]){const vb=WDINO.visBot(cur,(dx||0)+q*hg*S,S,S*.03);if(vb!=null)up=Math.max(up,Math.min(1.1,(top-y-vb)/Math.max(1,hw*vs)))}
+ up*=1-af;B.push([0,.22-up,br-.02],[0,(.78-up)/2,br]);
+ g.save();if(al!=null)g.globalAlpha=al;g.translate(x,top);g.scale(1,vs);
+ // 体のすそに近い所は体の色に合わせ、足の下で明るいわたあめの色になる
+ const t0=-(up+.12),lg=g.createLinearGradient(0,hw*t0,0,hw*1.08),at=v=>Math.max(0,Math.min(1,(v-t0)/(1.08-t0)));lg.addColorStop(0,rgb(c,.94));lg.addColorStop(at(.02),rgb(c.map(v=>Math.round(v+(255-v)*.24)),1));lg.addColorStop(at(.55),rgb(c.map(v=>Math.round(v+(255-v)*.12)),1));lg.addColorStop(1,rgb(c,.86));
+ for(const ow of [Math.max(1.5,S*.014),0]){g.fillStyle=ow?rgb(c,.62):lg;g.beginPath();for(const [ox,oy,r] of B){g.moveTo(ox*hw+r*hw+ow,oy*hw);g.arc(ox*hw,oy*hw,r*hw+ow,0,TAU)}g.fill()}
+ // 棒に巻いた糸のすじ2本：恐竜とは別の「雲」ではなく、同じわたあめの巻き残りに見えるように
+ g.lineCap='round';g.lineWidth=Math.max(1.5,S*.013);g.strokeStyle='rgba(255,255,255,.38)';for(const [oy,rx,ry] of [[.36,.72,.2],[.62,.36,.13]]){g.beginPath();g.ellipse(0,oy*hw,rx*hw,ry*hw,0,.14*Math.PI,.86*Math.PI);g.stroke()}
+ g.restore()}catch(e){}}
+
+// ふ化のひび：卵のカラのように、体を横切る1本のギザギザ。どこを通すかを1回だけ決める（恐竜の大きさを1、中心を0とした長さ）
+// 傾き（φ）と高さ（t）を少しずつ変えて直線で体を切り、顔・しっぽ・腕の付け根をさけて、まん中に近く長い所をえらぶ。
+// 顔をさけて通せる所がない小さな子は null（ゆれと「ピキッ」の文字だけにする）
+function crackLine(dn){try{
+ const p=dn.p,f=dn.f,E=dn.cache&&dn.cache._edge,P=[];for(let i=0;i<N;i++){const a=i/N*TAU,r=E?E[i]:p.r[i]*1.07+.03;P.push([Math.cos(a)*r,Math.sin(a)*r])}
+ let ar=0,gx=0,gy=0;for(let i=0;i<N;i++){const q=P[i],b=P[(i+1)%N],c=q[0]*b[1]-q[1]*b[0];ar+=c;gx+=(q[0]+b[0])*c;gy+=(q[1]+b[1])*c}if(ar>1e-4){gx/=3*ar;gy/=3*ar}else return null;
+ const ha=f.headI/N*TAU,h0=ha>Math.PI?ha-TAU:ha,fr=p.r[f.headI]*WDINO.faceK(p,f),fx=Math.cos(ha)*fr,fy=Math.sin(ha)*fr;
+ const F=[[-.155,.03],[.18,.03],[-.05,.06],[.08,.06],[-.11,-.09],[.11,-.09]].map(q=>[fx+q[0],fy+q[1]]);// 目・口・ほっぺのはし
+ const at=v=>P[(Math.round(v)%N+N)%N],tl=at(WDINO.tailPos(p,f)),am=at(Math.min(h0+1.2,Math.max(h0+.6,.45))/TAU*N);
+ // ギザギザは、ひと目で「割れ目」と分かる大きさに。顔をさけて通せないときだけ、小さめのギザギザでもう一度さがす
+ let best=1e9,o=null;
+ for(const ak of [1,.6]){if(o)break;for(let d=-70;d<=70;d+=10){const ph=d/180*Math.PI,ux=Math.cos(ph),uy=Math.sin(ph),nx=-uy,ny=ux;
+  for(let j=-12;j<=12;j++){const t=j*.02,cx=gx+nx*t,cy=gy+ny*t,X=[];
+   for(let i=0;i<N;i++){const q=P[i],b=P[(i+1)%N],h=(q[0]-cx)*nx+(q[1]-cy)*ny,h2=(b[0]-cx)*nx+(b[1]-cy)*ny;if((h<0)===(h2<0))continue;const v=h/(h-h2);X.push((q[0]+(b[0]-q[0])*v-cx)*ux+(q[1]+(b[1]-q[1])*v-cy)*uy)}
+   X.sort((a,b)=>a-b);let s0=0,L=0;for(let i=0;i+1<X.length;i+=2)if(X[i+1]-X[i]>L){L=X[i+1]-X[i];s0=X[i]}
+   if(L<.2)continue;const A=Math.max(.034,Math.min(.062,L*.12))*ak,m=A+.024,hs=F.map(q=>(q[0]-cx)*nx+(q[1]-cy)*ny);
+   if(!(hs.every(v=>v<-m)||hs.every(v=>v>m)))continue;
+   const a=[cx+ux*s0,cy+uy*s0],e=[a[0]+ux*L,a[1]+uy*L],near=(q,w,r)=>Math.max(0,1-Math.hypot(q[0]-w[0],q[1]-w[1])/r);
+   const c=Math.abs(t)*2.2+Math.abs(ph)*.25-L*.6+near(a,tl,.17)*.4+near(e,am,.13)*.25;if(c<best){best=c;o={a,ux,uy,nx,ny,L,A}}}}}
+ if(!o)return null;o.P=P;
+ // 曲がり角：上下こうご。間かくと高さを少しずつ変えて、定規で引いた波線に見えないように
+ const M=Math.max(4,Math.min(9,Math.round(o.L/.095)));o.q=[];
+ for(let j=0;j<=M;j++){const s=o.L*(j+(j&&j<M?(hash(j,83)-.5)*.36:0))/M,v=j&&j<M?(j%2?-1:1)*o.A*(.72+.28*hash(j,11)):0;o.q.push([o.a[0]+o.ux*s+o.nx*v,o.a[1]+o.uy*s+o.ny*v])}
+ o.c=(FL[f.dom]||FL[0]).c.map(v=>Math.round(v*.48)).join(',');return o}catch(e){return null}}
+function drawCrack(o,x,y,S){try{
+ // 最初のピキッで、はしからはしまで一気に通る。ピキッのたびに 細い線 → 開いたすき間 → 中から光がもれる と、太く開いていく
+ // （少しずつ長くのばしていたときは、途中の1枚が、体のまん中に付いた小枝やいなずまのシールに見えた）
+ const M=o.q.length-1;let st=0,gl=0;[.58,.74,.84].forEach((t0,i)=>{if(hatchT>=t0){st=i+Math.min(1,.5+(hatchT-t0)/.08);gl=Math.max(0,1-(hatchT-t0)/.16)}});if(st<=0)return;
+ const Q=o.q.map(q=>[x+q[0]*S,y+q[1]*S]),w0=Math.max(1.5,S*.011)*(.6+.55*st)*Math.min(1,.5+o.L);/* 細い子では、ひびも細く */
+ // 両はし（体のふち）は細め、まん中は少しずつちがう太さに
+ const mk=w1=>{const P=new Path2D(),wd=j=>w1*(j&&j<M?.85+.35*hash(j,29):.6);Q.forEach((q,j)=>{const w=wd(j);P[j?'lineTo':'moveTo'](q[0]+o.nx*w,q[1]+o.ny*w)});for(let j=M;j>=0;j--){const q=Q[j],w=wd(j);P.lineTo(q[0]-o.nx*w,q[1]-o.ny*w)}P.closePath();return P},P=mk(w0);
+ ctx.save();ctx.lineJoin='round';
+ // 体の外へはみ出さないように、見えている体のふちの内がわだけに描く
+ ctx.beginPath();o.P.forEach((q,i)=>ctx[i?'lineTo':'moveTo'](x+q[0]*.985*S,y+q[1]*.985*S));ctx.closePath();ctx.clip();
+ // のびた瞬間だけ、すき間から光がもれる
+ if(gl>0){ctx.strokeStyle='rgba(255,250,225,'+(.45*gl).toFixed(3)+')';ctx.lineWidth=S*.016;ctx.stroke(P)}
+ // 下がわの細い明るいふち：上にのった線ではなく、割れた「みぞ」に見える
+ ctx.save();ctx.translate(S*.003,S*.008);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fill(P);ctx.restore();
+ ctx.fillStyle='rgb('+o.c+')';ctx.fill(P);
+ // 2回目のピキッから、すき間のおくに明るい光
+ if(st>1){ctx.fillStyle='#fff0b8';ctx.fill(mk(w0*.55*Math.min(1,(st-1)/1.5)))}
+ ctx.restore()}catch(e){}}
+
+// 巻く前：割りばしの先の「ひとつまみのわたあめ」（巻くほど本物のわたあめに入れかわって消える）
+function drawSeedPuff(cx,cy,R){const em=Math.max(0,1-(added||0)/1.2);
+ // ちょっとだけ巻いた間は、わたあめの後ろにふわふわの光を残して小さく見えないようにする
+ let mr=0;try{for(let i=0;i<N;i++)mr+=prof.r[i]||0;mr/=N}catch(e){mr=1}
+ const emP=Math.max(em,(added||0)>0?Math.min(.38-.38*Math.max(0,Math.min(1,((added||0)-.8)/.9)),1-mr/.42):0);if(emP<.03)return;const g=ctx,fc=bowlC.map(Math.round).join(',');
+ g.save();g.translate(cx,cy);g.globalAlpha=em;const pr=R*(W>H?.62:.52)*(1+.04*Math.sin(T*2.4));
+ // 回す向きを示す、ゆっくり回る2本の矢印（上半分の空きを埋めつつ「ぐるぐる」を伝える）
+ // 巻く前は出さない（案内は「指」と「ここをぐるぐる」の札だけ）。少し巻いて手を止めて1秒ほどしたら、はっきり出す
+ // （前は手を止めてすぐ、ごくうすく出していたので、矢印に見えず、わたあめの横の灰色のよごれに見えた）
+ const ak=dragging||(added||0)<.05||((added||0)<.4&&mkIdle>4)?0:Math.max(0,Math.min(1,(mkIdle-1)*2.5))*Math.min(1,em*4);
+ if(ak>.02){const q0=Math.min(R,geom().R0),ra=q0*.92,al=.72+.12*Math.sin(T*3);g.globalAlpha=ak;g.lineWidth=Math.max(4,q0*.034);g.lineCap='round';g.strokeStyle=g.fillStyle='rgba('+fc+','+al.toFixed(3)+')';
+  for(let k=0;k<2;k++){const a0=T*.9+k*Math.PI,a1=a0+1.1,s=q0*.085;g.beginPath();g.arc(0,0,ra,a0,a1);g.stroke();
+   const ex=Math.cos(a1)*ra,ey=Math.sin(a1)*ra,tx=-Math.sin(a1),ty=Math.cos(a1),nx=Math.cos(a1),ny=Math.sin(a1);
+   g.beginPath();g.moveTo(ex+tx*s,ey+ty*s);g.lineTo(ex-tx*s*.35+nx*s*.75,ey-ty*s*.35+ny*s*.75);g.lineTo(ex-tx*s*.35-nx*s*.75,ey-ty*s*.35-ny*s*.75);g.closePath();g.fill()}
+  g.lineCap='butt';g.globalAlpha=em}
+ // 巻く前：赤ちゃんのまわりを小さな「わたぐも」がゆっくり回る（上半分の空きを埋めつつ、回す向きを伝える。巻くと消える）
+ // はじめての人（まだ1ぴきも生んでいない）は、お手本の指と札だけを見てもらうため、わたぐもは出さない
+ // 巻きはじめたら、うすくなるのではなく、小さくなりながら真ん中のわたあめに吸いこまれる（半分すけた雲は、暗い背景で灰色のよごれに見えた）
+ if(em>.03&&save.made){const img=SP[flavor]||SP[0],ea=Math.min(1,em*3),ra=Math.min(R,geom().R0)*.74*(.45+.55*em),n=4;
+  for(let i=0;i<n;i++){const a=i/n*TAU+T*.32*DEMODIR,px=Math.cos(a)*ra,py=Math.sin(a)*ra*.9+Math.sin(T*1.8+i*2.1)*R*.02,s=R*(.075+.02*Math.sin(T*2.2+i*1.7))*(.35+.65*em);
+   g.globalAlpha=ea*.35;g.drawImage(img,px-s*1.5,py-s*1.5,s*3,s*3);
+   // くっきりした小さな雲の形（白いふち＋味の色＋ツヤ＋点の目）。ただの光のにじみに見えないように
+   {const cl=[[-.55,.12,.5],[0,-.12,.66],[.55,.12,.5]],bl=ad=>{g.beginPath();for(const [ox,oy,r] of cl){g.moveTo(px+ox*s+r*s+ad,py+oy*s);g.arc(px+ox*s,py+oy*s,r*s+ad,0,TAU)}g.fill()};
+    g.globalAlpha=ea*.92;g.fillStyle='rgba(255,246,252,.95)';bl(Math.max(1.2,s*.1));g.fillStyle='rgb('+fc+')';bl(0);g.fillStyle='rgba(255,255,255,.35)';bl(0);
+    g.fillStyle='rgba(255,255,255,.8)';g.beginPath();g.ellipse(px-s*.25,py-s*.42,s*.2,s*.09,-.3,0,TAU);g.fill();
+    if(s>7){g.fillStyle='#4a1d4a';const eb=((T+i*.7)%4)<.12?.25:1;for(const ex of [-1,1]){g.beginPath();g.ellipse(px+ex*s*.22,py+s*.05,s*.07,s*.07*eb,0,0,TAU);g.fill()}}}
+   if((i+Math.floor(T*1.3))%3===0){g.globalAlpha=em*(.4+.4*Math.sin(T*5+i));g.fillStyle='#fff';const q=s*.18;g.fillRect(px+s*.9-q,py-s*.7-q*.2,q*2,q*.4);g.fillRect(px+s*.9-q*.2,py-s*.7-q,q*.4,q*2)}}}
+ g.globalAlpha=emP;
+ for(let i=0;i<9;i++){const a=i/9*TAU+T*.5,d=pr*.55,rr=pr*(.52+.12*Math.sin(T*3+i*1.7)),px=Math.cos(a)*d,py=Math.sin(a)*d;const gg=g.createRadialGradient(px,py,0,px,py,rr);gg.addColorStop(0,'rgba('+fc+',.6)');gg.addColorStop(1,'rgba('+fc+',0)');g.fillStyle=gg;g.beginPath();g.arc(px,py,rr,0,TAU);g.fill()}
+ // 赤ちゃんの体：ふわふわの粒を重ねて、巻く前でも「わたあめ」として見えるように（巻くと消える）
+ if(em>.03){const img=SP[flavor]||SP[0],br=Math.sin(T*2.4)*.04;g.globalAlpha=em*.7;
+  for(let i=0;i<9;i++){const a=i/9*TAU-T*.35,d=pr*(.46+.06*Math.sin(T*2+i)),s=pr*(.58+.08*Math.sin(T*2.6+i*1.3));g.drawImage(img,Math.cos(a)*d-s,Math.sin(a)*d*.85-s,s*2,s*2)}
+  g.globalAlpha=em*.85;const s0=pr*(.82+br);g.drawImage(img,-s0,-s0,s0*2,s0*2);
+  // ふちの白いツヤ：やわらかい光のにじみ1つ（細い弧を並べると「点線」に見えるため使わない）
+  {const hx=-pr*.34,hy=-pr*.4,hr=pr*.5;const hg=g.createRadialGradient(hx,hy,0,hx,hy,hr);hg.addColorStop(0,'rgba(255,255,255,.55)');hg.addColorStop(1,'rgba(255,255,255,0)');
+   g.globalAlpha=em*(.5+.08*Math.sin(T*1.7));g.fillStyle=hg;g.beginPath();g.arc(hx,hy,hr,0,TAU);g.fill()}}
+ g.globalAlpha=em;const cg=g.createRadialGradient(0,0,0,0,0,pr*.62);cg.addColorStop(0,'rgba(255,255,255,.75)');cg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=cg;g.beginPath();g.arc(0,0,pr*.62,0,TAU);g.fill();
+ g.restore()}
+// 「わたあめの赤ちゃん」の顔：指（またはお手本の指）を目で追う・まばたき・ときどきあくび
+// 巻いたわたあめの上に描くので、少し巻いても顔がかくれない。形ができて「のぞき目」が出ると入れかわって消える
+let babyHappy=0;
+function drawBabyFace(cx,cy,R,dt){
+ // 「のぞき目」が出たら、すぐに交代する（うすく消していくと顔が2つ重なる。続きは drawPeek がこの場所と大きさから始める）
+ if(added>=1.5&&(mkF||sugar<=0)){babyBub=null;return}
+ const al=1;
+ babyHappy=Math.max(0,babyHappy-dt);const g=ctx;g.save();g.translate(cx,cy);g.globalAlpha=al;
+ // 巻いた量にあわせて顔も少しだけ大きく（巻くほど育つ）
+ const pr=R*(W>H?.59:.5)*(1+.04*Math.sin(T*2.4))*(1+Math.min(.3,(added||0)*.2));
+ // 芯が小さくなっていく間は、顔も芯の中に収まる大きさまで小さく
+ const es=Math.max(3,added>1.3?Math.min(pr*.14,seedR()*R/3.1):pr*.14),by=Math.sin(T*2.4)*pr*.04;babyE=es/R;let lx=Math.sin(T*.8)*.6,ly=.2;
+ if(dragging){const dx=finger.x-cx,dy=finger.y-cy,dd=Math.hypot(dx,dy)||1;lx=dx/dd;ly=dy/dd}else if(ghost&&added<.4){lx=Math.cos(ghost.a);ly=Math.sin(ghost.a)}
+ const dizzy=spinE>.72,happy=!dizzy&&(babyHappy>0||(dragging&&spinE>.25));
+ const bl=((T+1.3)%3.3)<.13?.12:1,yawn=((T%9)>7.6&&!dragging&&added<.3)?Math.sin(((T%9)-7.6)/1.4*Math.PI):0;
+ for(const ex of [-1,1]){const x0=ex*es*1.55,y0=-es*.5+by;
+  if(dizzy){// ぐるぐる目（速く回すと目が回る）
+   g.fillStyle='#fff';g.beginPath();g.arc(x0,y0,es,0,TAU);g.fill();g.strokeStyle='#2a1030';g.lineWidth=Math.max(1.3,es*.18);g.beginPath();
+   for(let k=0;k<=22;k++){const a=k*.55+T*9*ex,r=es*.85*k/22;k?g.lineTo(x0+Math.cos(a)*r,y0+Math.sin(a)*r):g.moveTo(x0,y0)}g.stroke()}
+  else if(happy){// にっこり目（巻いてもらってうれしい）
+   g.strokeStyle='#2a1030';g.lineWidth=Math.max(1.8,es*.3);g.lineCap='round';g.beginPath();g.arc(x0,y0+es*.35,es*.62,Math.PI+.35,-.35);g.stroke();g.lineCap='butt'}
+  else{g.fillStyle='#fff';g.beginPath();g.ellipse(x0,y0,es,es*bl*(1-yawn*.7),0,0,TAU);g.fill();
+   g.fillStyle='#2a1030';g.beginPath();g.ellipse(x0+lx*es*.38,y0+ly*es*.38,es*.58,es*.62*bl*(1-yawn*.7),0,0,TAU);g.fill();
+   if(bl>.5&&yawn<.5){g.fillStyle='#fff';g.beginPath();g.arc(x0+lx*es*.38+es*.2,y0+ly*es*.38-es*.22,es*.2,0,TAU);g.fill()}}
+  g.fillStyle='rgba(255,110,160,'+(happy?.55:.35)+')';g.beginPath();g.ellipse(ex*es*2.5,es*.9+by,es*.6,es*.35,0,0,TAU);g.fill()}
+ if(yawn>.05){g.fillStyle='#7a1838';g.beginPath();g.ellipse(0,es*1.05+by,es*.42,es*.6*yawn,0,0,TAU);g.fill()}
+ else if(dizzy||happy){g.fillStyle='#7a1838';g.beginPath();g.ellipse(0,es*.85+by,es*(dizzy?.38:.5),es*(dizzy?.48:.42),0,0,dizzy?TAU:Math.PI);g.fill()}
+ else{g.strokeStyle='#5a1838';g.lineWidth=Math.max(1.5,es*.22);g.lineCap='round';g.beginPath();g.arc(0,es*.55+by,es*.5,.25,Math.PI-.25);g.stroke();g.lineCap='butt'}
+ // つついたときの小さなふきだし
+ if(babyBub){babyBub.l-=dt;if(babyBub.l<=0)babyBub=null;else{g.globalAlpha=al*Math.min(1,babyBub.l*9);g.font='bold 15px sans-serif';const tw=g.measureText(babyBub.t).width+20,yy=-es*4.2-(1.6-babyBub.l)*10;
+  g.fillStyle='rgba(255,250,253,.96)';g.beginPath();if(g.roundRect)g.roundRect(-tw/2,yy-14,tw,28,13);else g.rect(-tw/2,yy-14,tw,28);g.fill();g.beginPath();g.moveTo(-5,yy+13);g.lineTo(5,yy+13);g.lineTo(0,yy+21);g.fill();
+  g.fillStyle='#4a1d4a';g.textAlign='center';g.textBaseline='middle';g.fillText(babyBub.t,0,yy+1);g.textBaseline='alphabetic'}}
+ g.restore()}
+let last=performance.now(),hiTick=0,hiAt=0,hiRan=false;
+function frame(now){
+ const rawDt=(now-last)/1000,dt=Math.min(.05,rawDt);last=now;T+=dt;
+ // 軽量化：洞窟で重い端末は、画面の細かさを少しずつ下げる（見た目はほぼ同じで描画が軽くなる）
+ // タイトル・洞窟の恐竜の体を、10フレームに1ぴきずつなめらかな絵に差しかえる（その直後のフレームは重さの計測に入れない）
+ const hiPrev=hiRan;hiRan=false;/* 遅い端末では10フレームが長いので、0.3秒たっても進める */if((mode==='title'||mode==='cave')&&(++hiTick>=10||now-hiAt>300)){hiTick=0;hiAt=now;hiRan=WDINO.hiStep()}
+ if(mode==='cave'&&!hiPrev&&!document.hidden&&rawDt>0&&rawDt<.2){pfS+=rawDt;pfN++;if(pfN>=90){if(pfS/pfN>.027&&dprCap>1&&(window.devicePixelRatio||1)>1){dprCap=Math.max(1,dprCap-.5);try{resize()}catch(e){}}pfN=0;pfS=0}}
+ try{
+ try{bgmTick(dt)}catch(e){}
+ if(mode==='title'||mode==='zukan'){
+  drawWorkshopBg();
+  // 恐竜はタイトル文字より上の「棚」を歩く（文字と重ならない）
+  if(mode==='title'&&T%1<dt*1.5)measureTitle();
+  const tt=titleTop>100?titleTop:H*.45;const gY=Math.min(tt-32,H*.6);
+  // 恐竜の棚は題名のすぐ上まで下げ、恐竜も大きめに（題名との間が広く空いて見えないように）
+  const S=Math.max(16,Math.min(Math.min(W,H)*(W>H?.18:.172),W>H?112:100,(gY-72)/1.7));
+  if(mode==='title')drawHills(gY,S);
+  ctx.fillStyle='#3a2448';ctx.fillRect(0,gY,W,H-gY);
+  ctx.fillStyle='rgba(255,200,240,.18)';ctx.fillRect(0,gY,W,3);
+  if(mode==='title')drawTitleSide(gY);
+  // 天井の近くをただよう「わたあめ雲」（棚の上の空きを埋める）
+  // くっきりした形：白いふち＋パステルの雲＋大きめの寝顔。画面の内側だけをゆっくり左右にただよう
+  // タップすると目をさまして、ぴょんと跳ねてひとこと（何の飾りか分かるように）
+  if(mode==='title'){const top=86,bot=gY-S*(W>H?2.15:1.9);/* PCでは、恐竜の返事のふきだしが雲にかからないよう少し上まで */tClouds.length=0;if(bot-top>30){const nC=W<360?2:3;for(let k=0;k<nC;k++){
+   // 高さは1つずつ段ちがいに（横一列だと、天井との間・恐竜との間が帯のように空いて見えた）
+   const sz=Math.min(W*.1,46,(bot-top)/3)*(.9+.2*hash(k,41)),hw=sz*1.45,lane=(k+.5)/nC,amp=Math.max(4,W/nC/2-hw-6);
+   const cw=cWake[k]||null;if(cw){cw.l-=dt;if(cw.l<=0){cWake[k]=null}}const wk=cWake[k],wb=wk?Math.abs(Math.sin((1.8-wk.l)*7))*Math.max(0,wk.l-.6)*sz*.35:0;
+   const xx=Math.max(hw+4,Math.min(W-hw-4,W*lane+Math.sin(T*.18+k*2.3)*amp)),yy=Math.max(top+sz,Math.min(bot,top+sz+(bot-top-sz)*[.12,.72,.3][k]))+Math.sin(T*.8+k*2)*4-wb;
+   tClouds.push({x:xx,y:yy,r:sz*1.5,k});
+   const c=FL[PLAYFL[(k*2+1)%5]].c,PF=[[-.78,.12,.5],[-.34,-.22,.62],[.3,-.26,.6],[.8,.1,.52],[0,.18,.7]];
+   const blob=(ad)=>{ctx.beginPath();for(const [ox,oy,r] of PF){ctx.moveTo(xx+ox*sz+r*sz+ad,yy+oy*sz);ctx.arc(xx+ox*sz,yy+oy*sz,r*sz+ad,0,TAU)}ctx.fill()};
+   ctx.globalAlpha=.95;ctx.fillStyle='#fff6fc';blob(Math.max(2,sz*.08));
+   ctx.fillStyle=rgb(c,1);blob(0);ctx.fillStyle='rgba(255,255,255,.4)';blob(0);
+   ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.ellipse(xx-sz*.45,yy-sz*.45,sz*.22,sz*.12,-.4,0,TAU);ctx.fill();
+   // ほっぺ
+   ctx.fillStyle='rgba(255,120,170,.55)';for(const ex of [-1,1]){ctx.beginPath();ctx.ellipse(xx+ex*sz*.48,yy+sz*.16,sz*.13,sz*.08,0,0,TAU);ctx.fill()}
+   // すやすや寝顔（閉じた目＋小さな口）
+   const sb=Math.sin(T*1.2+k*2)*.03;ctx.strokeStyle='#4a1d4a';ctx.lineWidth=Math.max(2,sz*.08);ctx.lineCap='round';
+   if(wk){// おきた顔：まるい目＋あいた口
+    for(const ex of [-1,1]){const ox=xx+ex*sz*.28,oy=yy-sz*.04;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ox,oy,sz*.15,0,TAU);ctx.fill();ctx.fillStyle='#2a1030';ctx.beginPath();ctx.arc(ox+sz*.03,oy+sz*.02,sz*.09,0,TAU);ctx.fill()}
+    ctx.fillStyle='#7a1838';ctx.beginPath();ctx.ellipse(xx,yy+sz*.28,sz*.11,sz*.12,0,0,TAU);ctx.fill();ctx.lineCap='butt';
+    if(wk.l>.15){ctx.globalAlpha=Math.min(1,wk.l*4);ctx.font='bold 14px sans-serif';const tw=ctx.measureText(wk.t).width+18,bx=Math.max(tw/2+4,Math.min(W-tw/2-4,xx)),by=Math.max(16,yy-sz*1.25);
+     ctx.fillStyle='rgba(255,250,253,.96)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx-tw/2,by-13,tw,26,12);else ctx.rect(bx-tw/2,by-13,tw,26);ctx.fill();
+     ctx.fillStyle='#4a1d4a';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(wk.t,bx,by+1);ctx.textBaseline='alphabetic'}}
+   else{ctx.beginPath();
+   for(const ex of [-1,1]){const ox=xx+ex*sz*.28,oy=yy-sz*.02;ctx.moveTo(ox+sz*.13,oy);ctx.arc(ox,oy,sz*.13,0,Math.PI)}ctx.stroke();
+   ctx.fillStyle='#4a1d4a';ctx.beginPath();ctx.ellipse(xx,yy+sz*.26,sz*(.06+sb),sz*(.07+sb),0,0,TAU);ctx.fill();ctx.lineCap='butt'}
+   const zp=(T*.5+k*.37)%1;if(!wk&&zp<.6){ctx.globalAlpha=.85*(1-zp/.6);ctx.fillStyle='#fff';ctx.font='bold '+Math.round(sz*.42)+'px sans-serif';ctx.textAlign='center';ctx.fillText('z',Math.min(W-8,xx+sz*.95),yy-sz*.55-zp*sz*.5)}
+   ctx.globalAlpha=1}}}
+  titleGeo.gY=gY;titleGeo.S=S;
+  // はじめての人：説明文の代わりに、ときどき恐竜が自分で「タップしてね」と跳ねる（タップしたら出さない）
+  if(!save.made&&!titleTaps){titleHintT+=dt;if(titleHintT>3.2){titleHintT=-3.5;const vis=demo.filter(d=>d.x>.18&&d.x<.82&&!(d.bt>0)&&!(d.jt>0));
+   if(vis.length){const d=vis[(titleHintN++)%vis.length];d.bub=titleHintN%2?'👆 ぼくをタップしてね':'☁️ 雲もタップできるよ';d.bt=2.4;d.jt=.6;d.m=.3;d.tp=0}}}
+  for(const d of demo){const stop=(d.jt||0)>0;
+   // 返事で立ち止まった分は、あとで少し早足で取りもどす（何度もタップすると、となりの子のしっぽと重なっていた）
+   if(stop)d.lag=(d.lag||0)+dt;else{const ex=Math.min(d.lag||0,dt*.6);d.lag=(d.lag||0)-ex;d.x+=d.v*(dt+ex);d.ph+=(dt+ex)*6}if(d.x>1.2)d.x=-.2;if(d.x<-.2)d.x=1.2;
+   d.jt=Math.max(0,(d.jt||0)-dt);d.m=Math.max(0,(d.m||0)-dt*1.5);d.bt=Math.max(0,(d.bt||0)-dt);
+   // 跳ねる高さは控えめに。高いほど影を小さく・うすくする（足と影がはなれて「浮いている」ように見えないように）
+   // → とび上がるかわりに、足を地面につけたまま「ぎゅっ→のびーっ」とのびちぢみする（はなれるのはほんの少しだけ）
+   const jp=d.jt>0?1-d.jt/.6:0,jy=jp>.4?Math.sin((jp-.4)/.6*Math.PI)*S*(d.tp?.1:.05):0,jq=jy/S,jsy=jp>0?1-(d.tp?.24:.13)*Math.sin(jp*TAU):1;
+   ctx.fillStyle='rgba(0,0,0,'+(.25-jq*.35).toFixed(3)+')';ctx.beginPath();ctx.ellipse(d.x*W,gY,S*.6*(1-jq*1.1),S*.1*(1-jq*.8),0,0,TAU);ctx.fill();
+   WDINO.wantHi(d.dn,S*DPR);
+   ctx.save();if(jsy!==1){ctx.translate(d.x*W,gY);ctx.scale(2-jsy,jsy);ctx.translate(-d.x*W,-gY)}
+   drawDino(ctx,d.dn,d.x*W,gY-d.dn.f.footY*S-jy,S,{stand:1,flip:d.v<0,walk:stop?0:d.ph,mouth:d.m,blink:!d.m&&(T+d.ph)%4<.12,t:T});ctx.restore();
+   if(d.bt>0&&d.bub){
+    // タップで返事をしたとき（tp）は、ふきだしを大きく・頭のすぐ上にぽんと出す（口から広がる輪は、消えぎわの細い弧が傷に見えたのでやめた）
+    const tp=!!d.tp,ag=1.6-d.bt,df=d.dn.f,dp=d.dn.p,hA=df.headI/N*TAU,cy0=gY-df.footY*S-jy,fz=tp?Math.round(Math.max(17,Math.min(24,W*.052))):14,bh=fz*1.75;
+    ctx.font='bold '+fz+'px sans-serif';ctx.textAlign='center';const tw=ctx.measureText(d.bub).width+fz*1.2,up=Math.max(.45,df.top||0,-Math.sin(hA)*dp.r[df.headI])*1.07+.2;
+    const bx=Math.max(tw/2+6,Math.min(W-tw/2-6,d.x*W)),by=Math.max(bh/2+4,cy0-up*S-bh/2-6),sc=tp?Math.min(1,.4+ag*6)*(1+.22*Math.max(0,1-Math.abs(ag-.14)/.12)):1;
+    ctx.save();ctx.globalAlpha=Math.min(1,d.bt*3);ctx.translate(bx,by+bh/2);ctx.scale(sc,sc);
+    ctx.fillStyle='rgba(255,250,253,.96)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-tw/2,-bh,tw,bh,bh/2);else ctx.rect(-tw/2,-bh,tw,bh);ctx.fill();
+    {const tx=Math.max(-tw/2+14,Math.min(tw/2-14,d.x*W-bx));ctx.beginPath();ctx.moveTo(tx-5,-1);ctx.lineTo(tx+5,-1);ctx.lineTo(tx,7);ctx.fill()}
+    ctx.fillStyle=tp?'#c0307a':'#4a1d4a';ctx.textBaseline='middle';ctx.fillText(d.bub,0,-bh/2+1);ctx.restore()}}
+ }
+ else if(mode==='make'){
+  measBottom();updZoom(dt);const {cx,cy,R,R0}=geom();drawWorkshopBg(0);drawSideDeco(cx,R0);drawMachine(cx,cy,R0);
+  spinE=Math.max(0,spinE-dt*1.8);setHum(spinE*.12);
+  setHumPitch(60+spinE*60+(100-sugar)*.6+Math.min(40,mkCombo*2));
+  drawStick(cx,cy,R0,0);drawSeedPuff(cx,cy,R);
+  // ふ化まぢか：ぷるぷるふるえる
+  const qk=(added>1.5&&sugar<28)?(28-sugar)/28*2.5+(sugar<=0?1:0):0;ctx.save();if(qk)ctx.translate(Math.sin(T*42)*qk,Math.cos(T*37)*qk*.4);
+  if(pokeJ>0){pokeJ=Math.max(0,pokeJ-dt*1.6);const w=Math.sin((1-pokeJ)*26)*pokeJ*.16;ctx.translate(cx,cy);ctx.scale(1+w,1-w);ctx.translate(-cx,-cy)}
+  if(shGoal&&save.order===shGoal.id){ctx.save();ctx.setLineDash([6,7]);ctx.lineDashOffset=-T*14;ctx.lineWidth=2.5;ctx.strokeStyle='rgba(255,231,154,'+(.35+.2*Math.sin(T*3))+')';ctx.beginPath();for(let i=0;i<=N;i++){const a=i/N*TAU,r=shGoal.p.r[i%N]*R*1.05;i?ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r):ctx.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}ctx.stroke();ctx.setLineDash([]);
+   if(added<1.2){const sg=SPECIES[SPI[shGoal.id]];const lb='金色の点線 ＝ '+(sg&&save.found[sg.id]?sg.n:'影の恐竜')+' の形';ctx.font='bold 13px sans-serif';ctx.textAlign='center';const tw=ctx.measureText(lb).width+18,ly=cy-R*.78;
+    ctx.fillStyle='rgba(40,20,10,.8)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(cx-tw/2,ly-15,tw,22,10);else ctx.rect(cx-tw/2,ly-15,tw,22);ctx.fill();ctx.fillStyle='#ffd040';ctx.fillText(lb,cx,ly)}ctx.restore()}
+  // かがみ巻き：まん中の「かがみの線」（切りかえ時にきらっと光る）
+  mirFx=Math.max(0,mirFx-dt*1.5);
+  if(mirror||mirFx>0){const al=mirror?.28+.12*Math.sin(T*2.5)+mirFx*.6:mirFx*.5;ctx.save();ctx.strokeStyle='rgba(170,230,255,'+al+')';ctx.lineWidth=2+mirFx*3;ctx.setLineDash([4,8]);ctx.lineDashOffset=T*20;
+   ctx.beginPath();ctx.moveTo(cx,cy-R0*1.12);ctx.lineTo(cx,cy+R0*1.12);ctx.stroke();ctx.setLineDash([]);
+   if(mirror){ctx.globalAlpha=.55;ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillText('🪞',cx,cy-R0*1.14)}ctx.restore()}
+  // 巻いていない向きはざらめ色（白）のままだと、巻き途中のわたあめの中に白いかたまりが見えるので、表示だけとなりの味の色でうめる
+  updCol(prof);{const s0=seedR(),dp={r:s0>0?prof.r.map(v=>Math.max(v,s0)):prof.r,L:prof.L,c:prof.c.slice()};try{fillBlank(dp,5)}catch(e){}
+   // 粒は drawCore がかたまりの中に描く。かたまりがまだ無いごく最初だけ、粒をそのまま描く
+   let cored=false;try{cored=drawCore(dp,cx,cy,R)}catch(e){}if(!cored)drawBody(ctx,dp,cx,cy,R,0);
+   try{drawSpun(dp,cx,cy,R)}catch(e){}}
+  // お手本のわたあめは顔より奥（顔がかくれて白い丸だけに見えないように）
+  // 「ここを ぐるぐる！」の札とお手本は、まだ何も巻いていないときだけ（巻き始めたら消す。手を止めて4秒たったら薄く再表示）
+  const guideOn=!dragging&&(added<.05||(added<.4&&mkIdle>4));if(guideOn)drawGuideBody(cx,cy,R,dt);
+  try{drawBabyFace(cx,cy,R,dt)}catch(e){}
+  drawPeek(cx,cy,R,dt);ctx.restore();
+  // 🤏 長おしでぎゅっ（ためのリング → へこませる）
+  if(dragging&&!sq&&pdn&&pdn.mv<10&&sqInside(finger.x,finger.y)){const ht=T-pdn.t;if(ht>.42)sqStart();else if(ht>.12){const k=(ht-.12)/.3;ctx.save();ctx.strokeStyle='rgba(255,231,154,.85)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(finger.x,finger.y,22,-Math.PI/2,-Math.PI/2+k*TAU);ctx.stroke();ctx.restore()}}
+  if(sq){if(dragging)sqAt(finger.x,finger.y,dt);drawSq(dt)}
+  // かがみの指（反対側の指のまぼろし）
+  if(mirror&&dragging){const mx=2*cx-finger.x;ctx.save();ctx.globalAlpha=.45+spinE*.3;const gr=ctx.createRadialGradient(mx,finger.y,0,mx,finger.y,20);gr.addColorStop(0,'rgba(200,240,255,.9)');gr.addColorStop(1,'rgba(200,240,255,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(mx,finger.y,20,0,TAU);ctx.fill();ctx.restore()}
+  // 🔁こうご巻き：味が入れかわった瞬間の色の輪＋指のそばの小さな印
+  if(alt){if(altFx){altFx.l-=dt;if(altFx.l<=0)altFx=null;else{const k=1-altFx.l/.6;ctx.save();ctx.globalAlpha=altFx.l/.6*.8;ctx.strokeStyle=rgb(FL[altFx.c].c,1);ctx.lineWidth=6*(1-k)+1;ctx.beginPath();ctx.arc(cx,cy,R*(.35+k*.85),0,TAU);ctx.stroke();ctx.restore()}}
+   if(dragging){const nx=flavor===alt.a?alt.b:alt.a;ctx.save();ctx.globalAlpha=.85;ctx.fillStyle=rgb(FL[nx].c,1);ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(finger.x+26,finger.y-26,8,0,TAU);ctx.fill();ctx.stroke();ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('🔁',finger.x+26,finger.y-39);ctx.restore()}}
+  // しま模様が増えたときの表示
+  if(stripeFx){stripeFx.l-=dt;if(stripeFx.l<=0)stripeFx=null;else{const a=Math.min(1,stripeFx.l*2.5),up=(1.6-stripeFx.l)*18;ctx.save();ctx.globalAlpha=a;ctx.font='bold 20px sans-serif';ctx.textAlign='center';const ty=Math.max(150,cy-R*1.02)-up;const lb='🍥 '+stripeFx.t+'！';
+   ctx.lineWidth=4;ctx.strokeStyle='rgba(60,20,60,.85)';ctx.strokeText(lb,cx,ty);ctx.fillStyle=rgb(FL[flavor].c,1);ctx.fillText(lb,cx,ty);ctx.restore()}}
+  // ぐるぐる周回の数字（指のところから浮かぶ）と節目の大きな表示
+  if(lapPops.length){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+   for(let i=lapPops.length-1;i>=0;i--){const p=lapPops[i];p.l-=dt*1.4;if(p.l<=0){lapPops.splice(i,1);continue}
+    const up=(1-p.l)*34,sc=1+Math.max(0,p.l-.8)*2.5;ctx.globalAlpha=Math.min(1,p.l*2);ctx.font='bold '+Math.round(16*sc)+'px sans-serif';const lb=p.n+'周';
+    const px=Math.max(24,Math.min(W-24,p.x)),py=Math.max(110,p.y-34-up);ctx.lineWidth=4;ctx.strokeStyle='rgba(50,15,50,.8)';ctx.strokeText(lb,px,py);ctx.fillStyle=p.n>=20?'#ffd040':p.n>=10?'#ffe79a':'#fff';ctx.fillText(lb,px,py)}
+   ctx.restore()}
+  if(lapBig){lapBig.l-=dt;if(lapBig.l<=0)lapBig=null;else{const a=Math.min(1,lapBig.l*2.5),k=Math.max(0,lapBig.l-1.2)*3;ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.font='bold '+Math.round(24*(1+k*.5))+'px sans-serif';
+   const lb=lapBig.end?'🌀 連続 '+lapBig.n+'周！':'🌀 '+lapBig.n+'周！',ty=Math.min(H*.6,cy+R*.15);ctx.lineWidth=5;ctx.strokeStyle='rgba(50,15,50,.85)';ctx.strokeText(lb,cx,ty);
+   ctx.fillStyle=lapBig.n>=20?'#ffd040':'#fff';ctx.fillText(lb,cx,ty);ctx.restore()}}
+  // ふわふわの糸（回転する毛羽立ち）
+  if(added>.05){ctx.lineWidth=1.2;const sp=T*(1.2+spinE*5);for(let i=0;i<28;i++){const a0=sp+i*TAU/28+hash(i,7);const ii=Math.round(((a0%TAU+TAU)%TAU)/TAU*N)%N;
+   // 糸の通り道でいちばん細い所に合わせる（細長い形で、糸が体の外へ弧をえがいてはみ出さないように）
+   let mn=prof.r[ii];for(let q=1;q<=6;q++)mn=Math.min(mn,prof.r[(ii+q)%N]);const rr=mn*R*(.8+hash(i,9)*.25);if(rr<R*.1)continue;ctx.strokeStyle=rgb(FL[colAt(prof,ii,prof.r[ii]*.97)].c,1).replace('rgb','rgba').replace(')',','+(.05+spinE*.35)+')');ctx.beginPath();ctx.arc(cx,cy,rr,a0,a0+.25+hash(i,4)*.35);ctx.stroke()}}
+  // 巻きはじめの一触り：中心から「ふわっ」と糸がはじける
+  if(!fuwaDone&&added>.12){fuwaDone=true;noise(.3,1800,500,.09);tone(660,.18,'sine',.05,990);
+   for(let i=0;i<18;i++){const a=i/18*TAU+Math.random()*.3,v=70+Math.random()*90;parts.push({x:cx+Math.cos(a)*R*.1,y:cy+Math.sin(a)*R*.1,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,l:.7,c:flavor,star:i%3?0:1})}}
+  // お手本の指とわたあめ（巻きはじめたら消える）
+  if(guideOn)drawGuide(cx,cy,R,dt);
+  // はじめての人：形ができたら「ふ化！」を光らせる
+  // 2ひき目から：1つの味だけで巻いていたら、味ボタンを一度だけ案内
+  if(!MK.flTipDone&&added>1.1)flTipChk();
+  if(!save.made&&!firstPulse&&added>3.2){firstPulse=true;$('hatchBtn').classList.add('flash');const h=$('help');h.classList.remove('mini');h.style.display='';h.innerHTML='いい感じ！ <b>②</b>「<b style="color:#ffe79a">ふ化！</b>」をおしてみよう👇';h.style.opacity=1}
+  // 糸
+  if(dragging&&spinE>.05){ctx.strokeStyle='rgba(255,255,255,'+(spinE*.5)+')';ctx.lineWidth=1;for(let i=0;i<4;i++){ctx.beginPath();const d=Math.hypot(finger.x-cx,finger.y-cy);const a=Math.atan2(finger.y-cy,finger.x-cx);ctx.arc(cx,cy,d+(i-1.5)*3,a-.6-i*.1,a+.05);ctx.stroke()}}
+  // 形ができたら（1.5をこえたら）次の判定を待たずにすぐ顔・足・札を出す
+  omenT-=dt;if(omenT<0||(!mkF&&added>=1.5)){omenT=.4;omen()}
+ }
+ else if(mode==='hatch'||mode==='card'){
+  const {cx,cy,R}=geom();drawWorkshopBg(0);drawSideDeco(cx,R);
+  hatchT+=dt;
+  const zk=Math.min(1,Math.max(0,(hatchT-.2)/.65)),z0=cur.z0||1,zm=z0+((cur.zm||1)-z0)*(zk*zk*(3-2*zk));
+  let S=R*zm,y=cy,x=cx;
+  // うまれたら、しっぽの先〜手の先の「見た目のまん中」が画面のまん中に来るよう、なめらかに寄せる
+  // （割りばしが基準のままだと、片がわへ巻いた子が画面のはしに寄って見えた）
+  // 「ため」の間は、2本の足のまん中が割りばしの真上に来るように寄せる（棒が体の横に刺さって、足だけ宙に浮いて見えた）。
+  // しっぽの先・手の先が画面から出ない範囲まで
+  if(cur.sx==null){cur.sx=0;cur.fw=.3;try{const p=cur.p,l=WDINO.legXs(p,cur.f,1,.17*WDINO.legK(p,cur.f)),m=(l[0]+l[1])/2,Sf=R*(cur.zm||1);if(isFinite(m))cur.lm=m;let r=.1;for(let i=0;i<N;i++)r=Math.max(r,Math.cos(i/N*TAU)*(p.r[i]*1.07+.03));
+    const half=(W/2-6)/Sf,lo=Math.min(0,(cur.rc||.8)-half),hi=Math.max(0,half-r-.2),v=Math.max(lo,Math.min(hi,-m));if(isFinite(v)){cur.sx=v;cur.fw=Math.abs(l[1]-l[0])/2+.15}}catch(e){}}
+  let off=0;{const q=Math.min(1,hatchT/.32);off=cur.sx*q*q*(3-2*q)}
+  if(hatchT>.9){if(cur.ox==null){cur.ox=0;try{const p=cur.p,f=cur.f;let l=.1,r=.1;for(let i=0;i<N;i++){const v=Math.cos(i/N*TAU)*(p.r[i]*1.07+.03);if(v>r)r=v;if(-v>l)l=-v}
+    const ti=WDINO.tailPos(p,f),tr=p.r[ti]*1.07+.03;l=Math.max(l,-Math.cos(ti/N*TAU)*tr+.36+.16*tr+(cur.sp==='shippo'?.2:cur.sp==='king'?.15:0));r+=.1;
+    if(cur.sp==='pata'){const w=(f.wid||.5)*.6+.55;l=Math.max(l,w);r=Math.max(r,w)}
+    const o=Math.max(-.35,Math.min(.35,(l-r)/2*.8));if(isFinite(o))cur.ox=o}catch(e){}}
+   const q=Math.min(1,(hatchT-.9)/.5);off+=(cur.ox-off)*q*q*(3-2*q)}
+  x=cx+off*S;
+  // カードでは恐竜が小さくなるので、寄せる量も同じ割合で小さく（大きいときの量のままだと、カードの上で片がわにずれた）
+  if(mode==='card'){const k=Math.min(1,(hatchT-2.2)*3);const t=cardFit(R*zm*.7);S=R*zm+(t.S-R*zm)*k;y=cy+(t.y-cy)*k;x=cx+off*S;
+   // カードの上の空きに、味の色のやわらかい明かり（恐竜が背景に埋もれないように）
+   if(k>0){const hr=S*1.25,hy=y-S*.15,hg=ctx.createRadialGradient(x,hy,0,x,hy,hr),hc=(FL[cur.f.dom]||FL[0]).c.join(',');hg.addColorStop(0,'rgba('+hc+','+(cur.f.dom===5?.1:.2)*k+')');hg.addColorStop(1,'rgba('+hc+',0)');ctx.fillStyle=hg;ctx.fillRect(x-hr,hy-hr,hr*2,hr*2)}}
+  // 「ため」の間に足が半分の長さまで出ているので、殻が割れた瞬間はそこから続けてのばす（かたまりに見える時間をなくす）
+  const gr=hatchT<.9?0:Math.min(1,.5+(hatchT-.9)/.2*.5);
+  // 地面は「実際の足先の高さ」に合わせる（影や種類名の札が足にかぶらないように）
+  const ground=y+WDINO.footLine(cur,S);
+  // ため〜ふ化の間は周りを暗くして、わたあめだけを目立たせる（画面全体が白っぽくならないように）
+  if(hatchT<1.6){const dk=hatchT<.9?Math.min(1,hatchT/.5):Math.max(0,1-(hatchT-.9)/.15);ctx.fillStyle='rgba(30,4,40,'+(dk*.2)+')';ctx.fillRect(0,0,W,H)}
+  if(gr>0){// 跳ねている間は影を小さく薄く（地面の影だけが浮いて見えないように）
+   let jmp=hatchT>.9&&hatchT<1.5?Math.sin((hatchT-.9)/.6*Math.PI):0;if(cur.jt&&T-cur.jt<.45)jmp=Math.max(jmp,Math.sin((T-cur.jt)/.45*Math.PI)*.55);const shk=1-jmp*.45;
+   // 影は恐竜の横はばに合わせ、画面の幅の8割まで（寄って大きく見せる子で、影が画面いっぱいの黒い帯にならないように）
+   // まん中は、割りばしの位置（x）ではなく2本の足のまん中に（片がわへ巻いた子で、明かりが足もとの雲の横にはみ出していた）
+   const footX=x+(cur.lm||0)*S;
+   {const x=footX,sw0=Math.min(W*.4,S*Math.max(.45,Math.min(.8,(cur.f.wid||.5)*.9))),srx=sw0*shk,sry=Math.min(S*.12,sw0*.16)*shk,sg=ctx.createRadialGradient(x,ground,0,x,ground,srx);
+    sg.addColorStop(0,'rgba(0,0,0,'+(.3*(1-jmp*.5))+')');sg.addColorStop(.7,'rgba(0,0,0,'+(.18*(1-jmp*.5))+')');sg.addColorStop(1,'rgba(0,0,0,0)');
+    // 影の下に、味の色の淡い床の明かり（なべが消えたあとも、地面の上に立っていると分かるように）。割れたあとだけ出す
+    const fk=Math.max(0,Math.min(1,(hatchT-.9)/.12));if(fk>0){const fr=Math.min(W*.46,sw0*1.35),fc=(FL[cur.f.dom]||FL[0]).c.join(','),lg=ctx.createRadialGradient(x,ground,0,x,ground,fr);lg.addColorStop(0,'rgba('+fc+','+(.34*fk).toFixed(3)+')');lg.addColorStop(.75,'rgba('+fc+','+(.2*fk).toFixed(3)+')');lg.addColorStop(1,'rgba('+fc+',0)');
+     ctx.save();ctx.translate(x,ground);ctx.scale(1,.17);ctx.translate(-x,-ground);ctx.fillStyle=lg;ctx.beginPath();ctx.arc(x,ground,fr,0,TAU);ctx.fill();ctx.restore()}
+    ctx.save();ctx.translate(x,ground);ctx.scale(1,sry/Math.max(1,srx));ctx.translate(-x,-ground);ctx.fillStyle=sg;ctx.beginPath();ctx.arc(x,ground,srx,0,TAU);ctx.fill();ctx.restore()}
+   // 着地の瞬間：「ぽすん」と音。足もとの雲がぺたんとつぶれる（drawSeat）。粒は足の形にかぶるので出さない
+   if(!cur.landed&&hatchT>=1.5){cur.landed=true;try{tone(150,.16,'sine',.16,70);noise(.14,700,250,.1);if(navigator.vibrate)navigator.vibrate(18)}catch(e){}}
+   // 着地の光の輪（跳ねて着地したときに足もとから広がる）
+   if(hatchT>1.45&&hatchT<2.2){const k=(hatchT-1.45)/.75;for(let j=0;j<2;j++){const kk=k-j*.18;if(kk<=0||kk>=1)continue;ctx.save();ctx.globalAlpha=(1-kk)*.7;ctx.strokeStyle=j?rgb(FL[cur.f.dom].c,1):'#fff6c8';ctx.lineWidth=3*(1-kk)+1;const rx=Math.min(W*.44,S*(.6+kk*1.4)),ry=rx*(.09+kk*.21)/(.6+kk*1.4);ctx.beginPath();ctx.ellipse(x+(cur.lm||0)*S,ground,rx,ry,0,0,TAU);ctx.stroke();ctx.restore()}}}
+  // 光の柱
+  // 恐竜が生まれたら（.9秒以降）柱は速く薄く消す（恐竜の後ろが白くぼやけないように）
+  // 柱は細く薄く（恐竜の輪郭と顔が白く埋もれないように）
+  if(hatchT<1.1){const a=hatchT<.9?hatchT/.9:Math.pow(Math.max(0,1-(hatchT-.9)/.2),2)*.5;const bw=Math.min(W*.16,S*(.16+a*.24));const lg=ctx.createLinearGradient(x-bw,0,x+bw,0),pc=(FL[cur.f.dom]||FL[0]).c.map(v=>Math.round(v+(255-v)*.15)).join(',');/* 白い光だと、紫の背景の上で灰色の帯に見えた。味の色の光に */lg.addColorStop(0,'rgba('+pc+',0)');lg.addColorStop(.5,'rgba('+pc+','+(a*.05).toFixed(3)+')');lg.addColorStop(1,'rgba('+pc+',0)');ctx.fillStyle=lg;ctx.save();ctx.globalCompositeOperation='lighter';
+   // 柱の下はふわっと消す（画面の下半分に四角い境目が出ないように）
+   const pb=y+S*.2;ctx.fillRect(x-bw,0,bw*2,pb);for(let j=0;j<8;j++){ctx.globalAlpha=1-(j+1)/9;ctx.fillRect(x-bw,pb+j*S*.06,bw*2,S*.06)}ctx.restore()}
+   // （柱の中を落ちる短い白い線は、止まった画面で「表示のごみ」に見えたのでやめた）
+  if(hatchT<.9){
+   // （回る光の筋は、うすくしても紫の背景で灰色の板に見えたのでやめた。恐竜のうしろの丸い明かりだけにする）
+   const k9=hatchT/.9,rc=rgb(FL[cur.f.dom].c,1);
+   // 吸いこまれる光のつぶ
+   for(let i=0;i<8;i++){const ph=((T*1.4+i*.37)%1),ang=i*2.4+T*.8,rr=S*(1.6-ph*1.4);ctx.globalAlpha=Math.min(1,k9*2)*ph*.6;ctx.fillStyle=i%2?'#fff6c8':rc;ctx.beginPath();ctx.arc(x+Math.cos(ang)*rr,y+Math.sin(ang)*rr,2+ph*2.5,0,TAU);ctx.fill()}ctx.globalAlpha=1;
+   // 後ろの明かりは恐竜より奥に、味の色で（白い光で輪郭が埋もれないように）
+   {const gl=ctx.createRadialGradient(x,y,S*.3,x,y,S*1.3),hc=FL[cur.f.dom].c.join(',');/* 白をまぜると背景が灰色にくすむので、味の色のまま */gl.addColorStop(0,'rgba('+hc+','+(k9*.3).toFixed(3)+')');gl.addColorStop(.5,'rgba('+hc+','+(k9*.13).toFixed(3)+')');gl.addColorStop(1,'rgba('+hc+',0)');ctx.fillStyle=gl;ctx.fillRect(x-S*1.3,y-S*1.3,S*2.6,S*2.6)}
+   // 棒の先は、その横位置の体の下のふちの少し内がわから（体のうしろで上までのびて見えないように）
+   {let so=0;try{const v=WDINO.visBot(cur,cx-x,S,S*.05);if(v!=null)so=Math.max(0,v-S*.12)}catch(e){}drawStick(cx,y,R,so)}
+   const sh=hatchT*12;ctx.save();ctx.translate((Math.random()-.5)*sh,(Math.random()-.5)*sh);
+   // 輪郭を少しこく：味の色を暗くした影を下にしいてから体を描く
+   // なめらかな体の絵（_hi）には細いふちどりが入っているので、影は重ねない（左がわにこいピンクの「にじみ」が出ていた）
+   if(cur.cache&&!cur.cache._hi){if(!cur.dk){const c=document.createElement('canvas'),cw=cur.cache.width;c.width=c.height=cw;const g=c.getContext('2d');g.drawImage(cur.cache,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=rgb((FL[cur.f.dom]||FL[0]).c.map(v=>Math.round(v*.38+12)),1);g.fillRect(0,0,cw,cw);cur.dk=c}
+    // 影は細く（1.05倍・1.1倍の2枚重ねだと、体のまわりが数pxのこいピンクの「にじみ」に見えた → 1.035倍＋1.06倍のうすい1枚に）
+    // （以前は 1.06倍のうすい縁どりも重ねていたが、体のまわりがぼやけて「半透明のもや」に見えたので消した。細い1枚だけ）
+    const s2=S*1.025/CS;ctx.globalAlpha=.7*Math.min(1,k9*2);ctx.drawImage(cur.dk,x-CC/2*s2,y+S*.015-CC/2*s2,CC*s2,CC*s2);ctx.globalAlpha=1}
+   // 体・足・腕・しっぽ・背びれは、うまれたあとと同じ drawDino で描く（足は半分の長さ）。別々に描いていたときは、
+   // 足が体の下に貼った部品のように離れ、割れた瞬間に形も切りかわっていた。顔だけは下で「つむった目」を描く
+   // しっぽと背びれは、巻き途中には無いので、「ふ化！」をおしたら0からすっと生えてくる
+   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+   // 割れる直前に、足もとへむかってぎゅっとちぢむ（このあと「ぽんっ」とのび上がる）
+   {const e=Math.max(0,Math.min(1,(hatchT-.72)/.16)),sy=1-.08*e*e*(3-2*e);ctx.translate(x,ground);ctx.scale(2-sy,sy);ctx.translate(-x,-ground)}
+   drawSeat(cx,ground,S,y,R,cx-x);
+   {const q=Math.min(1,hatchT/.45);
+    // 手はにぎって短くたたんでおき、割れた瞬間にぱっとひらく（開いた手が横に突き出すと、貼りつけた部品に見えた）
+    drawDino(ctx,cur,x,y,S,{grow:.05+.45*q,arm:.05+.45*q,fist:1,tail:.05+.9*q,back:q,tw:Math.sin(T*9)*.16,pat:T*16,noFace:1,t:T})}
+   // ピキッ音（.58・.74・.84秒）のたびに、体を横切る1本のギザギザのひびが、一段ずつ太く開いていく
+   // （短い枝つきのひびを2〜3本ちらしていたときは、体に付いた黒い「T」やごみに見えた。場所は crackLine が1回だけ決める）
+   if(hatchT>=.58){if(cur.crk===undefined)cur.crk=crackLine(cur);if(cur.crk)drawCrack(cur.crk,x,y,S)}
+   // 顔は巻き途中からそのまま続けて見せる（おした瞬間にぎゅっと目をつむり、すぐ開く）
+   {const p=cur.p,f=cur.f,ha=f.headI/N*TAU,hr=p.r[f.headI]*WDINO.faceK(p,f),fq=Math.min(1,hatchT/.4),fe0=fq*fq*(3-2*fq),f0=cur.fx0||[Math.cos(ha)*hr,Math.sin(ha)*hr],hx=x+(f0[0]+(Math.cos(ha)*hr-f0[0])*fe0)*S,hy=y+(f0[1]+(Math.sin(ha)*hr-f0[1])*fe0)*S,e0=eyeK(f),es=Math.max(S*(e0+(.055-e0)*Math.min(1,hatchT/.4)),3.8),bl=(hatchT<.14||(hatchT>.58&&hatchT<.68)||(hatchT>.74&&hatchT<.82))?.15:1;
+    // ひびが入るたびに、ぎゅっとつむった目は「＞＜」に（つぶれた白目だと、横線2本の眠そうな顔に見えた）
+    if(bl<.5){ctx.strokeStyle='#2a1030';ctx.lineWidth=Math.max(2,es*.34);ctx.lineCap='round';ctx.lineJoin='round';for(const sd of [-1,1]){const x0=hx+sd*es*1.32,y0=hy-es;ctx.beginPath();ctx.moveTo(x0+sd*es*.6,y0-es*.55);ctx.lineTo(x0-sd*es*.45,y0);ctx.lineTo(x0+sd*es*.6,y0+es*.55);ctx.stroke()}}
+    else for(const ex of [-1.1,1.1]){ctx.fillStyle='#2a1030';ctx.beginPath();ctx.ellipse(hx+ex*es*1.2,hy-es,es*1.18,es*1.18*bl,0,0,TAU);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(hx+ex*es*1.2,hy-es,es,es*bl,0,0,TAU);ctx.fill();ctx.fillStyle='#2a1030';ctx.beginPath();ctx.ellipse(hx+ex*es*1.2+es*.3,hy-es+es*.1,es*.62,es*.67*bl,0,0,TAU);ctx.fill()}
+    // 目の下に小さな口とほっぺ（「顔」だと一目で分かるように）
+    {const mk=Math.min(1,.4+hatchT*5),my=hy+es*.55;ctx.globalAlpha=mk;ctx.strokeStyle='#2a1030';ctx.lineWidth=Math.max(1.5,es*.28);ctx.lineCap='round';ctx.beginPath();ctx.arc(hx+es*.2,my,es*.45,.15*Math.PI,.85*Math.PI);ctx.stroke();
+     ctx.fillStyle='rgba(255,120,150,.55)';for(const ex of [-1,1]){ctx.beginPath();ctx.ellipse(hx+ex*es*2.5+es*.2,my-es*.1,es*.5,es*.3,0,0,TAU);ctx.fill()}ctx.globalAlpha=1}}
+   ctx.restore();
+   if(hatchT>.55){ctx.fillStyle='#fff';ctx.font='bold '+Math.round(Math.min(W*.07,28))+'px sans-serif';ctx.textAlign='center';ctx.globalAlpha=1;/* 頭のすぐ上に出す（画面のいちばん上だと、恐竜とはなれて別の表示に見えた） */const ty=Math.max(56,y-(curBox().u+.12)*S);ctx.lineWidth=5;ctx.lineJoin='round';ctx.strokeStyle='rgba(70,20,70,.85)';const pk=hatchT<.74?'ピキッ…':'ピキッ…ピキッ…';/* 音と、ひびが開くのに合わせて増える */ctx.strokeText(pk,W/2,ty);ctx.fillText(pk,W/2,ty);ctx.globalAlpha=1}}
+  else{
+   if(!cur.popped){cur.popped=true;pop(1);pop(1.5);noise(.25,2500,600,.3);flash=1;flashAt={x,y,c:(FL[cur.f.dom]||FL[0]).c.join(',')};if(navigator.vibrate)try{navigator.vibrate([30,50,60])}catch(e){}
+    // はじける粒は、巻いた味の色だけ（1色で巻いたのに別の色がまざって見えないように）
+    {const pal=[...new Set(cur.p.c.filter(v=>v!==5&&SP[v]))];if(!pal.length)pal.push(SP[cur.f.dom]?cur.f.dom:0);
+     // 粒は少なめ・速め・短めにして、恐竜のまわりに粒が残らないように（恐竜が主役）
+     // 体のふちから外へ飛ばす（割りばしの位置から出すと、体の横に粒がたまって「よごれ」に見えた）
+     for(let i=0;i<8;i++){const a=(i+Math.random())/8*TAU,v=340+Math.random()*260,er=((cur.p.r[Math.floor(a/TAU*N)%N]||0)*1.07+.28)*S;parts.push({x:x+Math.cos(a)*er,y:y+Math.sin(a)*er,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5,c:pal[i%pal.length],star:1})}}
+    const nC=cur.isNew?44:22;for(let i=0;i<nC;i++)conf.push({x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*60,vy:80+Math.random()*120,r:Math.random()*TAU,vr:(Math.random()-.5)*10,c:Math.floor(Math.random()*5),w:5+Math.random()*5,l:6});
+    // わたあめのかけら：体から十分はなれた所（頭と背中の外がわ）から、小さな粒が外へはじけて0.3秒で消える。
+    // しっぽ・手・足の向きには出さない（体のふちから大きく出していたときは、手足に貼り付いた「こぶ」に見えた）
+    try{const E=cur.cache&&cur.cache._edge||cur.p.r;cur.chips=[];for(let i=0;i<6;i++){const a=(200+(i+.5)*24+(Math.random()-.5)*8)/180*Math.PI,w=Math.floor(a/TAU*N)%N,v=S*(1.5+Math.random()*.7),c=cur.p.c[w],d=((E[w]||0)+.3)*S;
+     cur.chips.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*TAU,vr:(Math.random()-.5)*9,s:S*(.024+.02*Math.random()),c:c!==5&&FL[c]?c:FL[cur.f.dom]?cur.f.dom:0,l:.3})}}catch(e){cur.chips=null}}
+   // うまれた瞬間：恐竜のうしろに、味の色の光の筋がぱっと広がって消える（一番の見せ場を大きく。恐竜の上には重ねない）
+   {const bt=(hatchT-.9)/.8;if(bt>=0&&bt<1){const e=1-Math.pow(1-bt,3),r1=S*(1.05+e*1.1),bc=(FL[cur.f.dom]||FL[0]).c.join(',');
+    // 白をまぜた色を重ねると、紫の背景が灰色にくすんで見えた。味の色のまま「光を足す」重ね方にする
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(x,y);ctx.rotate(.13+e*.22);
+    // 先へいくほどふわっと消える光に（先がまっすぐ切れていると、四角い板がならんで見えた）
+    // 長い筋と短い筋は、それぞれの先で消えきるように別々にぬる。形も先がとがった星形の光に
+    // 筋は細く・うすく（太くこいと、恐竜より光が目立ち、背景全体が灰色がかって見えた）
+    for(let n=0;n<2;n++){const r2=n?r1*.8:r1,ba=.09*(1-bt)*(1-bt),rg=ctx.createRadialGradient(0,0,0,0,0,r2);rg.addColorStop(0,'rgba('+bc+','+ba.toFixed(3)+')');rg.addColorStop(.45,'rgba('+bc+','+(ba*.8).toFixed(3)+')');rg.addColorStop(1,'rgba('+bc+',0)');ctx.fillStyle=rg;ctx.beginPath();
+     for(let i=n;i<12;i+=2){const a=i/12*TAU,hw=.065,rm=r2*.55;ctx.moveTo(0,0);ctx.lineTo(Math.cos(a-hw)*rm,Math.sin(a-hw)*rm);ctx.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);ctx.lineTo(Math.cos(a+hw)*rm,Math.sin(a+hw)*rm);ctx.closePath()}ctx.fill()}ctx.restore()}}
+   // わたあめ機のなべは、ふ化のあと静かに消える
+   // なべの奥 → 割りばし → なべの手前 の順に描く（棒がなべの中へ引っこんで見える）
+   const bwA=Math.max(0,1-(hatchT-.9)/.3),bwH=bwA>0?bowlGeo(cy,R):null,bowlPart=q=>{if(!bwH)return;ctx.save();ctx.globalAlpha=bwA;drawBowl(cx,bwH,q);ctx.restore()};
+   bowlPart('back');
+   // 割りばしは、割れて飛びちるのではなく、まっすぐなべの中へすっと引っこむ（0.2秒）。
+   // （割れた棒2本は、止まった1枚で見ると足の下にV字の棒が立って見えた）
+   if(bwH){const q=Math.min(1,(hatchT-.9)/.2),t0=ground+S*.06,t1=bwH.rimY+bwH.rh*.3,ty=t0+(t1-t0)*q*q,sw=Math.max(6,Math.min(11,R*.062));
+    if(ty<t1-1){ctx.save();ctx.globalAlpha=bwA;ctx.fillStyle='#e2bb84';ctx.fillRect(cx-sw,ty,sw*2,t1-ty);ctx.fillStyle='#f3d7a8';ctx.fillRect(cx-sw+1.5,ty,2,t1-ty);ctx.fillStyle='#b88a52';ctx.fillRect(cx-.75,ty,1.5,t1-ty);ctx.restore()}
+    // 根もとの丸い台座も、なべと一緒に消えるまで残す（台座だけ先に消えて、棒の切り口が四角く見えていた）
+    {const hy=bwH.rimY+bwH.rh*.05,hw=sw*2.4,hh=Math.max(4,sw*.8);ctx.save();ctx.globalAlpha=bwA;ctx.fillStyle='#7a5a6a';ctx.beginPath();ctx.ellipse(cx,hy+hh*.9,hw,hh,0,0,TAU);ctx.fill();ctx.fillStyle='#b896a8';ctx.fillRect(cx-hw,hy,hw*2,hh*.9);
+     // 台座の上の面は、棒が通る所だけあけて、手前の半分をぬる
+     ctx.fillStyle='#e8d0de';ctx.beginPath();ctx.ellipse(cx,hy,hw,hh,0,0,TAU);ctx.fill();if(ty<hy){ctx.fillStyle='#e2bb84';ctx.fillRect(cx-sw,ty,sw*2,hy-ty);ctx.fillStyle='#f3d7a8';ctx.fillRect(cx-sw+1.5,ty,2,hy-ty);ctx.fillStyle='#b88a52';ctx.fillRect(cx-.75,ty,1.5,hy-ty)}ctx.restore()}}
+   bowlPart('front');
+   // 足もとに残る、わたあめの雲（「わたあめから生まれた」と見えるように）。棒の上から足のまん中へなめらかに寄り、カードの前に消える
+   if(mode==='hatch'){const a0=Math.min(1,(hatchT-.9)/.14),af=.35+.65*a0*(2-a0),al=Math.max(0,Math.min(1,(2.2-hatchT)*4));
+    if(al>0)drawSeat(cx+(x+(cur.lm||0)*S-cx)*a0,ground,S,y,R,cx-x,af,al)}
+   if(!cur.roared&&hatchT>1.35){cur.roared=true;cur.mouth=1;voice(cur);fanfare();if(cur.news&&cur.news.length)[1319,1568,2093].forEach((f,i)=>tone(f,.25,'sine',.12,null,1.2+i*.1));if(cur.isNew)[784,988,1175,1568].forEach((f,i)=>tone(f,.3,'triangle',.18,null,.45+i*.11));
+    if(cur.shiny){[2093,2637,3136,2637,3136,4186].forEach((f,i)=>tone(f,.2,'sine',.1,null,.3+i*.07));/* 体のふちの外から外へ（まん中から出すと、いちばん見たい顔に粒がかぶった） */for(let i=0;i<18;i++){const a=(i+Math.random())/18*TAU,v=60+Math.random()*220,er=((cur.p.r[Math.floor(a/TAU*N)%N]||0)*1.07+.2)*S;parts.push({x:x+Math.cos(a)*er,y:y+Math.sin(a)*er,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:1.4,c:3,star:1})}}
+    if(cur.ordOK){[659,784,1047,1319,1568].forEach((f,i)=>tone(f,.22,'square',.07,null,.9+i*.08));for(let i=0;i<24;i++)conf.push({x:Math.random()*W,y:-20-Math.random()*H*.3,vx:(Math.random()-.5)*60,vy:80+Math.random()*120,r:Math.random()*TAU,vr:(Math.random()-.5)*10,c:3,w:6+Math.random()*5,l:6})}}
+   cur.mouth=Math.max(0,(cur.mouth||0)-dt*1.2);
+   // 跳ねる高さは、頭が上の見出し（新種がうまれた！・注文どおり！）にかぶらない所まで
+   // 高く跳ねると、足の下に何もない「宙に浮いた」絵になるので低めに（元気さは下の「のびちぢみ」で見せる）
+   const hopA=Math.max(S*.05,Math.min(S*.08,y-(curBox().u+.02)*S-(cur.ordOK?106:74)));
+   let hop=hatchT<1.5?Math.sin((hatchT-.9)/.6*Math.PI)*hopA:Math.abs(Math.sin(T*3))*S*.03;
+   // カードの恐竜をタップすると、ぴょんと跳ねる
+   if(cur.jt&&T-cur.jt<.45)hop+=Math.sin((T-cur.jt)/.45*Math.PI)*S*.16;
+   // 割れた直後は、ため中と同じこい輪郭の影を少し残す（光の中でも形が分かるように）
+   // 長く残すと、跳ねている恐竜のまわりに紫のにじみ（ぼやけた輪郭）に見えるので、ごく短く・うすく
+   if(hatchT<1.0&&cur.dk){const s2=S*1.03/CS;ctx.globalAlpha=.18*Math.max(0,1-(hatchT-.9)/.1);ctx.drawImage(cur.dk,x-CC/2*s2,y-hop+S*.03-CC/2*s2,CC*s2,CC*s2);ctx.globalAlpha=1}
+   // わたあめのかけら（体より明るい色の、ふちどりのない小さな粒）。必ず恐竜の「うしろ」に描く。
+   // 手前に描いていたときは、恐竜が上へ跳ねてかけらを追いこし、うまれた瞬間の目や足にかぶって顔が見えなかった
+   if(cur.chips){for(const q of cur.chips){q.l-=dt;if(q.l<=0)continue;q.vy+=S*1.6*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=q.vr*dt;
+     const c=FL[q.c].c;ctx.save();ctx.globalAlpha=Math.min(1,q.l/.15);ctx.translate(q.x,q.y);ctx.rotate(q.r);
+     ctx.fillStyle=rgb(c.map(v=>Math.round(v+(255-v)*.45)),1);ctx.beginPath();for(const [ox,oy,r] of [[-.5,.12,.5],[0,-.18,.62],[.52,.1,.46]]){ctx.moveTo(ox*q.s+r*q.s,oy*q.s);ctx.arc(ox*q.s,oy*q.s,r*q.s,0,TAU)}ctx.fill();
+     ctx.restore()}
+    if(!cur.chips.some(q=>q.l>0))cur.chips=null}
+   // 恐竜は必ず不透明・ふつうの重ね方で描く（前の演出の半透明が残って、足やトゲだけ暗く沈んで見えないように）
+   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+   // うまれた瞬間は上へのび、着地でぷにっとつぶれて、ぷるぷるもどる（足もとを中心にのびちぢみ）
+   const ht=hatchT-.9,hl=hatchT-1.5,sqy=mode==='hatch'?1+(hl<0?.17*Math.exp(-ht*5)*Math.cos(ht*15):-.22*Math.exp(-hl*7)*Math.sin(hl*20+.25)):1;
+   ctx.save();if(sqy!==1){const fy=ground-hop;ctx.translate(x,fy);ctx.scale(2-sqy,sqy);ctx.translate(-x,-fy)}
+   drawDino(ctx,cur,x,y-hop,S,{grow:gr,arm:.8,tail:.95,eye:mode==='hatch'?1:null,mouth:cur.mouth,blink:(T%3.5)<.12,t:T,walk:0});ctx.restore();
+   // 誕生カードの間、まだ一度もタップしていなければ「タップでなくよ」と小さく案内
+   if(mode==='card'&&!cur.tapN&&hatchT>3.2&&save.made<=5){const a=Math.min(1,(hatchT-3.2)*2)*(.75+Math.sin(T*4)*.25),fs=Math.round(Math.min(W*.042,16));ctx.save();ctx.globalAlpha=a;ctx.font='bold '+fs+'px sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='rgba(40,10,50,.85)';ctx.fillStyle='#fff';const tx=Math.max(fs*3.4,x-S*1.05),ty=Math.max(fs+8,y-S*.8);ctx.strokeText('👆タップで',tx,ty);ctx.fillText('👆タップで',tx,ty);ctx.strokeText('なくよ',tx,ty+fs+2);ctx.fillStyle='#ffe79a';ctx.fillText('なくよ',tx,ty+fs+2);ctx.restore()}
+   // 「うまれた！」は殻が割れた直後（約1秒）から出して、2.2秒まで残す
+   // 見出しの高さ：跳ねた頭のてっぺんよりも上（背の高い子では、文字の上に頭が重なる計算だった）
+   const lbY=Math.max(64,Math.min(y-S*1.3,y-(curBox().u+.02)*S-hopA-(cur.ordOK?42:10)));
+   if(hatchT>.98&&hatchT<2.2){ctx.fillStyle='#fff';ctx.font='bold '+Math.round(Math.min(W*.1,40))+'px sans-serif';ctx.textAlign='center';ctx.globalAlpha=Math.min(1,.85+(hatchT-.98)*5,(2.2-hatchT)*3);{const lb=cur.sp==='ginga'&&cur.isNew?'伝説がうまれた！！':cur.isNew?'新種がうまれた！':cur.shiny?'✨キラキラ！':'うまれた！',ty=lbY-Math.max(0,1.2-hatchT)*60;
+    // 文字の幅を測り、ふちどりも入れて画面の中に収める（とび出す拡大の途中でも左右が切れない）
+    let hf=Math.round(Math.min(W*.1,40)),hw=ctx.measureText(lb).width+8;const room=W-20;if(hw>room*.9){hf=Math.max(14,Math.floor(hf*room*.9/hw));ctx.font='bold '+hf+'px sans-serif';hw=ctx.measureText(lb).width+8}
+    const sc=Math.min(1+Math.max(0,1.15-hatchT)*2.5,Math.max(1,room/hw));ctx.save();ctx.translate(W/2,ty);ctx.scale(sc,sc);ctx.lineWidth=6;ctx.lineJoin='round';ctx.strokeStyle='rgba(70,20,70,.85)';ctx.strokeText(lb,0,0);ctx.fillText(lb,0,0);ctx.restore()}if(cur.ordOK){ctx.fillStyle='#ffe79a';ctx.font='bold '+Math.round(Math.min(W*.06,24))+'px sans-serif';ctx.fillText('🧾 注文どおり！',W/2,lbY+32)}ctx.globalAlpha=1}
+  }
+  // 画面の下（なべの下の空き）：ため中は「どんな子かな…」と巻いた味のつぶ、ふ化したら種類名の札がせり上がる
+  if(mode==='hatch'&&hatchT<2.2){try{
+   const fs=Math.round(Math.min(W*.05,20)),by=Math.min(H-fs*2.6,Math.max(y+S*1.25,H*.86));
+   ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+   // 札はすぐはっきり出して、割れる直前まで不透明のまま（うすく消えかけの灰色の文字に見える時間をなくす）
+   if(hatchT<.98){// 割れたら種類名の札にそのまま入れかわる（消えかけの灰色の文字を見せない）
+    ctx.globalAlpha=Math.min(1,hatchT*8);
+    const dots='.'.repeat(1+Math.floor(T*3)%3);const fs1=Math.max(15,fs);ctx.font='bold '+fs1+'px sans-serif';
+    // 暗い背景でも読めるよう、こい帯の上に白い文字（点の数で幅がゆれないよう、帯の幅は「…」3つ分で固定）
+    // 待ちのひとことは、巻いた形しだいで変わる（伝説・新種の気配／注文どおりか）。どの子かはまだ言わない
+    const wl=cur.sp==='ginga'&&cur.isNew?'✨ なにか すごい気配':cur.isNew?'🌟 新しい子の予感':cur.ordOK?'🧾 注文どおりかな':cur.shiny?'✨ キラキラの気配':'どんな子が うまれるかな',hot=wl!=='どんな子が うまれるかな';
+    {const tw0=ctx.measureText(wl+'...').width,bw=Math.min(W-16,tw0+36),bh=fs1*1.9,yy=by-fs*.7;
+     ctx.fillStyle='rgba(20,6,30,.9)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(W/2-bw/2,yy-bh/2,bw,bh,bh/2);else ctx.rect(W/2-bw/2,yy-bh/2,bw,bh);ctx.fill();
+     ctx.strokeStyle=hot?'rgba(255,154,213,'+(.7+Math.sin(T*8)*.3)+')':'rgba(255,231,154,.75)';ctx.lineWidth=hot?2.5:2;ctx.stroke()}
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.9)';ctx.fillStyle=hot?'#ffe0f2':'#fff';
+    const tx=wl+dots;ctx.strokeText(tx,W/2,by-fs*.7,W-36);ctx.fillText(tx,W/2,by-fs*.7,W-36);
+    const pal=[...new Set(cur.p.c.filter(v=>v!==5&&FL[v]))];const n=pal.length;
+    // 3味までは、つぶの右に味の名前も出す（つぶ1つだけだと、ぽつんと浮いた謎の玉に見えた）
+    const nf=Math.max(13,Math.round(fs*.75)),nmd=n<=3;ctx.font='bold '+nf+'px sans-serif';ctx.lineWidth=3;ctx.fillStyle='#fff';
+    const cw=pal.map(v=>nmd?fs*1.1+ctx.measureText(FL[v].n).width:fs*.84),sp0=fs*.66;let cx0=W/2-(cw.reduce((a,b)=>a+b,0)+sp0*(n-1))/2;
+    pal.forEach((v,i)=>{const px=cx0+fs*.42;cx0+=cw[i]+sp0;if(nmd){ctx.textAlign='left';ctx.fillStyle='#fff';ctx.strokeText(FL[v].n,px+fs*.68,by+fs*1.02);ctx.fillText(FL[v].n,px+fs*.68,by+fs*1.02);ctx.textAlign='center'}
+     const py=by+fs*1.02+Math.sin(T*6+i*1.3)*3;ctx.fillStyle=rgb(FL[v].c,1);ctx.beginPath();ctx.arc(px,py,fs*.42,0,TAU);ctx.fill();ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(px-fs*.13,py-fs*.13,fs*.13,0,TAU);ctx.fill()})}
+   else{const si=SPI[cur.sp],sn=si!=null&&SPECIES[si]?SPECIES[si].n:'';if(sn){
+    const k=Math.min(1,(hatchT-.98)/.18),e=1-Math.pow(1-k,3),f2=Math.round(fs*1.35);
+    // 帯はせり上がりの間も、出た瞬間からほぼ不透明（うすい途中の絵で名前が読めない時間をなくす）
+    ctx.globalAlpha=Math.min(1,(2.2-hatchT)*6);
+    // なべが消えたら、札（★と種類名）を恐竜の足もとのすぐ下へ寄せる（なべの下にぽつんと浮かないように）
+    const bh0=f2*1.9,byN=ground+S*.09+Math.round(f2*.95)*1.2+bh0/2+4,mk0=Math.min(1,Math.max(0,(hatchT-.98)/.26)),mk=mk0*mk0*(3-2*mk0),byL=by+(Math.min(by,byN)-by)*mk;
+    ctx.font='bold '+f2+'px sans-serif';const lb=(cur.isNew?'NEW ':'')+sn,tw=ctx.measureText(lb).width,bw2=Math.min(W-24,tw+40),bh2=bh0,py=byL+(1-e)*40;
+    ctx.fillStyle='rgba(28,10,40,.96)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(W/2-bw2/2,py-bh2/2,bw2,bh2,bh2/2);else ctx.rect(W/2-bw2/2,py-bh2/2,bw2,bh2);ctx.fill();
+    ctx.strokeStyle=rgb(FL[cur.f.dom]?FL[cur.f.dom].c:FL[0].c,1);ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle=cur.isNew?'#ffe79a':'#fff';ctx.fillText(lb,W/2,py+1,bw2-24);
+    // レア度の★：札の上に1つずつ「ぽん」と出る（何がうまれたか、カードの前に一目で分かる）
+    const rn=Math.max(1,Math.min(5,SPECIES[si].r|0)),sf=Math.round(f2*.95),sy=py-bh2/2-sf*.62;ctx.font='bold '+sf+'px sans-serif';ctx.lineWidth=3;ctx.strokeStyle='rgba(40,10,50,.85)';
+    // 5つの枠（うすい☆）を先に並べ、レア度の数だけ★が光る（★1つだけ浮いて見えないように）
+    for(let i=0;i<5;i++){const sx=W/2+(i-2)*sf*1.05;ctx.save();ctx.translate(sx,sy);ctx.globalAlpha*=.55;ctx.strokeText('☆',0,0);ctx.fillStyle='rgba(255,231,154,.6)';ctx.fillText('☆',0,0);ctx.restore()}
+    for(let i=0;i<rn;i++){const st=hatchT-1.1-i*.12;if(st<=0)continue;const sk=Math.min(1,st/.15),sc=sk<1?sk*1.3:Math.max(1,1.3-(st-.15)*3);const sx=W/2+(i-2)*sf*1.05;
+     ctx.save();ctx.translate(sx,sy);ctx.scale(sc,sc);ctx.strokeText('★',0,0);ctx.fillStyle=rn>=4?'#ffd040':'#ffe79a';ctx.fillText('★',0,0);ctx.restore()}
+    // ★の右に小さく「レア度」
+    {const lf=Math.max(12,Math.round(sf*.55));ctx.font='bold '+lf+'px sans-serif';ctx.textAlign='left';const lx=W/2+2.6*sf*1.05;if(lx+lf*3<W-4){ctx.fillStyle='rgba(255,231,154,.75)';ctx.strokeText('レア度',lx,sy);ctx.fillText('レア度',lx,sy)}ctx.textAlign='center'}
+    // 札の下：全長（数え上がる）と性格を先に見せる（カードが出るまでの下の空きを埋める）
+    {const st=hatchT-1.08;if(st>0){const lf=Math.max(13,Math.round(fs*.85)),ly=Math.min(H-lf,py+bh2/2+lf*1.1),cl=Math.round((cur.len||0)*Math.min(1,st/.6));let pn='';try{pn=PERS[cur.pers][0]}catch(e){}
+     ctx.save();ctx.globalAlpha*=Math.min(1,st*4);ctx.font='bold '+lf+'px sans-serif';ctx.lineWidth=4;ctx.strokeStyle='rgba(40,10,50,.85)';ctx.fillStyle='#fff';
+     const t1='📏 全長 '+cl+'cm'+(pn?'　性格：'+pn:'');ctx.strokeText(t1,W/2,ly,W-24);ctx.fillText(t1,W/2,ly,W-24);
+     // その下に、はじめのひとこと（カードの前に「この子はこういう子」と分かる・下の空きを埋める）
+     if(st>.3&&cur.say){const l2=ly+lf*1.6;if(l2<H-lf*.7){const sl=String(cur.say),t2='💬「'+(sl.length>18?sl.slice(0,17)+'…':sl)+'」';ctx.globalAlpha*=Math.min(1,(st-.3)*4);ctx.fillStyle='#ffe79a';ctx.strokeText(t2,W/2,l2,W-24);ctx.fillText(t2,W/2,l2,W-24)}}
+     ctx.restore()}}}}
+   ctx.restore()}catch(e){ctx.restore()}}
+  if(mode==='hatch'&&hatchT>2.2){mode='card';showCard()}
+ }
+ else if(mode==='cave'){drawCave(dt)}
+ // パーティクル
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.l-=dt*1.3;if(p.l<=0){parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.star)p.vy+=300*dt;const s=(p.star?8:10)*Math.min(1,.25+p.l*1.5);ctx.globalAlpha=Math.min(1,p.l*1.6);/* 消えぎわは小さく（うすい粒が「よごれ」に見えない） */ctx.drawImage(SP[p.c]||SP[0],p.x-s,p.y-s,s*2,s*2);ctx.globalAlpha=1}
+ if(parts.length>300)parts.splice(0,parts.length-300);
+ if(conf.length>260)conf.splice(0,conf.length-260);
+ // 紙ふぶき
+ for(let i=conf.length-1;i>=0;i--){const c=conf[i];c.l-=dt;c.vy=Math.min(c.vy+60*dt,160);c.x+=(c.vx+Math.sin(T*3+i)*30)*dt;c.y+=c.vy*dt;c.r+=c.vr*dt;if(c.l<=0||c.y>H+20){conf.splice(i,1);continue}
+  ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.r);/* 消えぎわは、うすくするのではなく小さくする（うすい紙ふぶきは、暗い背景で茶色いごみに見えた） */{const q=Math.max(0,Math.min(1,c.l));ctx.scale(q,q)}ctx.fillStyle=rgb(FL[c.c].c,1);ctx.fillRect(-c.w/2,-c.w*.3,c.w,c.w*.6*Math.abs(Math.cos(c.r*1.7))+1);ctx.restore()}
+ ctx.globalAlpha=1;
+ // ふ化の光は恐竜のまわりだけ強く、画面のはしは少しだけ（画面全体が白くかすまないように）。写真モードは従来どおり全体
+ if(flash>0){if(flashAt){const fr=Math.max(W,H)*.7,fg=ctx.createRadialGradient(flashAt.x,flashAt.y,0,flashAt.x,flashAt.y,fr);/* 味の色の光に（白い光だと、紫の背景が灰色がかって見えた） */const fc=flashAt.c||'255,250,230';fg.addColorStop(0,'rgba('+fc+','+flash*.18+')');fg.addColorStop(.25,'rgba('+fc+','+flash*.18+')');fg.addColorStop(.7,'rgba('+fc+',0)');ctx.fillStyle=fg;ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*6);if(flash<=0)flashAt=null}
+  else{ctx.fillStyle='rgba(255,255,240,'+flash*.8+')';ctx.fillRect(0,0,W,H);flash=Math.max(0,flash-dt*3)}}
+ }catch(err){/* 描画エラーで止めない：途中で残った save／移動／半透明を元にもどす（次のフレームがずれたり薄くなったりしないように） */
+  try{for(let i=0;i<12;i++)ctx.restore();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.setLineDash([])}catch(e){}}
+ requestAnimationFrame(frame);
+}
+// 以前の記録からベスト記録をおぎなう
+try{const miss={};save.dinos.forEach(o=>{if(!save.best[o.sp])miss[o.sp]=1});save.dinos.forEach(o=>{if(miss[o.sp]){const L=lenOf(feats(deser(o.p)),0);save.best[o.sp]=Math.max(save.best[o.sp]||0,L)}})}catch(e){}
+show('title');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
