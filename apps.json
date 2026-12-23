@@ -247,5 +247,20 @@
   "verdict": null,
   "tweet_id": "2135314476694196571",
   "status": "posted"
+ },
+ {
+  "number": 15,
+  "title": "くしゃみ銀河おにぎり",
+  "description": "くしゃみが星から星へうつって大連鎖！米を吸って育ち、ボスもハクションさせろ。",
+  "category": "game",
+  "hours": 17,
+  "post_at": "2026-12-23T19:00:00+09:00",
+  "data_bytes": 467442,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]

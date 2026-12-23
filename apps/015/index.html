@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1440">
+<title>くしゃみ銀河おにぎり</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="g">
+  <canvas id="cv"></canvas>
+  <div id="btns">
+    <button id="bPause" aria-label="一時停止" hidden>Ⅱ</button>
+    <button id="bMute" aria-label="音">♪</button>
+  </div>
+
+  <section id="title" class="ov show">
+    <h1 aria-label="くしゃみ銀河おにぎり"><span>くしゃみ銀河</span><b>おにぎり</b></h1>
+    <div class="space"></div>
+    <p class="how">おさえて あつめ、<em class="gr">みどりで はなす</em><br><em>米を ためる</em>と ボス! くしゃみさせて 勝ち!</p>
+    <div class="row" id="go"><button id="bStart" class="big">はじめる</button><button id="bCont" hidden>つづきから</button></div>
+    <div class="row" id="modes"><button id="bMap" hidden>銀河ちず</button><button id="bEnd">はてなし銀河</button><button id="bOne">いっぱつ勝負</button><button id="bZukan">図鑑</button></div>
+    <p id="best" class="small"></p>
+  </section>
+
+  <section id="pick" class="ov dark">
+    <h2 id="pkT"></h2>
+    <div id="pkR"></div>
+    <p id="pkS"></p>
+    <p class="lead" id="pkM">おにぎりに 入れる具を 1つ えらぼう</p>
+    <div id="pkL"></div>
+  </section>
+
+  <section id="over" class="ov dark">
+    <h2 id="ovT"></h2>
+    <p id="ovN" class="nick"></p>
+    <div id="ovK"><canvas id="ovC" width="600" height="540"></canvas><button id="bZa" hidden>星座で<br>見る</button><button id="bSave">画像で<br>ほぞん</button></div>
+    <p id="ovW"></p>
+    <div id="ovG" hidden><i></i><b>米あつめ</b><b>ボス</b></div>
+    <p id="ovS"></p>
+    <div class="row" id="ovB"><button id="bRetry" class="big">もういちど</button><button id="bHome">タイトルへ</button></div>
+  </section>
+
+  <section id="save" class="ov dark">
+    <h2>きょうの 1まい</h2>
+    <img id="svI" alt="結果カード">
+    <p>スマホは 画像を 長おしで 保存。<br>PCは 下のボタンか 右クリック</p>
+    <a id="svA" download="kushami-onigiri.png">ダウンロード</a>
+    <button id="bSvX">もどる</button>
+  </section>
+
+  <section id="pause" class="ov dark">
+    <h2>はなやすめ中</h2>
+    <p class="how">おさえる：星と米を あつめる<br>おさえたまま 指を動かす：いどう<br><em class="gr">みどりで はなす</em>：くしゃみが 遠くへ とどく<br>がまんしすぎると ひっこむ</p>
+    <p class="pc">キーボード：矢印キーで いどう、スペースで おさえる</p>
+    <p id="psL"></p>
+    <button id="bResume" class="big">つづける</button>
+    <div class="row"><button id="bRedo">さいしょから</button><button id="bQuit">タイトルへ</button></div>
+  </section>
+
+  <section id="map" class="ov dark">
+    <h2>銀河ちず <small id="mpN"></small></h2>
+    <p>すきな銀河から 遊べる。★は 1つの銀河に 3つ</p>
+    <div id="mpL"></div>
+    <button id="bMpX">もどる</button>
+  </section>
+
+  <section id="zukan" class="ov dark">
+    <h2>くしゃみ図鑑 <small id="zkN"></small></h2>
+    <div class="row tabs"><button id="zkA">星とボス</button><button id="zkB">バッジ</button><button id="zkC">きせかえ</button><button id="zkE">具の相性</button></div>
+    <div id="zkL"></div>
+    <p id="zkD">タップすると くしゃみを聞けるよ</p>
+    <button id="bZkX">もどる</button>
+  </section>
+</div>
+<noscript>JavaScriptを オンにすると 遊べます。</noscript>
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/za.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

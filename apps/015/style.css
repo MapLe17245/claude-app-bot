@@ -1,0 +1,184 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:#0c0820;overscroll-behavior:none;color:#fff;
+  font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",sans-serif;font-weight:700}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  /* PCなど 横長の画面で、ゲームの左右に見える 星空 */
+  /* くりかえしの大きさを ばらばらにして、星が たて横に きれいに ならんで見えないようにする */
+  background-image:radial-gradient(circle at 37px 61px,rgba(255,255,255,.6) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 251px 223px,rgba(255,255,255,.35) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 98px 342px,rgba(255,214,235,.5) 0 1.3px,transparent 2px),
+    radial-gradient(circle at 173px 118px,rgba(190,220,255,.45) 0 1px,transparent 1.7px),
+    radial-gradient(circle at 322px 71px,rgba(255,227,150,.55) 0 1.5px,transparent 2.3px),
+    radial-gradient(circle at 67px 189px,rgba(255,255,255,.28) 0 .9px,transparent 1.5px),
+    radial-gradient(circle at 211px 402px,rgba(255,255,255,.4) 0 1.1px,transparent 1.8px),
+    linear-gradient(90deg,#0c0820,#2a1750 50%,#0c0820);
+  background-size:311px 373px,419px 293px,367px 541px,281px 449px,613px 467px,233px 317px,503px 599px,100% 100%}
+/* --u は「画面の横幅÷400」。JSが入れる */
+#g{--u:1px;position:fixed;left:50%;top:0;transform:translateX(-50%);width:100%;height:100%;overflow:hidden;
+  background:linear-gradient(#1b1440,#4a2a78);box-shadow:0 0 calc(var(--u)*40) rgba(150,90,220,.45)}
+#cv{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+button{font:inherit;font-weight:900;color:#3a2436;background:#fff;border:0;cursor:pointer;touch-action:manipulation;
+  border-radius:calc(var(--u)*18);padding:calc(var(--u)*11) calc(var(--u)*18);font-size:calc(var(--u)*16);
+  box-shadow:0 calc(var(--u)*4) 0 rgba(20,8,40,.45)}
+button:active{transform:translateY(calc(var(--u)*3));box-shadow:0 calc(var(--u)*1) 0 rgba(20,8,40,.45)}
+button.big{background:linear-gradient(#ffe36b,#ffab3d);font-size:calc(var(--u)*23);padding:calc(var(--u)*13) calc(var(--u)*44)}
+#btns{position:absolute;right:calc(var(--u)*8);top:calc(var(--u)*8 + env(safe-area-inset-top));display:flex;gap:calc(var(--u)*6);z-index:5}
+#btns button{width:calc(var(--u)*40);height:calc(var(--u)*40);padding:0;font-size:calc(var(--u)*17);border-radius:50%;
+  background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
+#btns button.off{opacity:.5;text-decoration:line-through}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  gap:calc(var(--u)*10);padding:calc(var(--u)*16);z-index:4;font-size:calc(var(--u)*15);line-height:1.6;overflow-y:auto}
+.ov.show{display:flex}
+.ov p,#pkL span{word-break:auto-phrase} /* 長い文が 折り返す時、ことばの とちゅうで 切らない（対応していない ブラウザでは ふつうに 折り返す） */
+.ov.dark{background:rgba(14,7,36,.8);animation:in .25s ease-out}
+@keyframes in{from{opacity:0}to{opacity:1}}
+#title{pointer-events:none;justify-content:flex-start;padding-top:calc(var(--u)*40);padding-bottom:calc(var(--u)*14 + env(safe-area-inset-bottom))}
+#title button{pointer-events:auto}
+h1{line-height:1.08;transform:rotate(-4deg);text-shadow:0 calc(var(--u)*4) 0 #4b1d5e,0 0 calc(var(--u)*20) rgba(255,150,200,.6)}
+h1 span{display:block;font-size:calc(var(--u)*46);color:#ffe36b;letter-spacing:.02em}
+h1 b{display:block;font-size:calc(var(--u)*62);font-weight:900}
+/* くしゃみが 題名の文字や 右上のボタンにも うつる（JSが 1文字ずつ i に分けて、achoo を付ける） */
+h1 i{display:inline-block;font-style:normal;transform-origin:50% 90%}
+.achoo{animation:achoo .62s ease-out backwards}
+@keyframes achoo{0%{transform:none}30%{transform:translateY(-3%) scale(1.05,1.12) rotate(-7deg)}45%{transform:translateY(9%) scale(1.2,.76) rotate(7deg)}
+  65%{transform:translateY(-9%) scale(.95,1.08) rotate(-2deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.achoo{animation:none}}
+h2{font-size:calc(var(--u)*29);line-height:1.25;color:#ffe36b;text-shadow:0 calc(var(--u)*3) 0 #4b1d5e}
+h2 small{font-size:.55em;color:#fff}
+/* デモのおにぎりが動く場所。JSがここの位置を測って、その中だけで動かす */
+.space{flex:1 1 0;min-height:calc(var(--u)*90)}
+.how{background:rgba(14,7,36,.62);border-radius:calc(var(--u)*16);padding:calc(var(--u)*9) calc(var(--u)*14);font-size:calc(var(--u)*14.5)}
+.how em{font-style:normal;color:#ffe36b}
+.how em.gr{color:#7dffb0}
+.row{display:flex;gap:calc(var(--u)*8)}
+.row button{font-size:calc(var(--u)*14.5);padding:calc(var(--u)*11) calc(var(--u)*11);white-space:nowrap}
+#go button.big{font-size:calc(var(--u)*23);padding:calc(var(--u)*13) calc(var(--u)*44)}
+#go button.big{animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:0 calc(var(--u)*4) 0 rgba(20,8,40,.45),0 0 calc(var(--u)*22) rgba(255,205,90,.75)}}
+@media (prefers-reduced-motion:reduce){#go button.big{animation:none}}
+#go.two button.big{padding:calc(var(--u)*13) calc(var(--u)*28)}
+#bCont{font-size:calc(var(--u)*16);line-height:1.3;padding:calc(var(--u)*8) calc(var(--u)*16)}
+#bCont span{display:block;font-size:calc(var(--u)*12)}
+#ovB{align-items:center}
+#ovB button.big{font-size:calc(var(--u)*18);padding:calc(var(--u)*14) calc(var(--u)*20)}
+.pc{display:none;font-size:calc(var(--u)*13);opacity:.85}
+@media (hover:hover) and (pointer:fine){.pc{display:block}}
+#pkS,#psL{white-space:pre-line}
+#ovS{font-size:calc(var(--u)*14.5);line-height:1.5}
+/* 負けた時の「どこまで 行けたか」。左半分が 米あつめ、右半分が ボス */
+#ovG{position:relative;flex:none;display:flex;width:calc(var(--u)*270);height:calc(var(--u)*24);border-radius:calc(var(--u)*12);overflow:hidden;
+  background:rgba(255,255,255,.18);font-size:calc(var(--u)*13);line-height:calc(var(--u)*24)}
+#ovG i{position:absolute;left:0;top:0;bottom:0;width:var(--q,0%);background:linear-gradient(90deg,#ffab3d 0,#ff5f78 calc(var(--u)*270));animation:fill .9s ease-out .2s backwards}
+#ovG b{position:relative;flex:1;text-shadow:0 0 calc(var(--u)*4) #3a1a4a,0 0 calc(var(--u)*2) #3a1a4a}
+#ovG b+b{border-left:calc(var(--u)*2) solid #fff}
+@keyframes fill{from{width:0}}
+#ovS em{font-style:normal;color:#ffe36b;font-size:1.05em}
+.small{font-size:calc(var(--u)*12.5);opacity:.9;min-height:1.6em;white-space:nowrap}
+.lead{color:#ffd0e4}
+#pkL{display:flex;flex-direction:column;gap:calc(var(--u)*11);width:min(100%,calc(var(--u)*330))}
+#pkL button{display:flex;align-items:center;gap:calc(var(--u)*13);text-align:left;padding:calc(var(--u)*12) calc(var(--u)*15);line-height:1.35}
+#pkL i{flex:none;width:calc(var(--u)*42);height:calc(var(--u)*42);border-radius:50%;border:calc(var(--u)*5) solid #f4eee2;
+  box-shadow:inset 0 calc(var(--u)*-5) 0 rgba(0,0,0,.18),0 0 0 calc(var(--u)*2) #cfc2b4}
+#pkL canvas{flex:none;width:calc(var(--u)*48);height:calc(var(--u)*48);margin:calc(var(--u)*-3) calc(var(--u)*-3) calc(var(--u)*-3) 0}
+#pkL span{font-size:calc(var(--u)*13);font-weight:700;display:block}
+#pkL b{font-size:calc(var(--u)*18)}
+#pkL button{animation:rise .32s ease-out backwards}
+#pkL button:nth-child(2){animation-delay:.07s}
+#pkL button:nth-child(3){animation-delay:.14s}
+@keyframes rise{from{opacity:0;transform:translateY(calc(var(--u)*26))}to{opacity:1;transform:none}}
+/* 銀河クリアの ★と 道のり */
+#pkR:empty{display:none}
+#pkR{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*12);flex:none}
+#pkR canvas{flex:none;width:calc(var(--u)*84);height:calc(var(--u)*84);animation:hop .45s ease-out infinite alternate}
+@keyframes hop{to{transform:translateY(calc(var(--u)*-6))}}
+@media (prefers-reduced-motion:reduce){#pkR canvas{animation:none}}
+.medal{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*7)}
+.stars{display:flex;gap:calc(var(--u)*8);line-height:1.1;font-size:calc(var(--u)*42)}
+.stars b{color:rgba(255,255,255,.2)}
+.stars b.on{color:#ffe36b;text-shadow:0 calc(var(--u)*3) 0 #a8590f,0 0 calc(var(--u)*16) rgba(255,220,90,.7);animation:stamp .38s ease-out backwards}
+@keyframes stamp{0%{opacity:0;transform:scale(2.8) rotate(-50deg)}65%{opacity:1;transform:scale(.82) rotate(6deg)}100%{transform:none}}
+.route{display:flex}
+.route i{position:relative;width:calc(var(--u)*27);height:calc(var(--u)*27);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-size:calc(var(--u)*13);line-height:1;color:#fff;text-shadow:0 0 calc(var(--u)*4) #2a1040;filter:grayscale(.7) brightness(.65)}
+.route i+i{margin-left:calc(var(--u)*24)}
+.route i+i::before{content:"";position:absolute;right:100%;top:45%;width:calc(var(--u)*24);height:calc(var(--u)*3);background:#fff;opacity:.6}
+.route i.done,.route i.next{filter:none}
+.route i.next{box-shadow:0 0 0 calc(var(--u)*3) #ffe36b;animation:pulse .6s ease-in-out infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 0 calc(var(--u)*6) rgba(255,227,107,.55)}}
+#ovK{position:relative;flex:none}
+#ovC{display:block;width:calc(var(--u)*248);height:auto}
+#ovK #bZa{bottom:calc(var(--u)*74);background:linear-gradient(#c3a4ff,#7a4bd8);color:#fff}
+#bSave,#bZa{position:absolute;left:calc(100% + var(--u)*5);bottom:calc(var(--u)*8);font-size:calc(var(--u)*13);line-height:1.35;white-space:nowrap;
+  padding:calc(var(--u)*9) calc(var(--u)*8)}
+/* 結果カードの 画像（長おしで保存できるように、ここだけ えらべるようにする） */
+#save{justify-content:safe center}
+#svI{display:block;flex:none;width:calc(var(--u)*290);height:auto;border-radius:calc(var(--u)*12);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#svA{color:#3a2436;background:linear-gradient(#ffe36b,#ffab3d);text-decoration:none;font-weight:900;font-size:calc(var(--u)*17);line-height:1.4;
+  border-radius:calc(var(--u)*18);padding:calc(var(--u)*11) calc(var(--u)*24);box-shadow:0 calc(var(--u)*4) 0 rgba(20,8,40,.45)}
+.nick{background:#fff;color:#3a2436;border-radius:calc(var(--u)*14);padding:calc(var(--u)*3) calc(var(--u)*14);rotate:-2deg} /* transform で かたむけると、くしゃみの動き（achoo）の あいだだけ まっすぐに なって、がくっと 見える */
+#over,#pick,#pause{justify-content:safe center;gap:calc(var(--u)*8)}
+/* 結果が長くても、やり直しボタンは いつも見える */
+#ovB{position:sticky;bottom:calc(var(--u)*4);z-index:2;flex:none}
+/* 背の低い画面（PCや 横長）では、つめて 1画面に おさめる */
+@media (min-aspect-ratio:56/100){
+  /* 題名を すこし小さくして、その分 お手本を 大きく見せる */
+  #title{padding-top:calc(var(--u)*24)}
+  h1 span{font-size:calc(var(--u)*40)}
+  h1 b{font-size:calc(var(--u)*54)}
+  #over,#pick{gap:calc(var(--u)*5);padding:calc(var(--u)*8) calc(var(--u)*16)}
+  #over h2,#pick h2{font-size:calc(var(--u)*24)}
+  #ovC{width:calc(var(--u)*200)}
+  #ovS{font-size:calc(var(--u)*13.5);line-height:1.4}
+  #pkS{line-height:1.4}
+  .stars{font-size:calc(var(--u)*32)}
+  #pkL{gap:calc(var(--u)*8)}
+  #pkL button{padding:calc(var(--u)*9) calc(var(--u)*14)}
+}
+/* PCや タブレットの横幅では、題名を 1行に して、あいた高さの分だけ お手本の 星と おにぎりを 大きく見せる（右上の 音ボタンに かからない 大きさ） */
+@media (min-aspect-ratio:65/100){
+  #title{padding-top:calc(var(--u)*34)}
+  h1{display:flex;align-items:baseline;justify-content:center;gap:calc(var(--u)*4);white-space:nowrap;position:relative;left:calc(var(--u)*-20)} /* left：右上の 音ボタンから はなす */
+  h1 span{font-size:calc(var(--u)*28)}
+  h1 b{font-size:calc(var(--u)*35)}
+}
+/* スマホを 横にした時は 文字が 小さくなるので、あいている 左がわで 知らせる（ゲームの上には 出さない） */
+@media (max-height:480px) and (min-aspect-ratio:16/10) and (pointer:coarse){
+  body::before{content:"スマホを たてに もつと 大きく あそべるよ";position:fixed;left:12px;top:50%;transform:translateY(-50%);
+    width:calc(50% - 33vh - 24px);font-size:14px;line-height:1.7;text-align:center;color:#cfc4f0;word-break:auto-phrase}
+}
+#pkL em{font-style:normal;color:#c2360f}
+.tabs button.on{background:#ffe36b}
+.tabs button{font-size:calc(var(--u)*13.5);padding:calc(var(--u)*11) calc(var(--u)*10)}
+.row.four button{padding:calc(var(--u)*11) calc(var(--u)*8.5);font-size:calc(var(--u)*14)}
+#bMap{background:linear-gradient(#c3a4ff,#7a4bd8);color:#fff}
+/* 銀河ちず */
+#map{justify-content:flex-start;padding-top:calc(var(--u)*50);gap:calc(var(--u)*8)}
+#mpL{flex:1 1 0;min-height:0;width:100%;overflow-y:auto;display:flex;flex-direction:column;gap:calc(var(--u)*8);padding:calc(var(--u)*2) calc(var(--u)*2) calc(var(--u)*6)}
+#mpL button{flex:none;display:flex;align-items:center;gap:calc(var(--u)*11);text-align:left;padding:calc(var(--u)*8) calc(var(--u)*12);line-height:1.35;
+  background:rgba(255,255,255,.15);color:#fff}
+#mpL button.lock{opacity:.6}
+#mpL i{flex:none;width:calc(var(--u)*42);height:calc(var(--u)*42);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-style:normal;font-size:calc(var(--u)*17);text-shadow:0 0 calc(var(--u)*5) #2a1040,0 0 calc(var(--u)*3) #2a1040}
+#mpL div{flex:1;min-width:0}
+#mpL b{display:block;font-size:calc(var(--u)*17)}
+#mpL span{display:block;font-size:calc(var(--u)*13);font-weight:700}
+#mpL em{flex:none;font-style:normal;color:#ffe36b;font-size:calc(var(--u)*18);letter-spacing:-.04em}
+#mpL p{opacity:.85;padding:calc(var(--u)*10)}
+/* 銀河速報 */
+#ovW{background:rgba(255,255,255,.95);color:#3a2436;border-radius:calc(var(--u)*8);padding:calc(var(--u)*3) calc(var(--u)*10) calc(var(--u)*3) calc(var(--u)*4);
+  font-size:calc(var(--u)*14);line-height:1.5}
+#ovW b{background:#e2354a;color:#fff;border-radius:calc(var(--u)*5);padding:calc(var(--u)*2) calc(var(--u)*7);margin-right:calc(var(--u)*8);font-size:calc(var(--u)*13)}
+#ovC{cursor:pointer}
+#zkL button.now{background:rgba(255,227,107,.35)}
+#zkL.bad{grid-template-columns:repeat(2,1fr)}
+#zkL.bad button{font-size:calc(var(--u)*13);padding:calc(var(--u)*10) calc(var(--u)*6);min-height:calc(var(--u)*52)}
+#zkL.bad button.got{background:linear-gradient(#ffe36b,#ffab3d);color:#3a2436}
+#zkL.bad button.no{opacity:.65}
+#zukan{justify-content:flex-start;padding-top:calc(var(--u)*56)}
+#zkL{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*7);width:100%;flex:1;overflow-y:auto;align-content:start;min-height:0}
+#zkL button{padding:calc(var(--u)*4);background:rgba(255,255,255,.13);color:#fff;font-size:calc(var(--u)*13);line-height:1.25;
+  border-radius:calc(var(--u)*12);box-shadow:none;overflow:hidden}
+#zkL button.sel{outline:calc(var(--u)*2) solid #ffe36b;outline-offset:calc(var(--u)*-2)}
+#zkL canvas{display:block;width:100%;height:auto}
+#zkD{min-height:4.9em;width:100%;background:rgba(255,255,255,.1);border-radius:calc(var(--u)*12);padding:calc(var(--u)*7) calc(var(--u)*12);font-size:calc(var(--u)*13.5)}
