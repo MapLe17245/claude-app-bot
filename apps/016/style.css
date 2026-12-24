@@ -1,0 +1,335 @@
+:root{--table:#0f3d3b;--ivory:#f6ecd9;--ink:#2a1a14;--red:#d23c26;--blue:#17408f;--yellow:#ffd24a;
+  --round:"Hiragino Maru Gothic ProN","Yu Gothic","Meiryo",sans-serif;--min:"Hiragino Mincho ProN","Yu Mincho","MS PMincho",serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--table);color:var(--ivory);font-family:var(--round);overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:var(--ink);border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+#cv{position:fixed;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
+#ui{position:fixed;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;justify-items:center;pointer-events:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#ui>*{width:100%;max-width:540px;min-width:0}
+#ui button{pointer-events:auto}
+
+header{display:flex;align-items:center;gap:8px;padding:8px 12px 6px}
+h1{font-family:var(--min);font-size:17px;font-weight:700;letter-spacing:.06em;flex:1;white-space:nowrap}
+.mini{background:rgba(246,236,217,.14);color:var(--ivory);border-radius:8px;min-height:36px;padding:0 11px;font-size:13px;font-weight:700;white-space:nowrap}
+#helpBtn{min-width:36px;background:var(--yellow);color:var(--ink);font-size:16px}
+.mini b{color:var(--yellow);font-variant-numeric:tabular-nums}
+
+/* 昔のテレビの天気予報 */
+/* isolation: 中の字の z-index を、帯の中だけにとどめる。ないと、結果画面で帯にかさねるお知らせの上に「空っぽ」の字が出て、二重に見える */
+#telop{background:var(--blue);padding:5px 14px 7px;min-height:64px;position:relative;isolation:isolate;overflow:hidden}
+/* 新しい天気が出たとき、帯の下のふちに細い線がのびる。字にはかからない */
+#telop::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:4px;background:var(--yellow);opacity:0;pointer-events:none;transform:scaleX(0);transform-origin:left}
+#telop.new::after{animation:wipe 1.5s ease-out}
+@keyframes wipe{0%{opacity:1;transform:scaleX(0)}40%,70%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}
+#telop .line1,#wnews{position:relative;z-index:1}
+.line1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#wname{font-family:var(--min);font-weight:700;font-size:24px;line-height:1.3;color:#fff;text-shadow:2px 2px 0 #0a1c44;white-space:nowrap}
+#nums{font-size:12px;font-variant-numeric:tabular-nums;color:#cfe0ff;white-space:nowrap}
+#wnews{font-size:13px;line-height:1.4;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+#stage{position:relative;min-height:0}
+/* 部品を読みこんでいる間も、からのままにしない。カップを1つ置いておく */
+.boot #stage::before{content:"";position:absolute;left:50%;top:50%;width:min(82vw,40vh,440px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#4a2616 0,#2a130a 66%,#f6ecd9 67%,#e4d5b8 71%,#efe3cb 72%);box-shadow:4px 8px 0 rgba(0,16,16,.35);animation:boot .9s ease-in-out infinite alternate}
+@keyframes boot{to{transform:translate(-50%,-50%) scale(1.02)}}
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--yellow);color:var(--ink);font-weight:700;font-size:14px;padding:7px 14px;border-radius:8px;width:max-content;max-width:calc(100% - 12px);text-align:center;line-height:1.4;text-wrap:balance;animation:pop .35s cubic-bezier(.2,1.5,.5,1)}
+@keyframes pop{from{transform:translateX(-50%) scale(.6);opacity:0}}
+/* 最初にふれるまでは、おねがいのかわりに遊びかただけを出す */
+#intro{display:none;flex:1;min-width:0;background:var(--yellow);color:var(--ink);border-radius:10px;padding:4px 6px 5px;text-align:center;font-size:14px;font-weight:700;line-height:1.35;white-space:nowrap}
+#intro b{display:block;font-size:20px;line-height:1.35}
+/* 2行めは、できることを順に見せる */
+#tease{display:inline-block}
+#tease.turn{animation:tease .35s ease-out}
+@keyframes tease{from{transform:translateY(7px);opacity:0}}
+.first #intro{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.first #wish,.first #drink{display:none}
+
+#panel{padding:6px 10px 10px}
+.row{display:flex;gap:8px;margin-bottom:10px;min-height:67px}
+#wish{flex:1;min-width:0;background:rgba(5,28,27,.72);border-radius:10px;padding:4px 11px 5px;display:flex;flex-direction:column;justify-content:center}
+#wish small{font-size:12px;color:#a9cbbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wish i{font-style:normal;color:#ff8f7c}
+#step{color:var(--yellow)}
+/* はじめの一杯の4つめ:「のみほす」をさそう */
+#drink.call{animation:call .7s ease-in-out infinite alternate}
+@keyframes call{from{box-shadow:0 3px 0 #7c1c10,0 0 0 0 rgba(255,210,74,0)}to{box-shadow:0 3px 0 #7c1c10,0 0 0 5px var(--yellow)}}
+/* 2行になるときは、ことばの切れ目で、なるべく同じ長さに分ける */
+#wishText{font-size:13px;font-weight:700;line-height:1.35;text-wrap:balance;word-break:auto-phrase;white-space:pre-line}
+.bump{animation:bump .55s cubic-bezier(.3,1.6,.5,1)}
+#hearts{display:inline-block}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+#wish.ok{background:#8c2a3a}
+/* 文を押すと、つぎに使う道具を持つ。右上の「見本」は、見た目より広く、指で押せる大きさ(64×44)にしてある */
+#wish{position:relative;pointer-events:auto;cursor:pointer}
+#wish:active{background:rgba(5,28,27,.9)}
+#wish.can small{padding-right:42px}
+#wishShow{position:absolute;right:-4px;top:-6px;width:64px;height:44px;background:transparent;border-radius:10px;padding:0}
+/* 下の影は、ほかのボタンと同じ「押せる」しるし。影の分だけ上へ寄せて、下の文にかからないようにしてある */
+#wishShow span{white-space:nowrap;position:absolute;right:10px;top:9px;background:var(--yellow);color:var(--ink);font-size:12px;font-weight:700;line-height:1;border-radius:6px;padding:4px 8px;box-shadow:0 2px 0 #a87a1c}
+#wishShow:active span{background:#fff0b8;transform:translateY(2px);box-shadow:none}
+#drink{background:var(--red);color:#fff;font-weight:700;font-size:15px;border-radius:10px;padding:0 10px;min-width:108px;min-height:46px;white-space:nowrap;box-shadow:0 3px 0 #7c1c10}
+#drink small{display:block;font-size:12px;font-weight:700;margin-top:1px}
+/* はじめの一杯の 1/4〜3/4。いちばん目立つ赤は、「のみほす」の番(4/4)まで取っておく。のんでいる間の .stop は、このあとに書いてあるので、そちらが勝つ */
+#drink{transition:background-color .4s}
+#drink.later{background:#8f3022;color:#ffeadd;box-shadow:0 3px 0 #4f180e}
+#drink.stop{background:var(--ivory);color:var(--ink);box-shadow:0 3px 0 #b9a98a}
+#drink:active{transform:translateY(3px);box-shadow:none}
+#drink:disabled{opacity:.45}
+/* 縦のすき間は、上の段の赤い枠(下へ5px)と、下の段の左上の字(上へ5px)がぶつからない広さ */
+#tray{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px 6px}
+.tool{background:var(--ivory);border-radius:10px;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;line-height:1.3;font-weight:700;padding:0;box-shadow:0 3px 0 #b9a98a;white-space:nowrap}
+/* おねがいに使う道具の札(「これ」か、使う順の数字)。右へはみ出させると、となりの道具の青い札にくっついて、どちらの札か分からなくなる。左右のあき(4px)をふやすと、同じボタンの左上の青い札にかかる */
+.tool{position:relative}
+.tool[data-want]::after{content:attr(data-want);position:absolute;right:-1px;top:-9px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:var(--red);color:#fff;font-size:12px;line-height:22px;text-align:center;box-shadow:0 0 0 2px var(--table);pointer-events:none;animation:want .4s cubic-bezier(.3,1.6,.5,1)}
+/* 左上の1文字は、その道具でおこる天気(雲・雪・雷など)。押す前に、何がおきるか分かるように。絵にかからないよう、ボタンの角からはみ出させ、絵は少し右へ寄せる(縦のすき間が11pxなので、上へは5pxまで) */
+.tool[data-sky]::before{content:attr(data-sky);position:absolute;left:-2px;top:-5px;width:17px;height:17px;border-radius:5px;background:var(--blue);color:#fff;font-size:12px;line-height:17px;text-align:center;pointer-events:none}
+/* 最初の案内(.first)がおわったら、札をうすい青にして、道具の名前より目立たせない。案内の間は、下の帯が「左上の青い札」の話をしているので、こい青のまま */
+#panel:not(.first) .tool[data-sky]::before{background:#bcd0f0;color:#0a1c44;transition:background .4s,color .4s,opacity .4s}
+.tool[data-sky] svg{margin-left:8px}
+.tool.sel[data-sky]::before{animation:want .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes want{from{transform:scale(0)}}
+/* 最初の案内で「青い札」の話をしている間、札を3回はずませる */
+#tray.tell .tool[data-sky]::before{animation:tell .55s ease-in-out 3}
+@keyframes tell{50%{transform:scale(1.25)}}
+/* 1つだけのときは、ボタンのふちも光らせて、つぎに押す所をはっきりさせる */
+.tool[data-want="これ"]{animation:wantring .7s ease-in-out infinite alternate}
+@keyframes wantring{from{box-shadow:0 3px 0 #b9a98a,0 0 0 0 rgba(255,210,74,0)}to{box-shadow:0 3px 0 #b9a98a,0 0 0 4px var(--yellow)}}
+.tool[data-want="済"]::after{background:#2f7d5b}
+/* のんでいる間は、道具・札・「見本」を休ませる */
+#tray{transition:opacity .2s}
+/* 「住人を まん中へ運ぼう」の手本が出ている間だけ、少しうすくする(main.js の trayRest)。押せるので、字が読める濃さは残す */
+#tray.rest{opacity:.6}
+.gulp #tray{opacity:.35}
+.gulp #tray .tool{pointer-events:none}
+.gulp .tool[data-want]::after,.gulp #wishShow{display:none}
+/* おねがいが1段すすんだとき */
+#wishText.step{animation:step .7s ease-out}
+@keyframes step{from{color:var(--yellow);transform:translateX(8px)}60%{color:var(--yellow);transform:none}}
+.tool.sel{background:var(--yellow);box-shadow:0 0 0 3px var(--red);transform:translateY(2px)}
+.tool.lock{background:rgba(246,236,217,.12);box-shadow:none;color:#a9cbbf}
+.tool.lock svg{display:none}
+.tool.lock::before{content:"?";font-size:20px;line-height:1.3}
+.tool.lock:not(.next){display:none}
+.tool.lock span:empty{display:none}
+/* つぎに開く道具だけ、条件を見せる */
+.tool.next{white-space:pre-line;color:var(--yellow);border:2px dashed rgba(255,210,74,.6);background:linear-gradient(rgba(255,210,74,.24),rgba(255,210,74,.24)) left/var(--p,0%) 100% no-repeat,rgba(246,236,217,.12);transition:background-size .6s ease-out}
+.tool.next::before{display:none}
+/* 最初の案内がおわったら、この帯は控えめな色にする。黄色は、いまのおねがいと、えらんだ道具だけに使い、どこを見るか迷わないように */
+#panel:not(.first) .tool.next{color:#d5e6dd;border:1px dashed rgba(169,203,191,.45);background-image:linear-gradient(rgba(169,203,191,.24),rgba(169,203,191,.24))}
+/* はじめの一杯で、新しい道具が開いたことを、この帯で知らせている間(main.js の tellTool) */
+#panel:not(.first) .tool.next.news{color:#fff6e0;border-style:solid;border-color:rgba(246,236,217,.6)}
+/* 1列まるごと使うときは、うすい帯にして、押せる道具より目立たないようにする */
+#tray .tool.next.wide{height:36px}
+.tool.fresh{animation:fresh .5s ease-in-out 6 alternate}
+@keyframes fresh{to{background:#ff9d7a}}
+/* はじめの一杯で、次に押す所を1つにしぼる(main.js の tray が calm を、wantUi が guide を付ける)。
+   calm: 最初の案内がおわってから、のみほすまで。左上の札を、ボタンになじむ色にする。字は読めるまま。「これ」の道具の札だけは青いまま残す
+   guide: 「これ」が付いている間、いま持っている道具の黄色を消して茶色い枠だけにし、新しい道具の点滅を休ませる。黄色く光るのは「これ」の道具だけになる */
+#tray.calm .tool[data-sky]:not([data-want])::before{background:#e2d5ba;color:#5a4632}
+/* 「住人を、まん中へ」(2/4)の間は、道具をえらばなくてよいので、左上の札をしまって、カップとおねがいの文だけに目が向くようにする(main.js の tray が plain を付ける)。「これ」の道具の札は残す。「天気を変えて」の 3/4 で戻る */
+#tray.plain .tool[data-sky]:not([data-want])::before{opacity:0}
+/* 同じ間は、次の道具の帯(「新しい天気 あと◯種」)もしまう。場所はあけたままなので、カップの大きさは変わらない。「◯◯が使える」と知らせている間(.news)は出す */
+#tray.plain .tool.next:not(.news){visibility:hidden}
+#tray.guide .tool.sel:not([data-want]){background:var(--ivory);box-shadow:0 0 0 2px #b98a4a}
+#tray.guide .tool.fresh:not([data-want]){animation:none}
+/* はじめの一杯では、次の道具の帯をもう一段ひかえめにする(まだ押す所ではないため)。「◯◯が使える」と知らせている間(.news)は、いままでどおり */
+#tray.calm .tool.next:not(.news){color:#c4d8ce;border-color:rgba(169,203,191,.22);background-color:rgba(246,236,217,.06);background-image:linear-gradient(rgba(169,203,191,.14),rgba(169,203,191,.14))}
+/* はじめの一杯の「見本」には、再生の三角を付けて、押せば動きが見られるボタンだと分かるようにする。2杯めからは、左の「あと◯でお皿」が切れるので付けない。「とめる」にも付けない */
+@media (min-width:360px) and (max-width:759px) and (orientation:portrait){
+  #wish.can:has(#step:not([hidden])) small{padding-right:58px}
+  #wish:has(#step:not([hidden])) #wishShow{width:80px}
+  /* 札の字をひとまわり大きく。高さは前と同じ20pxのままにして、下の文にかからないようにする */
+  #wish:has(#step:not([hidden])) #wishShow span{font-size:13px;padding:3.5px 9px}
+  #wish:has(#step:not([hidden])) #wishShow[aria-label^="この"] span::before{content:"";display:inline-block;border:solid transparent;border-width:4.5px 0 4.5px 7px;border-left-color:var(--red);margin-right:4px}
+}
+/* PCの広い画面の「見本」にも、同じ三角を付ける */
+@media (min-width:1000px) and (min-height:640px) and (orientation:landscape){
+  #wish.can:has(#step:not([hidden])) small{padding-right:80px}
+  #wish:has(#step:not([hidden])) #wishShow{width:88px}
+  #wish:has(#step:not([hidden])) #wishShow[aria-label^="この"] span::before{content:"";display:inline-block;border:solid transparent;border-width:5px 0 5px 8px;border-left-color:var(--red);margin-right:5px}
+}
+
+#result{background:var(--ivory);color:var(--ink);padding:10px 16px calc(12px);border-radius:16px 16px 0 0;pointer-events:auto;overflow:hidden}
+.stain{font-size:13px;line-height:1.4;text-align:center}
+.stain b{display:block;font-family:var(--min);font-size:25px;line-height:1.35;color:var(--red);white-space:nowrap}
+/* 主役は、シミの名前と明日の予報の2つだけ。こまかい話は「くわしく」の中 */
+#fc{background:var(--yellow);border-radius:10px;padding:9px 6px 11px;margin-top:8px;text-align:center}
+#fc p{font-size:12px;line-height:1.35}
+#fc p b{display:block;font-size:19px;line-height:1.4;margin-top:2px;text-wrap:balance;word-break:auto-phrase}
+#more dl{display:grid;grid-template-columns:.62fr 1.15fr 1.2fr;gap:6px;margin-top:8px;text-align:center}
+#more dl div{background:var(--yellow);border-radius:7px;padding:3px 3px 4px;min-width:0}
+#more dt{font-size:12px;line-height:1.35;color:#6b4d14}
+#more dd{font-size:13px;line-height:1.3;font-weight:700;text-wrap:balance;word-break:auto-phrase}
+#giantT{font-size:12.5px;font-weight:700;line-height:1.45;text-align:center;margin:1px 0 9px;color:var(--ink);text-wrap:balance;word-break:auto-phrase}
+.giant{font-size:12px;text-align:center;margin:9px 0 0;line-height:1.4}
+.giant b{font-family:var(--min);font-size:17px;margin-left:6px}
+#more h2{font-family:var(--min);font-size:16px;text-align:center;margin:6px 0 4px}
+#log{font-size:12px;line-height:1.5;color:#6b5442;margin-bottom:9px;text-align:center;text-wrap:balance}
+#log span{display:inline-block}
+#log span:first-child{font-weight:700;margin-right:4px}
+/* のみほした直後だけ、シミの名前 → 予報の順に出す(「くわしく」から戻ったときは、すぐ出す) */
+#result.fresh .stain b{animation:stamp .3s cubic-bezier(.3,1.5,.5,1) both}
+#result.fresh #fc{animation:rise .32s .1s cubic-bezier(.3,1.4,.5,1) both}
+/* 出てくる途中でも、欄がからっぽに見えないように、消さずに動かす */
+@keyframes stamp{from{transform:scale(1.35) rotate(-5deg);opacity:.35}}
+@keyframes rise{from{transform:translateY(16px) scale(.96);opacity:.35}}
+#reviews{padding-bottom:5px}
+#reviews p{font-size:14px;line-height:1.5;font-weight:700;background:#fffaf0;border-radius:8px;padding:5px 10px;margin-bottom:5px}
+#reviews b{color:#c8780a;letter-spacing:-.05em;margin-right:7px}
+#reviews small{display:block;font-weight:400;font-size:12px;color:#7d6654}
+#result.rev #fc,#result.rev #cups,#result.rev .stain span{display:none}
+/* 背の低い画面で「くわしく」が長いときは、欄の中だけ動かす。下のボタンは、いつも見える所に残す */
+@media (orientation:portrait){
+  #result.rev{max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);overflow-y:auto;padding-bottom:0}
+  #result.rev .last{position:sticky;bottom:0;background:var(--ivory);padding:4px 0 12px}
+}
+#cups{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:12px 0 9px}
+.cup{height:40px;border-radius:10px;background:#e8dabf;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;padding:0}
+.cup i{width:14px;height:14px;border-radius:50%;border:2px solid #fff;flex:none}
+.cup.sel{background:var(--yellow);box-shadow:0 0 0 2px var(--red)}
+.cup.lock{color:#7d6654;background:transparent;border:1px dashed #bfae92;cursor:default}
+.cup.lock i{display:none}
+/* いま届いた飲みもの */
+.cup.fresh{position:relative;animation:cupfresh .5s ease-in-out .6s 8 alternate}
+.cup.fresh::after{content:"新";position:absolute;right:-3px;top:-7px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;line-height:22px;text-align:center;box-shadow:0 0 0 2px var(--ivory);pointer-events:none}
+@keyframes cupfresh{from{transform:rotate(-3deg)}to{transform:rotate(3deg);background:#ffb58f}}
+.last{display:flex;gap:8px}
+#cardBtn{flex:1;background:var(--blue);color:#fff;font-weight:700;font-size:14px;border-radius:10px;box-shadow:0 3px 0 #0a1c44;white-space:nowrap;padding:0 4px}
+#moreBtn{flex:.75;background:#e8dabf;font-weight:700;font-size:14px;border-radius:10px;box-shadow:0 3px 0 #bfae92;white-space:nowrap;padding:0 4px}
+#moreBtn small,#cardBtn small{display:block;font-size:11px;font-weight:700;line-height:1.2;color:#6b4d14}
+#cardBtn small{color:#ffe3b3}
+#card{position:fixed;inset:0;background:#092a29;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+#card p{font-size:13px;font-weight:700}
+#cardTabs{width:100%;max-width:360px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#cardTabs button{height:40px;border-radius:10px;font-size:14px;font-weight:700;background:rgba(246,236,217,.14);color:var(--ivory)}
+#cardTabs button.sel{background:var(--yellow);color:var(--ink)}
+#cardImg{min-height:0;max-width:100%;max-height:calc(100% - 152px);border-radius:10px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;animation:card .45s cubic-bezier(.2,1.4,.5,1)}
+/* 「今日の歌」の、いま鳴っている音符 */
+#cardDot{position:fixed;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:rgba(255,190,40,.5);border:2px solid var(--red);pointer-events:none}
+@keyframes card{from{transform:translateY(40px) rotate(-4deg) scale(.85);opacity:0}}
+#card .last{width:100%;max-width:360px}
+#cardSave,#cardClose{flex:1;height:46px;border-radius:10px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+#cardSave{background:var(--red);color:#fff}#cardClose{background:var(--ivory)}
+#again{flex:1.6;background:var(--red);color:#fff;font-weight:700;font-size:16px;height:46px;border-radius:10px;box-shadow:0 3px 0 #7c1c10;line-height:1.2;white-space:nowrap}
+/* つぎに手に入るもの */
+#again small{display:block;font-size:12px;color:#ffe3b3}
+@media (max-width:350px){#again small{font-size:10.5px}#moreBtn small,#cardBtn small{font-size:10px}}
+
+.sheet{position:fixed;inset:0;background:var(--table);display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 0 0}
+.bookHead{width:100%;max-width:720px;display:flex;align-items:center;gap:12px;padding:12px 14px}
+.bookHead h2{font-family:var(--min);font-size:21px}
+#bookNum{flex:1;font-size:13px;color:#a9cbbf}
+.close{background:var(--ivory);font-weight:700;font-size:14px;border-radius:8px;padding:0 16px;height:40px;margin-left:auto}
+#tabs{width:100%;max-width:720px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 12px 10px}
+#tabs button{height:42px;border-radius:10px;font-size:14px;font-weight:700;background:rgba(246,236,217,.14);color:var(--ivory)}
+#tabs button.sel{background:var(--yellow);color:var(--ink)}
+#helpBody{width:100%;max-width:560px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 40px;font-size:14px;line-height:1.6}
+#helpBody ol{list-style:none;counter-reset:n;font-weight:700;font-size:15px}
+#helpBody ol li{counter-increment:n;display:flex;gap:10px;align-items:baseline;padding:5px 0}
+#helpBody ol li::before{content:counter(n);color:var(--yellow);font-family:var(--min);font-size:21px;line-height:1}
+#helpShow,#helpDemo{width:100%;height:48px;margin-top:10px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:15px;box-shadow:0 3px 0 #7c1c10}
+#helpDemo{background:var(--ivory);color:var(--ink);box-shadow:0 3px 0 #b9a98a}
+/* 見どころを1つだけ見るボタン */
+#helpActs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+#helpActs button{height:46px;border-radius:10px;background:rgba(246,236,217,.14);color:var(--ivory);font-weight:700;font-size:14px;white-space:nowrap}
+#helpActs small{margin-left:7px;font-size:12px;color:var(--yellow)}
+#helpBody h3{font-family:var(--min);font-size:17px;margin:20px 0 6px}
+#helpTools div{display:grid;grid-template-columns:40px 5.4em minmax(0,1fr);gap:8px;align-items:center;padding:4px 0;font-size:13px;line-height:1.4}
+#helpTools i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9px;background:var(--ivory);color:var(--ink);font-style:normal;font-weight:700;font-size:18px}
+#helpTools .no i{background:rgba(246,236,217,.12);color:#a9cbbf}
+#helpTools .no{color:#a9cbbf}
+.note{font-size:12.5px;color:#a9cbbf;margin-top:9px;text-align:center}
+#helpDemo[hidden]+.note{display:none}
+#helpBody details{border-top:1px solid rgba(246,236,217,.2)}
+#helpBody details:last-child{border-bottom:1px solid rgba(246,236,217,.2)}
+#helpBody summary{min-height:46px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:15px;cursor:pointer;list-style:none}
+#helpBody summary::-webkit-details-marker{display:none}
+#helpBody summary::after{content:"ひらく";font-size:12px;color:var(--yellow)}
+#helpBody details[open] summary::after{content:"とじる"}
+#helpBody summary:focus-visible{outline:3px solid var(--yellow);outline-offset:-3px}
+#helpBody details dl{padding-bottom:12px}
+#helpBody details dl div{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:10px;padding:4px 0;font-size:13.5px;line-height:1.45}
+#helpBody details dt{color:var(--yellow);font-weight:700}
+#grid{width:100%;max-width:720px;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:14px 8px;align-content:start;padding:6px 12px 40px}
+.card{text-align:center;font-size:12.5px;font-weight:700;line-height:1.4;min-width:0}
+.card canvas{width:78px;height:78px;display:block;margin:0 auto 4px}
+button.card{background:transparent;color:var(--ivory);border-radius:12px;padding:8px 0 7px}
+button.card.sel{background:var(--yellow);color:var(--ink)}
+button.card.sel small{color:var(--ink)}
+button.card:disabled{cursor:default}
+.card em{display:inline-block;font-style:normal;font-size:11px;background:var(--yellow);color:var(--ink);border-radius:6px;padding:1px 9px;margin-top:4px}
+#grid h3{grid-column:1/-1;font-family:var(--min);font-size:16px;margin-top:4px}
+.card small{display:block;font-weight:400;font-size:11px;color:#a9cbbf}
+
+/* PCや横長のタブレット:左にカップ、右に道具 */
+@media (min-width:760px) and (min-height:521px) and (orientation:landscape){
+  #ui{grid-template-columns:minmax(0,1fr) minmax(0,min(460px,46%));grid-template-rows:minmax(0,1fr) auto auto auto minmax(0,1fr);column-gap:14px;max-width:1240px;margin:0 auto;padding:0 20px}
+  #stage{grid-column:1;grid-row:1/6;max-width:none}
+  header{grid-column:2;grid-row:2;padding:8px 2px}
+  #telop{grid-column:2;grid-row:3;border-radius:10px}
+  #panel,#result{grid-column:2;grid-row:4}
+  #panel{padding:12px 0}
+  #result{border-radius:16px;margin-top:10px;max-height:calc(100vh - 140px);overflow-y:auto}
+}
+/* PCの広い画面では、右側の字とボタンを大きくする */
+@media (min-width:1000px) and (min-height:640px) and (orientation:landscape){
+  h1{font-size:19px}.mini{font-size:15px;min-height:40px}
+  #telop{padding:7px 16px 10px}#wname{font-size:28px}#wnews{font-size:15.5px}#nums{font-size:14px}
+  .row{min-height:86px}#wish small{font-size:15px}#wishText{font-size:17px}#wish.can small{padding-right:52px}#wishShow span{font-size:14px}
+  #intro{font-size:17px;padding:7px 8px 8px}#intro b{font-size:22px}
+  #drink{font-size:18px;min-width:128px}#drink small{font-size:13.5px}
+  .tool{height:70px;font-size:15px}.tool svg{width:34px;height:34px}.tool[data-sky]::before{width:20px;height:20px;font-size:14px;line-height:20px}#tray .tool.next.wide{height:40px}
+  #toast{font-size:17px;padding:9px 18px}
+  .stain{font-size:15px}.stain b{font-size:30px}#fc p{font-size:14px}#fc p b{font-size:22px}
+  .cup{height:44px;font-size:14px}#cardBtn,#moreBtn{font-size:16px}#moreBtn small,#cardBtn small,#again small{font-size:13px}#again{font-size:18px;height:54px}
+  .giant,#more dt,#log,#reviews small{font-size:14px}.giant b{font-size:19px}#giantT,#more dd,#reviews p{font-size:15.5px}
+}
+/* はば1240px以上のPC:右の欄を広げ、字とボタンをもう一段大きくして、カップとつりあわせる。欄は少し上に寄せ、右上のすき間をへらす(下にはナプキンとクッキー)。スマホには、かからない */
+@media (min-width:1240px) and (min-height:700px) and (orientation:landscape){
+  #ui{max-width:1440px;grid-template-columns:minmax(0,1fr) minmax(0,max(460px,min(540px,40%)));grid-template-rows:minmax(0,.5fr) auto auto auto minmax(0,1fr)}
+  h1{font-size:23px}.mini{font-size:17px;min-height:46px;padding:0 13px}#helpBtn{min-width:46px;font-size:20px}
+  #telop{padding:10px 18px 13px}#wname{font-size:34px}#wnews{font-size:16.5px}#nums{font-size:16px}
+  .row{min-height:112px}#wish{padding:6px 14px 8px}#wish small{font-size:17px}#wishText{font-size:19px}#wish.can small{padding-right:64px}#wishShow{width:76px}#wishShow span{font-size:16px}
+  #intro{font-size:19px;padding:9px 8px 10px}#intro b{font-size:27px}
+  #drink{font-size:21px;min-width:144px}#drink small{font-size:15px}
+  .tool{height:92px;font-size:17px;gap:4px}.tool svg{width:44px;height:44px}.tool[data-sky]::before{width:23px;height:23px;font-size:16px;line-height:23px}#tray .tool.next.wide{height:48px}.tool[data-want]::after{font-size:15px;height:26px;line-height:26px;min-width:26px;border-radius:13px}
+  #toast{font-size:19px}
+  #result{max-height:calc(100vh - 180px)}.stain{font-size:17px}.stain b{font-size:33px}#fc p{font-size:16px}#fc p b{font-size:25px}
+  .cup{height:50px;font-size:15.5px}#cardBtn,#moreBtn{font-size:17.5px}#moreBtn small,#cardBtn small,#again small{font-size:14px}#again{font-size:21px;height:62px}
+  .giant,#more dt,#log,#reviews small{font-size:15px}.giant b{font-size:22px}#giantT,#more dd,#reviews p{font-size:17px}
+}
+@media (max-width:389px){h1{font-size:16px;letter-spacing:.02em}}
+@media (max-width:350px){#toPlate{display:none}}
+@media (max-width:374px){header{gap:5px;padding:8px 9px 6px}h1{font-size:14.5px;letter-spacing:0;min-width:0;overflow:hidden}.mini{padding:0 8px;font-size:12px}#drink{padding:0 7px;min-width:100px}#wish{padding:4px 8px 5px}}
+/* 道具の名前は13px。4文字(シナモン)が入らない、はばのせまい画面では12px(下の、背の低い横長の画面も同じ) */
+@media (min-width:760px) and (max-width:839px) and (orientation:landscape){.tool{font-size:12px}}
+@media (max-width:374px){.tool{font-size:12px}#toast{font-size:12.5px;padding:7px 9px}#fc p b{font-size:18px}}
+@media (max-width:350px){#nums{font-size:11px}#wname{font-size:21px}.tool{height:52px;font-size:10.5px}.tool svg{width:25px;height:25px}.tool[data-sky]::before{width:14px;height:14px;font-size:11px;line-height:14px}.tool[data-want]::after{font-size:11px;padding:0 4px}#intro{font-size:12px}#intro b{font-size:16px}.stain b{font-size:21px}#fc p b{font-size:16px}#more dd{font-size:12px}.cup{font-size:11px;gap:3px}}
+@media (max-height:700px) and (orientation:portrait){#more h2{display:none}#reviews{padding-top:6px}#log{margin-bottom:6px}.giant{margin:6px 0 0}#giantT{margin-bottom:4px}#cups{margin-top:9px}#fc{padding:6px 6px 8px;margin-top:4px}.stain b{font-size:21px}}
+@media (max-height:600px) and (orientation:portrait){#giantT{display:none}.cup{height:34px}#again{height:40px}.tool{height:50px}.tool svg{width:25px;height:25px}}
+/* 縦の画面では、お知らせを上のはしへ寄せて、うすくする(1行で高さ約26px)。「ふちの丸をタップ」と言いながら、いちばん上の丸(ド)をかくさないように */
+@media (max-width:759px) and (orientation:portrait){#toast{top:2px;padding:3px 14px}}
+/* 背の低いスマホ(アドレスバーが出ているときも)は、カップが上のはしまで来る。お知らせをうすくして上に寄せ、上がわの住人にかからないようにする */
+@media (max-height:700px) and (orientation:portrait){#toast{top:2px;padding:4px 12px;font-size:13px}}
+/* つづけて押しても、画面が拡大されないように */
+#wish,#result,.sheet,#card{touch-action:manipulation}
+/* 遊んでいる間の欄は動かす所がないので、指をすべらせてもスクロールを始めない(始まると、直後にカップをさわったときの操作がブラウザに取られる)。結果・図鑑・遊びかたは、中を動かすので付けない */
+#panel,#panel button,#wish,header,header button{touch-action:none}
+/* 結果のお知らせは、底のシミにかからないよう上の青い帯に出す。帯と同じ青の地に黄色い字で、上の行(空っぽ)と入れかわったように見せる。黄色い帯をかぶせると、下の行の「シミをつついてみて」が切れて見える */
+@media (max-width:759px) and (orientation:portrait){#ui.done #toast{top:-64px;left:0;transform:none;width:100%;max-width:none;height:35px;padding:2px 14px 0;border-radius:0;display:flex;align-items:center;justify-content:flex-start;text-align:left;background:var(--blue);color:var(--yellow);font-size:15px;line-height:1.15;animation:flash .3s ease-out}}
+@media (max-width:350px) and (orientation:portrait){#ui.done #toast{height:32px;font-size:13px}}
+@keyframes flash{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+/* 背の低い画面の結果では、青い帯を1行にして、カップの底を大きく見せる */
+@media (max-height:600px) and (max-width:759px) and (orientation:portrait){#ui.done #telop{min-height:40px;padding:3px 14px}#ui.done #wnews{display:none}#ui.done #toast{top:-40px;height:40px}}
+@media (max-height:520px) and (orientation:landscape){
+  #ui{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+  #stage{grid-column:1;grid-row:1/4}
+  header{grid-column:2;grid-row:1}#telop{grid-column:2;grid-row:2}
+  #panel,#result{grid-column:2;grid-row:3;align-self:end}
+  #result{max-height:100%;overflow-y:auto}
+  .tool{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){.boot #stage::before,#telop.new::after,#drink.call,.tool.fresh,.cup.fresh,.tool[data-want]::after,.tool.sel[data-sky]::before,#tray.tell .tool[data-sky]::before,.tool[data-want="これ"],#wishText.step,#tease.turn,#toast,#ui.done #toast,#cardImg,.bump,#result.fresh .stain b,#result.fresh #fc{animation:none}}

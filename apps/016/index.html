@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja" class="boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3b">
+<title>カップの中の天気</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css" onload="window.dispatchEvent(new Event('resize'))" onerror="var l=this;l.n=(l.n||0)+1;if(l.n<8)setTimeout(function(){l.href='style.css?'+l.n},150*l.n)">
+</head>
+<body>
+<canvas id="cv" aria-label="コーヒーカップ。なぞると天気が変わります"></canvas>
+<div id="ui">
+  <header>
+    <h1>カップの中の天気</h1>
+    <button id="bookBtn" class="mini" type="button">図鑑 <b id="count">0</b></button>
+    <button id="muteBtn" class="mini" type="button" aria-pressed="false">音 あり</button>
+    <button id="helpBtn" class="mini" type="button" aria-label="遊びかた">?</button>
+  </header>
+  <section id="telop" aria-live="polite">
+    <div class="line1"><span id="wname">ブラック晴れ</span><span id="nums"></span></div>
+    <p id="wnews">まもなく開店します。</p>
+  </section>
+  <div id="stage">
+    <div id="toast" hidden></div>
+  </div>
+  <section id="panel" class="first">
+    <div class="row">
+      <div id="intro"><b>カップをなぞって、絵をかこう</b><span id="tease">かいた絵は、雲になって歌う</span></div>
+      <div id="wish"><small><b id="step" hidden></b><span id="wishHead"><span id="grade">村</span>のおねがい</span> <i id="hearts"></i> <i id="toPlate"></i></small><span id="wishText"></span><button id="wishShow" type="button" aria-label="このおねがいの見本を見る" hidden><span>見本</span></button></div>
+      <button id="drink" type="button"><span id="drinkT">のみほす</span><small id="drinkS">底で明日を見る</small></button>
+    </div>
+    <div id="tray" role="group" aria-label="道具"></div>
+  </section>
+  <section id="result" hidden>
+    <p class="stain"><span>底のシミが、こう見える</span><b id="stainName"></b></p>
+    <div id="fc">
+      <p><span id="fWhy">きみの明日は</span><b id="fSky"></b></p>
+    </div>
+    <div id="more" hidden>
+      <dl>
+        <div><dt>やる気</dt><dd id="fYaru"></dd></div>
+        <div><dt>警報</dt><dd id="fWarn"></dd></div>
+        <div><dt>お守り</dt><dd id="fLucky"></dd></div>
+      </dl>
+      <p class="giant">この空をつくったのは<b id="giant"></b></p>
+      <p id="giantT"></p>
+      <h2>住人の口コミ</h2>
+      <div id="reviews"></div>
+      <p id="log"></p>
+    </div>
+    <div id="cups" role="group" aria-label="つぎの飲みもの"></div>
+    <div class="last"><button id="cardBtn" type="button">画像にする</button><button id="moreBtn" type="button" aria-expanded="false">くわしく</button><button id="again" type="button">もう一杯<small id="goal"></small></button></div>
+  </section>
+</div>
+<div id="card" hidden role="dialog" aria-label="今日の一杯の画像">
+  <div id="cardTabs" role="group" aria-label="画像の種類"><button type="button" data-c="sky">今日の空</button><button type="button" data-c="ten">巨人の個展</button></div>
+  <p id="cardHint">画像を長押しすると保存できます</p>
+  <img id="cardImg" alt="今日の一杯と明日の予報">
+  <i id="cardDot" hidden></i>
+  <div class="last"><a id="cardSave" download="cup-weather.jpg">保存する</a><button id="cardClose" type="button">とじる</button></div>
+</div>
+<div id="help" class="sheet" hidden role="dialog" aria-label="遊びかた">
+  <div class="bookHead"><h2>遊びかた</h2><button id="helpClose" class="close" type="button">とじる</button></div>
+  <div id="helpBody">
+    <ol>
+      <li>下の道具をえらんで、カップをなぞる</li>
+      <li>ミルクで絵をかくと、雲になって歌う</li>
+      <li>「のみほす」と、底のシミと明日の予報が見える</li>
+    </ol>
+    <button id="helpShow" type="button">見どころショーを見る(約1分)</button>
+    <div id="helpActs" role="group" aria-label="見どころを1つだけ見る"></div>
+    <button id="helpDemo" type="button">絵のかきかたを見る</button>
+    <p class="note">ショーと見本は、別のカップで見せます。おわると元に戻り、図鑑にはのりません</p>
+    <h3>道具</h3>
+    <div id="helpTools"></div>
+    <p class="note">ボタンの左上の1文字は、おこる天気です(「寒」は寒くなる、「陽」は太陽がのぼる)。<br>パソコンでは、数字キーでもえらべます。<br>音が出ないときは、スマホのマナーモードも確かめてください</p>
+    <h3>ほかにも</h3>
+    <details open><summary>雲と遊ぶ</summary><dl>
+      <div><dt>形をねらう</dt><dd>かいている間、何の形かが上に出る。はじめの点が光ったら、はなすと とじた形に</dd></div>
+      <div><dt>つまむ、さわる</dt><dd>「まぜる」か「ミルク」で、顔のあたりを</dd></div>
+      <div><dt>タップする</dt><dd>かたちごとの とくぎを出す</dd></div>
+      <div><dt>3匹つづけてタップ</dt><dd>合唱がはじまる</dd></div>
+      <div><dt>雲を雲にぶつける</dt><dd>すもうになる。カップを連打</dd></div>
+      <div><dt>角砂糖をあげる</dt><dd>大きくなって、ふえる(6匹まで)</dd></div>
+      <div><dt>お題が出たら</dt><dd>似せて かく。線が近いほど、似てる度が上がる。似てなかったら、もう一度だけ ためせる(2杯めから)</dd></div>
+      <div><dt>お湯をかける</dt><dd>ふくらんで、雨になる</dd></div>
+      <div><dt>色のものをかける</dt><dd>その色にそまる</dd></div>
+    </dl></details>
+    <details><summary>町と空で遊ぶ</summary><dl>
+      <div><dt>住人をつまむ</dt><dd>指で押したまま、カップのまん中へ運ぶ。雲にも乗る。手をふっている人は、タップすると返事をする</dd></div>
+      <div><dt>おねがいをタップ</dt><dd>つぎに使う道具に持ちかえる</dd></div>
+      <div><dt>家にさわる</dt><dd>ゆれて鳴り、窓からだれかが手をふる。木は葉を落とし、時計台は針が回る。町をぐるっとなぞると、木琴に。雲が歌うと、音の高さの家が光る</dd></div>
+      <div><dt>空のお客</dt><dd>横切ったら、タップ</dd></div>
+      <div><dt>お皿をたたく</dt><dd>鳴って、町がおどろく。スプーンも持てる</dd></div>
+      <div><dt>手をとめて待つ</dt><dd>巨人の顔がうつる。鼻をつつくと…</dd></div>
+      <div><dt>夜にココアで線</dt><dd>星座になる</dd></div>
+      <div><dt>天気を強くする</dt><dd>カップの外まで あふれる。雪も、夜も、嵐も</dd></div>
+    </dl></details>
+    <details><summary>あつめる</summary><dl>
+      <div><dt>図鑑の「ねらう」</dt><dd>出し方が下のらんに出て、使う道具に札がつく</dd></div>
+      <div><dt>ハート</dt><dd>おねがいをかなえると増え、お皿が届く。つぎにすることは、下のらんに出る</dd></div>
+      <div><dt>飲んだ数</dt><dd>スプーンと飲みものが増える。飲むときは、カップをたたくと早い</dd></div>
+      <div><dt>底のシミ</dt><dd>シミも明日の予報も、飲んだ空で変わる。つつくと、しゃべる。べつの日にまた来ると、予報が当たったか聞かれる</dd></div>
+      <div><dt>底の住人をなぞる</dt><dd>順に歌う。ひと筆で全員なぞると、大合唱</dd></div>
+      <div><dt>巨人の個展</dt><dd>のみほしたあと、「個展を見る」で、かいた絵が並ぶ</dd></div>
+    </dl></details>
+  </div>
+</div>
+<div id="book" class="sheet" hidden role="dialog" aria-label="図鑑">
+  <div class="bookHead"><h2>図鑑</h2><span id="bookNum"></span><button id="bookClose" class="close" type="button">とじる</button></div>
+  <div id="tabs" role="group" aria-label="図鑑の種類"><button type="button" data-t="sky">天気</button><button type="button" data-t="cloud">雲の子</button><button type="button" data-t="stain">底のシミ</button><button type="button" data-t="plate">食器</button></div>
+  <div id="grid"></div>
+</div>
+<noscript>JavaScriptを有効にすると遊べます。</noscript>
+<script>
+/* 部品を1本ずつ、順番どおりに読みこむ。とちゅうで断られたら、少し待って取りなおす。
+   まとめて取りにいくと、混んだサーバーで何本か欠けたまま main.js が動いて、止まってしまうため */
+(function () {
+  var FILES = ['data', 'fluid', 'audio', 'town', 'kumo', 'sumo', 'kyaku', 'sora', 'kao', 'afure', 'main'], i = 0, miss = 0, root = document.documentElement;
+  function giveUp() {
+    document.getElementById('wname').textContent = 'ただいま 準備中';
+    document.getElementById('wnews').textContent = '読みこめませんでした。画面をタップすると、もう一度ためします';
+    window.addEventListener('pointerdown', function () { miss = 0; document.getElementById('wnews').textContent = 'もう一度 いれています…'; next(); }, { once: true });
+  }
+  function next() {
+    if (i >= FILES.length) {
+      if (window.CW && window.CW.open) { root.classList.remove('boot'); return; }
+      // 部品はそろったのに、開店できなかった。無反応のままにせず、カップの絵と案内を残す
+      document.getElementById('wname').textContent = 'ただいま 準備中';
+      document.getElementById('wnews').textContent = '画面をタップすると、はじめから いれなおします';
+      window.addEventListener('pointerdown', function () { location.reload(); }, { once: true }); return;
+    }
+    var s = document.createElement('script'); s.src = FILES[i] + '.js';
+    s.onload = function () { i++; miss = 0; next(); };
+    s.onerror = function () { s.remove(); if (++miss > 7) giveUp(); else setTimeout(next, 120 * miss); };
+    document.body.appendChild(s);
+  }
+  next();
+})();
+</script>
+</body>
+</html>
