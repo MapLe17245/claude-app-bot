@@ -283,5 +283,20 @@
   "verdict": null,
   "tweet_id": "2136039225938305188",
   "status": "posted"
+ },
+ {
+  "number": 17,
+  "title": "水たまりの中でバイト中",
+  "description": "水たまりに映る係になって、上の人とさかさまに同じポーズ！見てないスキにコーヒーでサボれ。",
+  "category": "game",
+  "hours": 12,
+  "post_at": "2026-12-25T19:00:00+09:00",
+  "data_bytes": 300737,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]

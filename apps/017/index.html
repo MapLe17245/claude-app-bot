@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d3a4f">
+<meta name="description" content="水たまりに映る係になって、上の人とさかさまに同じポーズ！見てないスキにコーヒーでサボれ。">
+<title>水たまりの中でバイト中</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="side" aria-hidden="true" hidden></canvas>
+<div id="app">
+  <!-- ゲームの絵が出るまでの一瞬に見せる影絵（最初の1枚を描いたら消す） -->
+  <svg id="boot" viewBox="-100 -260 200 520" aria-hidden="true">
+    <defs>
+      <g id="bootMan" fill="none" stroke="#2b2440" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-11-88L-22-48L-16-8M11-88L22-48L16-8" stroke-width="20"/>
+        <path d="M-26-150Q0-160 26-150L20-84H-20Z" fill="#2b2440" stroke-width="3"/>
+        <path d="M-22-143L-58-108L-38-72M22-143L58-108L38-72" stroke-width="17"/>
+        <circle cy="-187" r="32" fill="#2b2440" stroke="none"/>
+        <circle cx="-38" cy="-72" r="11.5" fill="#ff8a3c" stroke-width="3"/>
+        <circle cx="38" cy="-72" r="11.5" fill="#35b8f5" stroke-width="3"/>
+      </g>
+    </defs>
+    <use href="#bootMan"/>
+    <use href="#bootMan" transform="scale(1 -1)" opacity=".6"/>
+  </svg>
+  <canvas id="cv" aria-label="ゲーム画面"></canvas>
+
+  <div id="hud" hidden>
+    <button id="quit" type="button" aria-label="ひと休みする"></button>
+    <div id="susBox">
+      <div id="susLabel"><span>疑い<b id="susNum"></b></span><span id="left"></span></div>
+      <div id="susBar"><i id="susFill"></i></div>
+    </div>
+    <div id="pay">¥0</div>
+  </div>
+  <div id="coach" role="status" hidden></div>
+  <button id="mute" type="button" aria-label="音の切りかえ">♪</button>
+
+  <button id="coffee" type="button" hidden aria-label="長押しでコーヒーを飲む">
+    <span id="cupIn">
+      <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+        <path d="M17 6q-4 4 0 8M25 6q-4 4 0 8" fill="none" stroke="#a98f7c" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M34 22h4a6 6 0 0 1 0 12h-4" fill="none" stroke="#2b2440" stroke-width="3.5"/>
+        <path id="mugBody" d="M8 18h27v14a9 9 0 0 1-9 9h-9a9 9 0 0 1-9-9z" fill="#fff" stroke="#2b2440" stroke-width="3"/>
+        <path d="M10 20h23v4H10z" fill="#6b3f24"/>
+        <path id="mugBand" d="M10 28h23v4H10z" fill="#e6dabd"/>
+      </svg>
+    </span>
+    <b id="coffeeText">長押しでサボる</b>
+  </button>
+
+  <section id="title">
+    <h1 class="logo">
+      <span class="up">水たまりの中で<br><em>バイト中</em></span>
+      <span class="down" aria-hidden="true"><em>バイト中</em></span>
+    </h1>
+    <div class="card" id="titleCard">
+      <ol>
+        <li>下の手をドラッグ。<b>上とさかさま</b>の形に</li>
+        <li><b>しずく</b>で上の人が<b>チラ見</b>。ズレはバレる</li>
+        <li>見てないスキに<b>コーヒー長押し</b>でサボる</li>
+      </ol>
+      <div class="row">
+        <button id="go" class="stamp" type="button">出勤する</button>
+        <button id="toShift" class="plain" type="button" hidden>シフト表</button>
+      </div>
+      <p class="turn">スマホをたてに持つと、大きく遊べます</p>
+      <p class="pc">パソコンでは、スペースキー長押しでもサボれます</p>
+      <p id="career" class="goal">目標：チラ見を10回しのぐ。ズレ続けるとクビ！</p>
+    </div>
+  </section>
+
+  <section id="panel" class="veil" hidden></section>
+  <section id="news" class="veil" hidden>
+    <div class="card paper">
+      <div id="newsBody">
+        <div class="mast"><b>水面日報</b><span>号外</span></div>
+        <h2 id="newsHead"></h2>
+        <canvas id="newsPic" width="488" height="672" aria-label="ズレた瞬間の写真"></canvas>
+        <p id="newsFact"></p>
+        <p id="newsText" class="small"></p>
+      </div>
+      <div id="newsOut" hidden>
+        <img id="newsImg" alt="水面日報の号外を1枚にした画像">
+        <p class="small">画像を長押しで保存（パソコンは右クリック）</p>
+      </div>
+      <div class="two" id="newsBar"><button id="newsFilm" class="plain" type="button" hidden>早回し</button><button id="newsSave" class="plain" type="button">画像にする</button><button class="plain" type="button">とじる</button></div>
+    </div>
+  </section>
+
+  <!-- ふたりで映りっこ（1台をはさんで遊ぶ対決） -->
+  <section id="duo" hidden>
+    <canvas id="duoCv" aria-label="ふたりで遊ぶ画面"></canvas>
+    <button id="duoQuit" type="button" aria-label="対決をやめる">×</button>
+    <div id="duoBar"><button id="duoGo" class="stamp" type="button">はじめる</button><button id="duoEnd" class="plain" type="button">もどる</button></div>
+  </section>
+</div>
+<noscript>このゲームはJavaScriptを使います。</noscript>
+<script>
+// 1本ずつ順番に読みこむ（いちどに何本も取りに行くと、接続を断られることがあるため）。失敗したら、少し待って読み直す
+(function () {
+  'use strict';
+  var files = ['press', 'audio', 'data', 'prop', 'figure', 'critter', 'scene', 'game'], waits = [200, 500, 1000, 2000, 3500];
+  var buttons = [document.getElementById('go'), document.getElementById('toShift')], early = null, dead = false;
+  // 読みこみ中に押されたボタンは覚えておき、準備ができたらすぐ始める
+  function tap() {
+    if (dead) { location.reload(); return; }
+    early = this; buttons[0].textContent = '準備中…';
+  }
+  buttons.forEach(function (b) { b.addEventListener('click', tap); });
+  function ready() {
+    buttons.forEach(function (b) { b.removeEventListener('click', tap); });
+    if (early) early.click();
+  }
+  function fail() {
+    dead = true; buttons[0].textContent = '読みこみ直す';
+    document.getElementById('career').textContent = '読みこめませんでした。電波のよい所でもう一度';
+  }
+  function load(i, n) {
+    if (i >= files.length) { ready(); return; }
+    var s = document.createElement('script');
+    s.src = 'js/' + files[i] + '.js' + (n ? '?r=' + n : '');
+    s.onload = function () { load(i + 1, 0); };
+    s.onerror = function () { s.remove(); if (n < waits.length) setTimeout(function () { load(i, n + 1); }, waits[n]); else fail(); };
+    document.body.appendChild(s);
+  }
+  load(0, 0);
+})();
+</script>
+</body>
+</html>

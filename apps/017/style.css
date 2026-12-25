@@ -1,0 +1,269 @@
+:root{
+  --ink:#2b2440; --paper:#fbf4e2; --line:#d9c9a3; --red:#d8412f; --water:#1d3a4f; --brown:#6b3f24;
+}
+/* 端末の「ダークモード」で紙の色を勝手に反転させない。横向きにしたとき、文字だけを勝手に大きくさせない */
+html{color-scheme:only light;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#142a3a;color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Meiryo",sans-serif;
+  overscroll-behavior:none}
+/* PCの広い画面：左右の余白にも水面の線をつなげる（--wy は水面の高さ） */
+body{--wy:calc(50% - 32px);background:linear-gradient(#16303f,#2f6079 var(--wy),#b9dcea 0,#b9dcea calc(var(--wy) + 3px),#234f67 0,#10222f)}
+/* 背景の空と水面は、ゲームの絵が出るまでの一瞬だけ見える */
+#app{position:fixed;inset:0;margin:0 auto;max-width:520px;overflow:hidden;
+  background:linear-gradient(#6db7e0,#dcefe9 calc(50% - 34px),#fff 0,#fff calc(50% - 30px),#4f86a8 0,#7fb0ca);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#side{position:fixed;inset:0;width:100%;height:100%;display:block}
+@media (min-width:561px){#app{box-shadow:0 0 0 3px var(--ink),0 0 44px rgba(10,20,30,.6)}}
+#boot{position:absolute;left:50%;top:calc(50% - 32px);height:58%;transform:translate(-50%,-50%);pointer-events:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+#hud,#title,.veil{touch-action:manipulation} /* 紙やタイトルを続けてタップしても、画面が拡大しないように（スクロールはできる） */
+button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+
+/* 上の情報 */
+#hud{position:absolute;left:8px;right:56px;top:8px;height:42px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#quit,#mute{width:40px;height:40px;border-radius:50%;background:var(--paper);border:2.5px solid var(--ink);
+  font-size:19px;font-weight:700;line-height:1;padding:0;pointer-events:auto;flex:none}
+#mute{position:absolute;right:8px;top:9px;z-index:6}
+#quit,#mute,#duoQuit,#duoBar button{touch-action:none} /* ほかの指が画面にふれていても、2本指の拡大と見なされずに押せるようにする */
+#mute.off{color:#b9ad97;text-decoration:line-through}
+#susBox{flex:1;min-width:0;background:var(--paper);border:2.5px solid var(--ink);border-radius:10px;padding:3px 8px 6px}
+#susLabel{display:flex;justify-content:space-between;gap:4px;font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap}
+#susBar{height:9px;background:#e6dabd;border-radius:5px;overflow:hidden}
+#susFill{display:block;height:100%;width:0;background:#e9a23b;border-radius:5px;transition:width .25s,background .25s}
+#susFill.hot{background:var(--red)}
+/* 疑いが増えた・減った数。1秒ほどで消える */
+#susNum{margin-left:4px;font-weight:900;opacity:0}
+#susBox.bad{animation:susbad .4s}
+#susBox.bad #susNum{color:var(--red);animation:susnum 1.2s both}
+#susBox.good #susNum{color:#2f7a35;animation:susnum 1.2s both}
+@keyframes susbad{0%,100%{transform:none}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}25%{background:#ffd0c6}}
+@keyframes susnum{0%,75%{opacity:1}100%{opacity:0}}
+/* シフト表：いま遊ぶとよい持ち場 */
+.shift.now{position:relative;background:#fff3c4;box-shadow:0 0 0 2px #ffd23f}
+.shift.now::after{content:attr(data-tip);position:absolute;top:-9px;right:10px;background:var(--red);color:#fff;border-radius:7px;padding:0 7px;font-size:11px;font-weight:700;line-height:1.55}
+/* 臨時バイト：シフト表の行と、タイトルの「シフト表」ボタンの札（きょうの分に入ると消える） */
+.shift.day{position:relative;background:#dff1fb;margin-bottom:12px}
+.shift.day .r{font-size:11.5px;line-height:1.35;text-align:right}
+#toShift{position:relative}
+.shift.fresh::after,#toShift.new::after{position:absolute;top:-10px;right:8px;background:#1f6f9f;color:#fff;border-radius:7px;padding:0 7px;font-size:11px;font-weight:700;line-height:1.55;white-space:nowrap}
+.shift.fresh::after{content:attr(data-tip)}
+#toShift.new::after{content:"臨時バイト"}
+#pay{background:var(--ink);color:#ffe28a;border-radius:10px;height:40px;min-width:78px;padding:0 10px;
+  display:flex;align-items:center;justify-content:flex-end;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;
+  transform-origin:100% 50%;transition:transform .14s} /* 色はすぐ切りかえる（とちゅうの色だと、文字と地が同じ色になって読めない） */
+#pay.up{transform:scale(1.06);background:#ffd23f;color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ink)}
+
+/* はじめての人への案内 */
+#coach{position:absolute;left:8px;right:52px;top:57px;z-index:2;pointer-events:none;background:#ffd23f;border:2.5px solid var(--ink);
+  border-radius:10px;padding:4px 10px;font-size:13.5px;font-weight:700;line-height:1.4;animation:coachin .22s ease-out}
+#coach.hot{background:var(--red);color:#fff}
+/* ひと休み（2本の線は一時停止のしるし） */
+#quit{display:grid;place-items:center}
+#quit::before{content:"";width:13px;height:15px;border:solid var(--ink);border-width:0 4.5px}
+/* 結末 */
+#endPic{display:block;width:min(100%,50vh);height:auto;margin:0 auto;border:2.5px solid var(--ink);border-radius:10px}
+#endCap{margin:10px 0 0;min-height:1.6em;text-align:center;font-size:15px;font-weight:700;line-height:1.6}
+@keyframes coachin{from{transform:translateY(-7px)}} /* すけさせない（出はじめの文字がうしろの雲とまざって読めないため） */
+
+/* コーヒー */
+#coffee{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:150px;height:92px;background:none;
+  padding:0;display:flex;flex-direction:column;align-items:center;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#cupIn{--p:0%;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;
+  border:3px solid var(--ink);background:radial-gradient(circle,#fbf4e2 57%,transparent 59%),conic-gradient(#c5762f var(--p),#e6dabd 0);
+  transition:transform .1s}
+#coffee.on #cupIn{transform:scale(1.14) rotate(-10deg)}
+#coffee.chance #cupIn{animation:chance .5s infinite alternate}
+#coffee.wake #cupIn{background:radial-gradient(circle,#fff2b8 57%,transparent 59%),conic-gradient(#ffc400 var(--p),#e6dabd 0)}
+#coffeeText{margin-top:1px;font-size:12px;line-height:1.5;color:#fff;background:rgba(43,36,64,.82);border-radius:9px;padding:0 9px;white-space:nowrap}
+/* 飲んでいる最中に、しずくが落ちそうなとき */
+#coffee.danger #cupIn{border-color:var(--red);box-shadow:0 0 0 7px rgba(216,65,47,.6)}
+#coffee.danger #coffeeText{background:var(--red);font-weight:700}
+@keyframes chance{to{box-shadow:0 0 0 9px rgba(255,210,63,.55)}}
+
+/* タイトル */
+#title{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between}
+.logo{margin:14px 56px 0 18px;font-size:25px;line-height:1.12;font-weight:900;color:var(--ink);letter-spacing:.02em}
+.logo span{display:block}
+.logo em{font-style:normal;font-size:46px;letter-spacing:.06em}
+/* 白い線が水面。その下に、文字ぜんぶの映りこみを見せる */
+.logo .up{width:fit-content;border-bottom:4px solid #fff;padding-right:6px}
+.logo .down{width:fit-content;transform:scaleY(-1);opacity:.55;color:#1b5f8a;
+  -webkit-mask-image:linear-gradient(rgba(0,0,0,.4),#000);mask-image:linear-gradient(rgba(0,0,0,.4),#000)}
+.logo .down em{display:block;line-height:1.12}
+/* 持ち場3からの景色。障子・満月・柱など明るい物が題名のうしろに来ても読めるよう、白い文字を濃いふちで囲む */
+#title.night .logo{color:#fff;text-shadow:2px 0 #1d1f42,-2px 0 #1d1f42,0 2px #1d1f42,0 -2px #1d1f42,1.5px 1.5px #1d1f42,-1.5px 1.5px #1d1f42,1.5px -1.5px #1d1f42,-1.5px -1.5px #1d1f42,0 0 8px rgba(20,20,50,.6)}
+#title.night .logo .up{box-shadow:0 2px 0 #1d1f42}
+#title.night .logo .down{color:#d5ecff;opacity:.65}
+.card{pointer-events:auto;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:12px 16px 10px;
+  box-shadow:0 5px 0 rgba(43,36,64,.45)}
+#titleCard{margin:0 12px 14px}
+#titleCard ol{margin:0 0 10px;padding-left:1.35em;font-size:16px;line-height:1.55}
+#titleCard b{color:var(--red)}
+#career{margin:8px 0 0;font-size:12px;text-align:center;color:#6f6448}
+#career.goal{color:var(--ink);font-weight:700;font-size:13px}
+.row{display:flex;gap:10px;margin-top:10px}
+.stamp{flex:1.7;background:var(--red);color:#fff;font-weight:900;font-size:20px;border-radius:12px;padding:12px 8px;border:3px solid var(--ink)}
+.plain{flex:1;background:#fff;font-weight:700;font-size:15px;border-radius:12px;padding:12px 6px;border:3px solid var(--ink)}
+.row.three{gap:7px}
+.row.three .stamp{font-size:16px;padding:12px 4px;white-space:nowrap}
+.row.three .plain{font-size:13.5px;padding:12px 2px;white-space:nowrap}
+.stamp:active,.plain:active{transform:translateY(2px)}
+/* タイトルの絵をさわったとき、始めるボタンがはずむ */
+#go.nudge{animation:nudge .5s}
+@keyframes nudge{0%,100%{transform:none}30%{transform:scale(1.04) translateY(-4px)}60%{transform:scale(.99) translateY(1px)}80%{transform:translateY(-1px)}}
+
+/* 紙のパネル */
+.veil{position:absolute;inset:0;z-index:5;background:rgba(20,42,58,.55);display:flex;align-items:center;justify-content:center;
+  padding:56px 14px 14px;overflow-x:hidden;overflow-y:auto}
+.veil .card{width:100%;max-width:400px;margin:auto}
+.veil h2{margin:2px 0 6px;font-size:23px;line-height:1.3}
+.small{font-size:13px;line-height:1.65;margin:4px 0}
+.who{display:inline-block;background:var(--ink);color:#fff;border-radius:7px;font-size:12px;padding:2px 9px}
+.who.type{background:#ffd23f;color:var(--ink);font-weight:700;margin-left:4px;white-space:nowrap}
+.note{border-left:5px solid var(--red);padding:3px 0 3px 10px;margin:10px 0;font-weight:700;font-size:15px;line-height:1.55}
+.shift{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:#fff;border:2px solid var(--ink);
+  border-radius:10px;padding:6px 11px;margin-top:6px}
+.shift b{display:block;font-size:15px}
+.shift small{font-size:11.5px;color:#6f6448}
+.shift .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--water);color:#fff;display:grid;place-items:center;font-weight:700}
+.shift .r{margin-left:auto;font-size:23px;font-weight:900;color:var(--red)}
+.shift:disabled{opacity:.45;cursor:default}
+.shift.ot{background:#2a2f5c;color:#fff}
+.shift.ot small{color:#cfd3f2}
+.shift.ot .n{background:#ffd23f;color:var(--ink);width:40px;height:40px;font-size:21px}
+/* シフト表：持ち場の一覧がなるべく1画面に入るよう、行を低くする */
+.list{padding-top:9px}
+.list .head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#panel .list h2{margin:0;white-space:nowrap}
+.list .small{font-size:12px;line-height:1.45;margin:5px 0 9px} /* 下の9pxは、1行目の持ち場につく札のぶん */
+.list .shift{margin-top:5px;padding:3px 10px;line-height:1.25}
+.list .shift b{font-size:14.5px}
+.list .shift small{font-size:11px}
+.list .shift .face,.list .shift.ot .n{width:34px;height:34px}
+.list .shift .r{font-size:21px;line-height:1.1}
+.list .shift .r i{font-size:15px}
+.list .shift.day{margin:12px 0 11px}
+.list .shift.day .r{font-size:11px;line-height:1.3}
+/* まだ先の持ち場をまとめた、影絵の1行（押せないので、点線のふちにする） */
+.ahead{display:flex;align-items:center;gap:9px;margin-top:6px;padding:4px 10px;border:2px dashed #b9ad97;border-radius:10px;color:#6f6448}
+.ahead span{flex:none;display:flex}
+.ahead .face{width:27px;height:27px;border-color:#8f8672}
+.ahead .face+.face{margin-left:-8px}
+.ahead small{font-size:11px;font-weight:700;line-height:1.35}
+/* 下にいつも見えている、ほかの遊びのボタンの列 */
+.veil .card>.row.tools{gap:5px;padding-top:8px;border-top:2px dashed var(--line)}
+.veil .card>.row.tools .plain{flex:1 1 0;min-width:0;min-height:44px;padding:5px 0;border-width:2.5px;border-radius:10px;font-size:11.5px;line-height:1.35;white-space:nowrap}
+.veil .card>.row.tools .vs{background:#ffd23f}
+/* ふたりで映りっこ */
+#duo{position:absolute;inset:0;z-index:9;background:#4f86a8}
+#duoCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#duoQuit{position:absolute;left:5px;top:50%;width:38px;height:38px;margin-top:-19px;padding:0;border-radius:50%;background:var(--paper);border:2.5px solid var(--ink);font-size:20px;font-weight:900;line-height:1}
+#duoQuit.ask{width:auto;padding:0 10px;border-radius:19px;background:var(--red);color:#fff;font-size:13px;white-space:nowrap}
+#app.duel #mute{top:50%;right:5px;margin-top:-20px;z-index:10} /* 対決中は × と向かい合わせの右はし。上の人の帯にかぶらない */
+#duoBar{position:absolute;left:50%;top:50%;width:230px;display:flex;gap:8px;transform:translate(-50%,-50%)}
+#duoBar .stamp{font-size:17px;padding:9px 4px}#duoBar .plain{font-size:14px;padding:9px 4px}
+.big{font-size:40px;font-weight:900;line-height:1.1;color:var(--red);text-align:center;margin-top:6px}
+.big small{font-size:14px;color:var(--ink);margin-left:3px}
+.res{display:flex;gap:12px;align-items:stretch}
+.photo{flex:none;width:136px;background:#fff;border:2px solid var(--ink);padding:5px 5px 4px;transform:rotate(-2deg);text-align:center;font-size:11px;font-weight:700;line-height:1.45}
+.photo canvas{display:block;width:122px;height:168px;margin-bottom:3px}
+.album{display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center}
+.album .photo:nth-child(even){transform:rotate(2deg)}
+.photo u{display:block;margin-top:3px;text-decoration:none;color:#fff;background:var(--ink);border-radius:6px;padding:1px 0}
+/* お客さまの似顔絵 */
+.face{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--ink)}
+.meet{display:flex;align-items:center;gap:12px}
+.meet .face{width:76px;height:76px;border-width:3px}
+.meet h2{margin-bottom:2px}
+/* Sランクの条件までの棒 */
+.aims{display:grid;grid-template-columns:auto 1fr;gap:10px;white-space:nowrap;margin-top:9px;font-size:11px;font-weight:700;line-height:1.4}
+.aims div{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:5px;min-width:0}
+.aims em{font-style:normal;color:#6f6448}
+.aims i{flex:0 0 100%;height:7px;margin-top:2px;background:#e6dabd;border-radius:4px;overflow:hidden}
+.aims i b{display:block;height:100%;background:#e9a23b}
+.aims .ok i b{background:#4d9a45}
+.aims .ok span{color:#2f7a35}
+/* 号外 */
+#news{z-index:8;padding-top:14px}
+.paper{background:#f7f4ea;border-radius:4px;text-align:center;animation:newsin .32s ease-out}
+.mast{display:flex;justify-content:space-between;align-items:center;border-bottom:4px double var(--ink);padding-bottom:5px}
+.mast b{font-size:23px;letter-spacing:.16em;color:var(--ink)}
+.mast span{background:var(--red);color:#fff;font-weight:900;font-size:16px;padding:3px 11px}
+.paper h2{margin:9px 0 8px;font-size:22px;font-weight:900}
+#newsPic{display:block;height:min(330px,44vh);width:auto;margin:0 auto;border:2px solid var(--ink)}
+#newsFact{margin:8px 0 0;font-size:13px;font-weight:700;line-height:1.5}
+.two{display:flex;gap:7px;margin-top:8px}
+.two .plain{min-width:0;padding:12px 2px;font-size:14px;white-space:nowrap} /* 早回し・画像にする・とじる。幅360で3つが1行にならぶ大きさ */
+/* 勤務のペース（ふつう／のんびり） */
+.pace{padding:4px 10px;background:#fff;border:2px dashed var(--ink);border-radius:10px;text-align:center;line-height:1.3;white-space:nowrap}
+.pace b{display:block;font-size:13.5px}
+.pace small{font-size:10.5px;color:#6f6448}
+.pace.on{background:#d9efcb;border-style:solid}
+/* ポーズ図鑑 */
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:7px}
+.dex button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:3px 2px 4px;background:#fff;border:2px solid var(--ink);border-radius:9px;font-size:10.5px;font-weight:700;line-height:1.3}
+.dex button:disabled{border-color:#b9ad97;color:#6f6448;cursor:default}
+.dex canvas{display:block;width:100%;height:auto;margin-bottom:2px;border-radius:6px}
+.dexone{text-align:center}
+#posePic{display:block;height:min(330px,44vh);width:auto;margin:0 auto;border:2px solid var(--ink);border-radius:8px}
+/* 号外の画像。ここだけは長押しのメニュー（画像を保存）を出せるようにする */
+#newsImg{display:block;max-width:100%;max-height:68vh;margin:0 auto;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+@keyframes newsin{from{transform:rotate(-14deg) scale(.4);opacity:0}}
+.slip{flex:1;min-width:0;font-size:13px}
+.slip div{display:flex;justify-content:space-between;gap:4px;border-bottom:1.5px dashed var(--line);padding:5px 0}
+.slip div.sum{font-size:18px;font-weight:900;border-bottom:3px solid var(--ink)}
+.rank{font-size:46px;line-height:1;font-weight:900;color:var(--red);text-align:center;margin-top:9px;animation:stampin .3s both 1s}
+.rank.s{color:#c98a00;text-shadow:0 0 14px #ffd23f}
+.chal{margin:8px 0 0;font-size:13px;font-weight:700;line-height:1.5;text-align:center;color:#6f6448}
+.chal b{margin-right:4px;font-size:16px}
+.chal.done,.shift .r i{color:#b87a00}
+.shift .r i{font-style:normal;font-size:17px;margin-right:5px}
+.shift .r{white-space:nowrap}
+.slip .rank,.slip .big{justify-content:center;align-items:baseline;border-bottom:0}
+.boss{margin:11px 0 0;font-size:13px;line-height:1.6;background:#f0e5c8;border-radius:9px;padding:6px 10px}
+/* 小さい画面で紙が長くなっても、ボタンはいつも下に見えている */
+.veil .card>.row{position:sticky;bottom:0;z-index:2;margin:6px -16px -10px;padding:6px 16px 10px;background:var(--paper);border-radius:0 0 11px 11px}
+/* まだ下につづきがあるとき */
+.veil.more .card>.row{box-shadow:0 14px 0 var(--paper),0 -5px 6px -3px rgba(43,36,64,.4)}
+.veil.more .card>.row::before{content:"▼ つづき";position:absolute;right:10px;top:-23px;padding:2px 8px;border-radius:8px;
+  background:var(--ink);color:#fff;font-size:11px;font-weight:700;line-height:1.5;pointer-events:none}
+/* Sランクの紙ふぶき */
+.confetti{position:fixed;top:0;bottom:0;left:50%;width:min(100%,520px);margin-left:max(-50vw,-260px);overflow:hidden;pointer-events:none}
+.confetti i{position:absolute;top:-18px;width:9px;height:14px;border-radius:2px;animation:confall 2.4s linear both}
+@keyframes confall{to{transform:translateY(calc(100vh + 40px)) rotate(620deg)}}
+@keyframes stampin{from{transform:scale(2.6) rotate(-25deg);opacity:0}to{transform:rotate(-8deg);opacity:1}}
+/* 幅360で、タイトルの説明とシフト表の名前・最高額が、それぞれ1行におさまる大きさ */
+/* 上の「疑い」の行は、稼ぎの桁がふえても枠からはみ出さないように、すき間をつめる */
+@media (max-width:379px){#hud{gap:6px}#susBox{padding:3px 6px 6px}#titleCard ol{font-size:14.5px}#career.goal{font-size:12px}.shift{gap:8px;padding:6px 8px}.list .shift small{font-size:10.5px}.who{font-size:11px;padding:2px 7px}}
+/* マウスでは手を動かしながらコーヒーを押せないので、キーのことを伝える */
+.pc,.turn{display:none;margin:8px 0 0;font-size:12px;font-weight:700;text-align:center}
+/* スマホを横に持っているとき（人物がとても小さくなる） */
+@media (orientation:landscape) and (max-height:460px) and (hover:none){.turn{display:block;margin-top:4px;color:var(--red)}}
+@media (hover:hover) and (pointer:fine){.pc{display:block}}
+@media (hover:hover){#cv{cursor:grab}#cv:active{cursor:grabbing}}
+@media (max-height:700px){.logo{font-size:21px;margin-top:11px}.logo em{font-size:38px}
+  /* 360×640でも、給与明細がほぼ1画面におさまる大きさにする */
+  #panel{padding-top:52px}
+  #panel h2{font-size:20px;margin:1px 0 4px}
+  .res .photo{width:112px}.res .photo canvas{width:96px;height:132px}
+  .slip div{padding:3px 0}.slip .rank{font-size:38px;margin-top:5px}
+  .boss{margin-top:7px;line-height:1.5}.chal{margin-top:5px}
+  .veil .card>.row .stamp,.veil .card>.row .plain{padding-top:9px;padding-bottom:9px}
+  /* 360×640で、シフト表がほぼ1画面におさまる大きさ */
+  .list .shift{margin-top:3px;padding:2px 8px}
+  .list .shift .face,.list .shift.ot .n{width:32px;height:32px}
+  .list .shift .r{font-size:19px}
+  .list .shift.day{margin:9px 0}
+  .veil .card>.row.tools{padding-top:6px}
+}
+@media (max-height:620px){
+  .logo{font-size:20px;margin-top:10px}.logo em{font-size:34px}
+  #titleCard{margin-bottom:8px;padding:8px 14px 7px}#titleCard ol{font-size:14px;line-height:1.5;margin-bottom:6px}
+  .stamp{font-size:17px;padding:8px}.plain{font-size:14px;padding:8px 4px}#career{margin-top:5px}
+}
+@media (max-width:349px){#titleCard ol{font-size:12.5px}#career.goal{font-size:10.5px}}
+@media (prefers-reduced-motion:reduce){#coffee.chance #cupIn,.rank,#coach,.paper,#susBox.bad,#go.nudge{animation:none}}
