@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a2140">
+<title>来世まで糸電話</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <button id="mute" type="button" aria-label="音の切りかえ">♪</button>
+  <button id="menu" class="hide" type="button" aria-label="ひとやすみ"><i></i><i></i></button>
+
+  <section id="ovTitle" class="ov">
+    <h1><span class="t1">来世まで</span><span class="t2">糸電話</span></h1>
+    <div class="spacer"></div>
+    <div class="panel">
+      <p class="how">コップを<i class="g">みどり</i>へ<b>ドラッグ</b>。言葉を順番に届けよう</p>
+      <p class="how">じゃま者は<b>タップ</b>で はじく。<b>縁</b>が0で終わり</p>
+      <p class="how pc">PC：矢印キーで動かす・スペースではじく・Escで休む</p>
+      <button id="btnStart" class="big" type="button">もしもし する</button>
+      <div class="subs">
+        <button id="btnBook" class="sub" type="button"></button>
+        <button id="btnTel" class="sub hide" type="button">電話帳</button>
+        <button id="btnEndless" class="sub hide" type="button"></button>
+      </div>
+      <p id="life" class="small life"></p>
+      <p id="best" class="small"></p>
+    </div>
+  </section>
+
+  <section id="ovBook" class="ov dim hide">
+    <h2>ずかん</h2>
+    <div class="subs tabs">
+      <button id="tabGift" class="sub" type="button">おみやげ</button>
+      <button id="tabSoul" class="sub" type="button">来世</button>
+      <button id="tabFuse" class="sub" type="button">合体</button>
+      <button id="tabMei" class="sub" type="button">迷伝言</button>
+      <button id="tabJunk" class="sub" type="button">混線</button>
+    </div>
+    <p id="bookSub" class="small light"></p>
+    <div id="book" class="book"></div>
+    <button id="btnClose" class="big" type="button">とじる</button>
+  </section>
+
+  <section id="ovTel" class="ov dim hide">
+    <h2>電話帳</h2>
+    <p id="telSub" class="small light"></p>
+    <div id="tel" class="book"></div>
+    <button id="btnTelClose" class="big" type="button">とじる</button>
+  </section>
+
+  <section id="ovPick" class="ov dim hide">
+    <h2 id="pickHead">糸をつなぎ足す</h2>
+    <p id="pickSub" class="small light">よりあわせる糸を1本えらぶ。ずっと効く</p>
+    <div id="cards"></div>
+  </section>
+
+  <section id="ovEnd" class="ov dim hide">
+    <h2 id="endHead"></h2>
+    <p id="endSub" class="light"></p>
+    <div class="panel endp">
+      <p class="rank" id="endRank"></p>
+      <p class="score"><span id="endScore"></span>点 <em id="endBest"></em></p>
+      <div id="mei"></div>
+      <div id="soulBox">
+        <canvas id="soulCv" width="180" height="180"></canvas>
+        <div>
+          <p class="cap" id="soulCap">あなたの来世は…</p>
+          <b id="soulName"></b>
+          <span id="soulWhy"></span>
+          <span id="soulPerk"></span>
+        </div>
+      </div>
+      <p id="logCap"></p>
+      <div id="logs"></div>
+      <p class="small" id="endGift"></p>
+      <button id="btnRetry" class="big" type="button">もう一度かける</button>
+      <div class="subs">
+        <button id="btnCard" class="sub hot" type="button">カードにする</button>
+        <button id="btnCopy" class="sub" type="button">結果をコピー</button>
+        <button id="btnTitle" class="sub" type="button">タイトルへ</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="ovPause" class="ov dim hide">
+    <h2>保留中</h2>
+    <p id="pauseMsg" class="light"></p>
+    <p id="pauseHint" class="small light"></p>
+    <div class="panel pausep">
+      <p class="how">コップを<i class="g">みどり</i>に保つと、文字が届く</p>
+      <p class="how"><b>落ちた文字</b>は、張った糸を当てて すくう</p>
+      <p class="how"><b>じゃま者・紫の字</b>は、タップで はじく</p>
+      <button id="btnResume" class="big" type="button">つづける</button>
+      <div class="subs">
+        <button id="btnSound" class="sub" type="button">音：あり</button>
+        <button id="btnQuit" class="sub" type="button">タイトルへ</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="ovCard" class="ov dim hide">
+    <h2 id="cardHead">迷伝言カード</h2>
+    <img id="cardImg" alt="迷伝言カード">
+    <p class="small light">画像を 長おししても 保存できます</p>
+    <button id="btnSave" class="big" type="button">画像を保存</button>
+    <div class="subs wide"><button id="btnCardClose" class="sub" type="button">とじる</button></div>
+  </section>
+</div>
+<script src="data.js"></script>
+<script src="audio.js"></script>
+<script src="art.js"></script>
+<script src="gifts.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

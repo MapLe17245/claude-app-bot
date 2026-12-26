@@ -1,0 +1,181 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1c1530;overscroll-behavior:none}
+body{font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic","Meiryo",sans-serif;color:#2a2140;line-height:1.25;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+/* PCなどの横長の画面では、ゲームの外がわに小さな星をちらす */
+body{background:#1c1530 radial-gradient(circle,rgba(255,223,107,.2) .1em,transparent .15em) 0 0/2.6em 2.6em}
+#wrap{position:absolute;left:50%;top:0;transform:translateX(-50%);overflow:hidden;background:#f2a47a;box-shadow:0 0 3.5em rgba(255,170,110,.3)}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+
+#mute{position:absolute;right:.6em;top:.3em;width:2.4em;height:2.4em;padding:0;border-radius:50%;z-index:5;
+  background:#fff6e0;border:.16em solid #2a2140;font-weight:bold}
+#mute.off{background:#9a92ad;text-decoration:line-through}
+/* 電話のあいだは、音のボタンと同じ場所に「ひとやすみ」のボタンを出す */
+#menu{position:absolute;right:.6em;top:.3em;width:2.4em;height:2.4em;padding:0;border-radius:50%;z-index:2;
+  background:#fff6e0;border:.16em solid #2a2140}
+#menu i{display:inline-block;width:.28em;height:.86em;margin:0 .11em;border-radius:.1em;background:#2a2140;vertical-align:middle}
+#menu:active{background:#ffd36b}
+#mute.hide,#menu.hide{display:none}
+#pauseMsg{font-size:.95em;font-weight:bold}
+#pauseHint{color:#ffdf6b;margin-top:.3em}
+#pauseHint:empty{display:none}
+.pausep{margin-top:.7em}
+.pausep .how{font-size:.86em}
+
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:1.2em 1.1em;z-index:3}
+.ov.dim{background:rgba(28,18,52,.84);justify-content:center}
+.hide{display:none}
+.spacer{flex:1}
+
+h1{margin-top:1.1em;line-height:1;text-align:center;font-weight:900;color:#fff6e0;
+  text-shadow:.05em .05em 0 #2a2140,-.05em .05em 0 #2a2140,.05em -.05em 0 #2a2140,-.05em -.05em 0 #2a2140,0 .11em 0 #2a2140}
+h1 .t1{display:block;font-size:1em;letter-spacing:.35em;margin:0 0 .25em .35em}
+h1 .t2{display:block;font-size:1.95em;color:#ffdf6b;letter-spacing:.06em}
+h2{color:#fff6e0;font-size:1.7em;text-align:center;margin-bottom:.2em}
+
+.panel{width:100%;background:#fff6e0;border:.2em solid #2a2140;border-radius:1.1em;padding:.9em .9em 1em;text-align:center}
+.how{font-size:.88em;line-height:1.75;white-space:nowrap}
+.how i{font-style:normal;font-weight:900}
+.how .g{color:#12805a}
+.how b{color:#c33a4b;font-weight:900}
+/* キーの説明は、マウスのある機械（PC）だけに出す */
+.how.pc{display:none;font-size:.76em;color:#574b70}
+@media (hover:hover) and (pointer:fine){.how.pc{display:block}
+  /* PCでは、つかんで動かせること・押せることを、カーソルと色で知らせる */
+  #cv{cursor:grab}#cv:active{cursor:grabbing}
+  .big:hover{background:#ff7d6b}.sub:hover,#menu:hover,#mute:hover{background:#ffdf8a}.card:hover{background:#fff}#tel .call:hover{background:#ff7d6b}}
+/* PCでは、糸と伝言を 1〜3 のキーでもえらべる。その番号を札の右はしに出す */
+@media (hover:hover) and (pointer:fine){#cards{counter-reset:n}.card{counter-increment:n}.card>div:last-child{flex:1;min-width:0}
+  .card::after{content:counter(n);flex:none;width:1.7em;line-height:1.6em;text-align:center;font-size:.86em;font-weight:900;border-radius:.4em;background:#2a2140;color:#ffdf6b}}
+button:focus-visible{outline:.18em solid #4d8df0;outline-offset:.12em}
+/* はじめての結果画面は、見る物をへらす */
+.first #logCap,.first #logs,.first #btnCopy{display:none}
+.small{font-size:.8em;line-height:1.6}
+.light{color:#e9dcff;text-align:center}
+.big{display:block;width:100%;margin-top:.55em;padding:.72em 0;font-size:1.2em;font-weight:900;border-radius:.8em;
+  background:#ff6b57;color:#fff;border:.16em solid #2a2140;box-shadow:0 .22em 0 #2a2140}
+.big:active{transform:translateY(.18em);box-shadow:0 .04em 0 #2a2140}
+
+#cards{width:100%;margin-top:.9em;display:flex;flex-direction:column;gap:.75em}
+.card{display:flex;align-items:center;gap:.9em;text-align:left;width:100%;padding:.8em .9em;border-radius:1em;
+  background:#fff6e0;border:.18em solid #2a2140;animation:pop .35s backwards}
+.card:nth-child(2){animation-delay:.07s}.card:nth-child(3){animation-delay:.14s}
+.card:active{background:#ffe9a8}
+.card .spool{flex:none;width:2.9em;height:3.1em;border-radius:.4em;border:.16em solid #2a2140;
+  border-top-width:.5em;border-bottom-width:.5em}
+.card canvas{flex:none;width:4em;height:4em;margin:-.3em 0}
+.card b{display:block;font-size:1.12em}
+.card span{font-size:.86em;line-height:1.4}
+@keyframes pop{from{transform:translateY(1.4em);opacity:0}}
+
+/* 低い画面では、通話記録だけがちぢむ */
+.endp{margin-top:.6em;display:flex;flex-direction:column;min-height:0}
+.endp>*{flex:none}
+.endp>#logs{flex:0 1 auto;min-height:2.4em}
+.rank{font-size:1.18em;font-weight:900;color:#c33a4b}
+.score{font-size:1.3em;font-weight:900;margin:.1em 0 .3em}
+.score em{font-style:normal;font-size:.6em;color:#12805a}
+/* 自己ベストのときは、点が数え終わったところで はずむ */
+.score em.new{display:inline-block;color:#c33a4b;animation:hop .4s .95s 2}
+.subs{display:flex;gap:.6em;margin-top:.65em}
+.sub{flex:1;padding:.55em .2em;font-size:.86em;font-weight:bold;border-radius:.7em;background:#ffe9a8;
+  border:.16em solid #2a2140;white-space:nowrap}
+.sub:active{background:#ffd36b}
+.sub.hide{display:none}
+
+.book{width:100%;flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;background:#fff6e0;border:.18em solid #2a2140;
+  border-radius:1em;padding:.3em .8em;margin-top:.5em}
+.bk{display:flex;align-items:center;gap:.7em;padding:.42em 0;border-bottom:.08em dashed #b9a684}
+.bk:last-child{border:0}
+.bk .ic{flex:none;width:2.1em;height:2.1em;line-height:1.85em;text-align:center;font-weight:900;border-radius:50%;
+  background:#ffb3c6;border:.14em solid #2a2140}
+.bk.no .ic{background:#d9cbb0;color:#8d8099}
+.bk b{display:block;font-size:.96em;line-height:1.35}
+.bk span{display:block;font-size:.76em;line-height:1.35;color:#574b70}
+.bk.no b{color:#8d8099}
+
+#mei{background:#2a2140;color:#fff6e0;border-radius:.7em;padding:.5em .6em .6em;margin:.1em 0 .35em}
+#mei .cap{font-size:.74em;color:#ffdf6b;font-weight:bold}
+#mei .txt{font-size:1.32em;font-weight:900;line-height:1.3;word-break:break-all}
+#mei .txt span{display:inline-block}
+@keyframes hop{45%{transform:translateY(-.4em) scale(1.35)}}
+#mei .ng{color:#ff9a86}
+#mei .ear{border-bottom:.12em solid #ffc27a}
+#mei .re{font-size:.82em;line-height:1.4;color:#d9f7e6}
+
+.life{color:#c33a4b;font-weight:bold;margin-top:.35em}
+.life:empty{display:none}
+.tabs{width:100%;margin:.4em 0 .3em}
+.tabs{gap:.35em}
+.tabs .sub{background:#8d80a8;color:#fff;font-size:.8em;padding:.65em 0}
+/* 混線ずかんと、迷伝言のボタン */
+.bk .ic.jk{background:#c38bea;color:#fff;font-size:1.15em}
+.bk .grow{flex:1;min-width:0}
+.bk .mb{flex:none;display:flex;flex-direction:column;gap:.3em}
+.bk .mb .sub{flex:none;padding:.45em .7em;font-size:.78em}
+.tabs .sub.on{background:#ffdf6b;color:#2a2140}
+.bk canvas{flex:none;width:3em;height:3em}
+/* 電話帳 */
+#tel .bk>div:not(.ic){flex:1;min-width:0}
+#tel .bk canvas{width:3.7em;height:3.7em}
+#tel .bk.no .ic{margin:.2em .8em}
+#tel .star{color:#e0791a;font-size:.95em;letter-spacing:.06em}
+#tel .sec{color:#c33a4b;font-weight:bold}
+#tel .call{flex:none;padding:.7em .8em;background:#ff6b57;color:#fff}
+#tel .call:active{background:#d9503e}
+.bk .q{color:#c33a4b;font-weight:900}
+.bk .pz{color:#9a4a08;font-weight:bold}
+.empty{padding:2em .5em;text-align:center;font-size:.9em;line-height:1.7;color:#574b70}
+.card .fuse{display:block;margin-top:.25em;font-size:.82em;font-weight:900;color:#c33a4b}
+.card.hot{border-color:#ff4d6d;background:#fff0c0}
+
+#soulBox{display:flex;align-items:center;gap:.6em;text-align:left;background:#ffe9a8;border:.14em solid #2a2140;border-radius:.7em;
+  padding:.3em .6em;margin:.35em 0;animation:born .7s .25s backwards}
+#soulBox canvas{flex:none;width:4.7em;height:4.7em}
+#soulBox .cap{font-size:.72em;font-weight:bold;color:#574b70}
+#soulBox b{display:block;font-size:1.3em;line-height:1.2;font-weight:900;color:#c33a4b}
+#soulBox span{display:block;font-size:.76em;line-height:1.4}
+@keyframes born{0%{transform:scale(.2) rotate(-12deg);opacity:0}60%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:none}}
+
+/* 縁が深まったとき、新しい★がとびこむ */
+#soulName i{display:inline-block;font-style:normal}
+#soulName i.new{animation:star 1s .7s backwards}
+@keyframes star{0%{transform:scale(5) rotate(-200deg);opacity:0}55%{transform:scale(.8);opacity:1}75%{transform:scale(1.6)}100%{transform:none}}
+
+/* 迷伝言カード */
+#ovCard{z-index:4;background:rgba(28,18,52,.94)}
+#cardImg{display:block;width:100%;height:auto;aspect-ratio:1/1;flex:none;margin:.6em 0 .4em;border:.2em solid #fff6e0;border-radius:.8em;
+  -webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;touch-action:auto;animation:born .5s backwards}
+.subs.wide{width:100%}
+.sub.hot{background:#ffb3c6}
+
+#logCap{font-size:.74em;font-weight:bold;color:#574b70;text-align:left;margin:.15em .3em 0}
+#logs{max-height:5em;overflow-y:auto;touch-action:pan-y;text-align:left;background:#f1e3c6;border-radius:.6em;padding:.35em .7em;margin:.15em 0 .25em}
+.tall #logs{max-height:8em}
+/* 続きがあるときは、下のはしをぼかして知らせる */
+#logs.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 1.7em),rgba(0,0,0,.12));mask-image:linear-gradient(#000 calc(100% - 1.7em),rgba(0,0,0,.12))}
+.log{font-size:.84em;line-height:1.5;padding:.28em 0;border-bottom:.08em dashed #b9a684}
+.log:last-child{border:0}
+.log .s{color:#574b70}
+.log .h{font-weight:bold}
+.log .ng{color:#d23b2f}
+
+/* 低い画面（小さいスマホ・横長のPC）。タイトルの絵と、結果画面のボタンが切れないように全体をつめる */
+.low h1{font-size:1.7em;margin-top:.45em}
+.low .panel{padding:.55em .8em .65em}
+.low .how{line-height:1.5}
+.low .big{padding:.55em 0;margin-top:.4em}
+.low .subs{margin-top:.5em}
+.low .tabs{margin-top:.2em}
+.low #ovEnd{padding:.7em 1.1em}
+.low #ovEnd h2{font-size:1.35em;margin-bottom:.1em}
+.low #endSub{font-size:.88em}
+.low .endp{margin-top:.35em}
+.low .rank{font-size:1.02em}
+.low .score{font-size:1.12em;margin:0 0 .15em}
+.low #mei{padding:.3em .6em .4em;margin:.1em 0 .2em}
+.low #soulBox{margin:.2em 0;padding:.15em .6em}
+.low #soulBox canvas{width:4em;height:4em}
+.low #soulBox span{font-size:.7em}
+#endGift{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}

@@ -301,5 +301,20 @@
   "verdict": null,
   "tweet_id": "2136401675888087232",
   "status": "posted"
+ },
+ {
+  "number": 18,
+  "title": "来世まで糸電話",
+  "description": "こわれた伝言に、相手が本気で返事する糸電話ゲーム。最後は来世の自分に電話！",
+  "category": "game",
+  "hours": 14,
+  "post_at": "2026-12-26T19:00:00+09:00",
+  "data_bytes": 456083,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]
