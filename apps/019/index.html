@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>屋上ブラックホール園芸部</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1a1026;overscroll-behavior:none}
+body{font-family:"Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;color:#33203d;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#wrap{position:fixed;top:0;left:50%;transform:translateX(-50%);height:100%;width:100%;font-size:10px;overflow:hidden;background:#5a4a8c}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:.3em solid #ffe14d;outline-offset:.2em}
+.tools{position:absolute;top:1em;right:1em;display:flex;gap:.6em;z-index:5}
+.tools button{width:4em;height:4em;border-radius:1.2em;background:rgba(51,32,61,.6);display:grid;place-items:center}
+.tools button[hidden]{display:none}
+.tools svg{width:2.2em;height:2.2em;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.off .wave{display:none}.tools button:not(.off) .cross{display:none}
+.ov{position:absolute;inset:0;display:none;z-index:3;flex-direction:column;align-items:center}
+.ov.on{display:flex}
+/* 図鑑のマスや枠を続けて押しても、画面が拡大しないように */
+.ov,.panel,#zcv,#rcv{touch-action:manipulation}
+.dim{background:rgba(26,16,38,.62);justify-content:center;padding:1.4em}
+#title{justify-content:space-between;padding:1.6em 1.6em 1.8em;pointer-events:none}
+#title>*{pointer-events:auto}
+h1{font-size:1em;line-height:1.1;text-align:center;color:#fff;font-weight:900;pointer-events:none;white-space:nowrap}
+h1 span{text-shadow:0 .08em 0 #33203d,.06em 0 0 #33203d,-.06em 0 0 #33203d,0 -.06em 0 #33203d,.05em .05em 0 #33203d,-.05em .05em 0 #33203d}
+h1 .a{display:block;font-size:2.7em;color:#ffe9a8}
+h1 .b{display:block;font-size:4.7em;letter-spacing:-.02em}
+h1 .c{display:block;font-size:3.6em;color:#ff9cc2}
+.bot{width:100%;display:flex;flex-direction:column;gap:.9em;align-items:center}
+.how{width:100%;background:#fffaf0;border:.25em solid #33203d;border-radius:1.4em;padding:.8em 1.2em;list-style:none}
+.how li{font-size:1.3em;line-height:1.55;font-weight:700}
+.how b{color:#d92e62}
+#pNow{background:#e9f6ff}
+.main{font-size:2.2em;font-weight:900;padding:.55em 1.2em;border-radius:.7em;background:#ffd23e;border:.13em solid #33203d;box-shadow:0 .2em 0 #33203d;min-width:11em}
+.main:active{transform:translateY(.15em);box-shadow:0 .05em 0 #33203d}
+#bStart{padding:.38em 1.2em .42em;line-height:1.25;white-space:nowrap}
+#bStart small{display:block;font-size:.6em;font-weight:800;color:#6b3a00}
+#bShopX[hidden]{display:none}
+.sub{font-size:1.4em;font-weight:800;padding:.65em 1.1em;border-radius:.8em;background:#fffaf0;border:.16em solid #33203d}
+.row{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center;align-items:center}
+.day{font-size:1.5em;font-weight:900;width:2.55em;height:2.55em;border-radius:.7em;background:#fffaf0;border:.15em solid #33203d}
+.day:disabled{background:#6d5f7a;color:#fff;border-style:dashed;cursor:default}
+#best{font-size:1.4em;font-weight:900;padding:0 .3em}
+#best[hidden]{display:none}
+.panel{width:100%;max-width:36em;background:#fffaf0;border:.3em solid #33203d;border-radius:1.8em;padding:1.8em 1.5em;display:flex;flex-direction:column;gap:1.1em;align-items:center;max-height:100%;overflow-y:auto;overflow-x:hidden}
+.panel>*{flex:none;max-width:100%}
+.panel h2{font-size:2.5em;font-weight:900;text-align:center;line-height:1.25}
+.panel p{font-size:1.45em;font-weight:700;text-align:center;line-height:1.55}
+.panel .score{font-size:4.2em;font-weight:900;color:#d92e62;line-height:1.1;font-variant-numeric:tabular-nums}
+.card{width:100%;display:flex;gap:1.1em;align-items:center;text-align:left;background:#fff;border:.25em solid #33203d;border-radius:1.3em;padding:1em 1.1em}
+.card:active{background:#ffeeb0}
+/* おすすめの札。カードの上のふちに重ねて、高さを増やさない */
+.card{position:relative}
+.card em{position:absolute;top:-.85em;right:.7em;font-style:normal;font-size:1.15em;font-weight:800;line-height:1.4;padding:0 .7em;border-radius:.7em;background:#d92e62;color:#fff;border:.12em solid #33203d;white-space:nowrap}
+.pc{display:none}
+@media (hover:hover) and (pointer:fine){.how li.pc{display:list-item}}
+.card i{flex:none;font-style:normal;font-size:2.3em;font-weight:900;width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;color:#fff;background:#4fae62}
+.card i canvas{width:1.75em;height:1.75em;display:block}
+.card span{font-size:1.35em;font-weight:700;line-height:1.4}
+.card strong{display:block;font-size:1.22em}
+#zcv{width:33em;height:33em;flex:none;display:block}
+#rcv{width:28em;height:11.55em;flex:none;display:block;cursor:pointer;border:.2em solid #33203d}
+/* 記念写真。ゆっくり色が出てくる */
+#pimg{width:27em;height:33.9em;flex:none;display:block;border:.1em solid #d6c4ac;box-shadow:0 .4em 1em rgba(51,32,61,.35);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#photo.on #pimg{animation:develop 1.3s ease-out}
+@keyframes develop{0%{filter:brightness(2.2) saturate(.1);transform:translateY(-2em) rotate(-3deg)}100%{filter:none;transform:none}}
+@media (prefers-reduced-motion:reduce){#photo.on #pimg{animation:none}}
+/* 下のボタンは、中身が長くても必ず見える */
+.foot{position:sticky;bottom:0;width:100%;background:#fffaf0;padding-top:.4em;z-index:1}
+.foot .main{font-size:1.9em;min-width:0;padding:.6em .8em;white-space:nowrap;margin-bottom:.2em}
+.foot .sub{white-space:nowrap;padding:.65em .75em}
+#result .panel{gap:.75em;padding:1.4em 1.5em}
+#scv{width:32em;height:6.6em;flex:none;display:block}
+#rcv[hidden],#scv[hidden]{display:none}
+#shopO:empty{display:none}
+.rank{font-size:1.5em;white-space:nowrap;font-weight:900;color:#fff;background:#4fae62;border-radius:.6em;padding:.25em .9em}
+#result .rank{visibility:hidden}
+#result .rank.in{visibility:visible;animation:stamp .32s ease-out}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-14deg);opacity:0}70%{transform:scale(.92) rotate(3deg);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#result .rank.in{animation:none}}
+.panel p.hint{font-size:1.3em;color:#24703f}
+.panel p.next{font-size:1.3em;color:#7a5a2a}
+.day{line-height:1.1}
+.day.st{height:3.1em}
+.day small{display:block;font-size:.68em;letter-spacing:-.04em;color:#e08a00;margin-top:.1em}
+.day:disabled small{color:#efe6f5;letter-spacing:0}
+.day.next{background:#ffd23e}
+.day.next small{color:#7a4a00}
+#bDaily{background:#ff9cc2}
+#title .sub{padding:.45em .9em;line-height:1.25}
+#title .sub small{display:block;font-size:.84em;font-weight:700}
+.panel p.diary{font-size:1.35em;background:#fff;border-left:.35em solid #ff9cc2;padding:.5em .8em;text-align:left;width:100%}
+.panel p.diary:empty{display:none}
+#zMemo{font-size:1.35em;min-height:3.1em;display:grid;place-items:center;width:100%}
+.copy{font-size:1.3em;font-weight:800;padding:.6em 1.2em;border-radius:.8em;background:#ffe3ee;border:.14em solid #33203d}
+.copy:active{background:#ffc4da}
+#zcv{cursor:pointer}
+#zMemo{white-space:pre-line}
+/* 買い出し画面。お客さんからの手紙がふえても、PCの画面に収まるようにつめる */
+#shop .panel{gap:.8em;padding:1.3em 1.4em}
+#shop .card{padding:.7em 1em}
+#shop .sub{white-space:nowrap}
+#shop .sub[hidden]{display:none}
+.letter{width:100%;display:flex;gap:.8em;align-items:center;background:#fff6fa;border:.2em dashed #ff9cc2;border-radius:1.1em;padding:.5em .8em}
+.letter[hidden]{display:none}
+.letter canvas{width:7em;height:4.8em;flex:none;display:block}
+.letter p{flex:1;min-width:0;font-size:1.35em;line-height:1.4;text-align:left}
+.letter small{display:block;font-size:.84em;color:#b02a5c}
+#shop.on .letter{animation:letter .45s ease-out}
+@keyframes letter{0%{transform:translateY(-1.4em) rotate(-2deg);opacity:0}70%{transform:translateY(.2em) rotate(.5deg);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#shop.on .letter{animation:none}}
+/* 枠は、下からふわっと出る */
+.dim.on .panel{animation:rise .3s ease-out}
+@keyframes rise{0%{transform:translateY(2.4em) scale(.96);opacity:0}70%{transform:translateY(-.3em) scale(1.005);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.dim.on .panel{animation:none}}
+/* PCなど横に広い画面：左右に屋上の続きを出す */
+#side{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#side[hidden],.row[hidden]{display:none}
+#wrap{box-shadow:0 0 0 .3em #33203d,0 0 4em rgba(26,16,38,.7)}
+#title .how{padding:.9em 1.2em}
+#title .how li{font-size:1.5em;text-align:center}
+/* 高さが足りない横長の画面では、結果と買い出しをつめて、下のボタンまで収める */
+@media (min-aspect-ratio:64/100){
+  #result .panel{gap:.55em;padding:1.1em 1.4em}
+  #rcv{width:23em;height:9.5em}
+  .copy{font-size:1.2em;padding:.4em 1em}
+  #shop .panel{gap:.65em;padding:1.1em 1.4em}
+  #shop .card{padding:.5em 1em}
+  .letter{padding:.35em .8em}
+  #pause .panel{gap:.7em;padding:1.1em 1.4em}
+  #pause .how{padding:.5em 1em}
+  #pause .main{font-size:1.9em}
+}
+</style>
+</head>
+<body>
+<canvas id="side" aria-hidden="true" hidden></canvas>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+
+  <div class="tools">
+    <button id="bPause" aria-label="一時停止" hidden><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="bMute" aria-label="音の入り切り"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/><path class="wave" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  </div>
+
+  <div id="title" class="ov on">
+    <h1><span class="a">屋上</span><span class="b">ブラックホール</span><span class="c">園芸部</span></h1>
+    <div class="bot">
+      <ul class="how">
+        <li><b>押しっぱなし</b>で回すと育つ</li>
+        <li>札の周回数になったら<b>金色の帯で離す</b></li>
+        <li>部長が食べると太る。<b>満タンで終了</b></li>
+      </ul>
+      <button class="main" id="bStart">部活をはじめる<small>月曜日：5件届けたらクリア</small></button>
+      <div class="row" id="days"></div>
+      <div class="row"><button class="sub" id="bDaily">今日のお題</button><button class="sub" id="bZukan">図鑑</button><span id="best" hidden></span></div>
+    </div>
+  </div>
+
+  <div id="shop" class="ov dim"><div class="panel">
+    <h2 id="shopH">部費で1つ買える</h2><div class="letter" id="letter" hidden><canvas id="lcv"></canvas><p><small id="letH"></small><span id="letB"></span></p></div><p id="shopP"></p><canvas id="scv" hidden></canvas>
+    <div id="cards" style="width:100%;display:flex;flex-direction:column;gap:.9em"></div><p class="next" id="shopO"></p>
+    <button class="sub" id="bShopR" hidden></button><button class="sub" id="bShopX" hidden>タイトルへもどる</button>
+  </div></div>
+
+  <div id="result" class="ov dim"><div class="panel">
+    <h2 id="resH"></h2><p id="resP"></p><div class="row"><div class="score" id="resS"></div><div class="rank" id="resR"></div></div><p id="resD"></p><p class="diary" id="resL"></p><p class="hint" id="resT"></p>
+    <canvas id="rcv"></canvas><p class="next" id="resN"></p><div class="row"><button class="copy" id="bPhoto">記念写真を見る</button><button class="copy" id="bCopy">結果をコピー</button></div>
+    <div class="row foot"><button class="main" id="bRetry"></button><button class="sub" id="bHome">タイトルへ</button></div>
+  </div></div>
+
+  <div id="photo" class="ov dim"><div class="panel">
+    <img id="pimg" alt="部活の記念写真"><p>写真を長押しすると保存できます<br>（PCは右クリック）</p>
+    <button class="sub" id="bPClose">とじる</button>
+  </div></div>
+
+  <div id="pause" class="ov dim"><div class="panel">
+    <h2>休けい中</h2><p id="pMsg">部長も息をとめて待っています</p>
+    <ul class="how" id="pNow" hidden></ul>
+    <ul class="how"><li>注文の周回数になったら、<b>金色の帯で離す</b></li><li id="pBull">帯の中の<b>星</b>で離すと、どまんなか。<b>続けるほど</b>高得点</li><li>短く押しても回る。<b>次のタップ</b>で飛ばす</li><li class="tue"><b>札を押す</b>と、その人の品を投げられる</li><li id="pLob"><b>水色の印</b>で離すと、山なりで+150点</li><li>飲みこまれる・客が帰ると<b>食べすぎ</b>が増える</li><li>星3つ：クリア・食べすぎ0・全部ぴったり</li><li class="pc">PC：<b>スペース</b>で回す・飛ばす。<b>左右キー</b>で品物えらび</li><li id="pWish">右上は部長の<b>お願い</b>。かなえると良いことがある</li></ul>
+    <button class="main" id="bResume">つづける</button><div class="row"><button class="sub" id="bAgain">最初からやり直す</button><button class="sub" id="bQuit">タイトルへ</button></div>
+  </div></div>
+
+  <div id="zukan" class="ov dim"><div class="panel" style="padding:1.2em 1em">
+    <h2 id="zH" style="font-size:2em">時短熟成図鑑</h2><canvas id="zcv"></canvas><p id="zMemo"></p>
+    <div class="row foot"><button class="sub" id="bZPage">2ページ →</button><button class="sub" id="bZTab">称号を見る</button><button class="sub" id="bZClose">とじる</button></div>
+  </div></div>
+</div>
+<script src="items.js"></script>
+<script src="deco.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
