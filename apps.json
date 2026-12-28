@@ -333,8 +333,11 @@
   "data_bytes": 329245,
   "test_ok": true,
   "warn_reason": "",
-  "votes": null,
-  "verdict": null,
+  "votes": {
+   "god": 0,
+   "trash": 0
+  },
+  "verdict": "even",
   "tweet_id": "2137126345926992064",
   "status": "posted"
  },
