@@ -337,5 +337,20 @@
   "verdict": null,
   "tweet_id": "2137126345926992064",
   "status": "posted"
+ },
+ {
+  "number": 20,
+  "title": "四畳半しょぼ魔法陣",
+  "description": "線を描くと立派な魔法陣。効果は「冷蔵庫に足がはえる」程度。大家さんにもかけて家賃0円へ。",
+  "category": "other",
+  "hours": 5,
+  "post_at": "2026-12-28T19:00:00+09:00",
+  "data_bytes": 250587,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]
