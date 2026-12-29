@@ -355,5 +355,20 @@
   "verdict": null,
   "tweet_id": "2137488764738081232",
   "status": "posted"
+ },
+ {
+  "number": 21,
+  "title": "プリン校舎を起こすな",
+  "description": "眠る巨大プリンの頭に学校を建てるバランスゲーム。起こすと校舎が空へ飛んで廃校。",
+  "category": "game",
+  "hours": 19,
+  "post_at": "2026-12-29T19:00:00+09:00",
+  "data_bytes": 473482,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]

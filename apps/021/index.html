@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>プリン校舎を起こすな</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --caramel:#6b3416; --caramel2:#8f4a1f; --custard:#ffdf86; --cream:#fff8e6;
+  --board:#2f5b4a; --board2:#3a6d59; --ink:#4a2a16; --red:#d2452f;
+  --font:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI","Meiryo",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#bfe3ea;font-family:var(--font);color:var(--ink);
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font-family:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #2b6fb0;outline-offset:2px}
+
+.corner{position:fixed;top:8px;right:8px;display:flex;gap:6px;z-index:5}
+/* 横に 広い 画面では、点数の すぐ右に おく（点数の 幅は draw.js の drawHud と 同じ 計算） */
+@media (min-width:600px){.corner{right:max(8px,calc(50vw - min(53.85vw,32.81vh) - 96px))}}
+.corner button{width:40px;height:40px;border-radius:12px;background:var(--cream);border:2px solid var(--caramel);
+  font-size:17px;font-weight:700;line-height:1;color:var(--caramel)}
+.corner button.off{background:#d9cdb8;text-decoration:line-through}
+#btnPause{display:none}
+body.playing #btnPause{display:block}
+body.picking #btnPause{display:none}
+
+.ov{position:fixed;inset:0;display:none;z-index:3;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ov.on{display:block}
+.in{width:100%;max-width:400px;margin:0 auto;padding:14px 18px 24px}
+
+/* タイトル */
+#title{pointer-events:none}
+#title .in{padding-top:max(26px,5vh)}
+#title button{pointer-events:auto}
+.logo{line-height:1.08;font-weight:900;color:var(--caramel);
+  text-shadow:0 0 0 #fff,2px 2px 0 var(--cream),-2px 2px 0 var(--cream),2px -2px 0 var(--cream),-2px -2px 0 var(--cream),0 5px 0 rgba(107,52,22,.22)}
+.logo .a{display:block;font-size:clamp(34px,10.6vw,44px);transform:rotate(-2deg)}
+.logo .b{display:block;font-size:clamp(50px,16vw,68px);margin-left:.5em;color:var(--red);transform:rotate(1deg)}
+.board{background:var(--board);border:6px solid #b98149;border-radius:6px;color:#f4f7ee;padding:10px 12px;margin:16px 0 14px;
+  font-size:clamp(12px,3.6vw,14px);line-height:1.7;font-weight:700}
+.board em{font-style:normal;color:#ffe48a}
+.btn{display:block;width:100%;min-height:54px;border-radius:16px;font-size:19px;font-weight:900;background:var(--caramel);color:#fff3d2;
+  box-shadow:0 5px 0 #3f1c0a;margin-bottom:12px}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #3f1c0a}
+.btn.sub{background:var(--custard);color:var(--caramel);box-shadow:0 5px 0 #c08a2c;font-size:16px;min-height:48px}
+.btn.sub:active{box-shadow:0 1px 0 #c08a2c}
+.row{display:flex;gap:10px}
+.best{display:inline-block;background:var(--cream);border-radius:8px;padding:3px 10px;font-size:13px;font-weight:700}
+
+/* 校則えらび */
+#perk{background:linear-gradient(rgba(52,40,28,.82) 58%,rgba(52,40,28,.3) 84%)} /* 下は 明るくして、プリンの 寝顔と、えらんだ 校則への はんのうを 見せる。文字は 上の 暗い 所か、カードの 上だけ */
+/* 高さに 余裕が ある 画面では、見出しの 上の 点数と「ねむり」ゲージを 暗くしない（--hb：ゲージの 下の はし。main.js の perkFit） */
+#perk.hud{background:linear-gradient(rgba(52,40,28,.16) var(--hb,76px),rgba(52,40,28,.82) calc(var(--hb,76px) + 20px),rgba(52,40,28,.82) 58%,rgba(52,40,28,.3) 84%)}
+#perk .in{padding-top:max(60px,11vh)}
+#perk h2{color:#fff8e6;font-size:22px;margin-bottom:4px}
+#perk p.sm{color:#ffeec2;font-size:14px;margin-bottom:18px;font-weight:700}
+.card{position:relative;display:block;width:100%;text-align:left;background:#fffdf3;border-radius:3px;padding:20px 16px 15px;margin-bottom:18px;
+  box-shadow:0 6px 0 rgba(0,0,0,.22)}
+.card::before{content:"";position:absolute;top:7px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--red);box-shadow:0 2px 0 #8d2716}
+.card:nth-child(odd){transform:rotate(-.9deg)}
+.card:nth-child(even){transform:rotate(.8deg)}
+.card:active{background:#ffeeb8}
+.card b{display:block;font-size:19px;margin-bottom:4px}
+.card span{font-size:14px;font-weight:700;color:#7a4b22}
+.card i{font-style:normal;float:right;font-size:12px;color:#fff;background:var(--board);border-radius:6px;padding:2px 7px}
+
+/* 通知表 */
+#result{background:rgba(52,40,28,.5)}
+#result .in{padding-top:56px}
+.sheet{position:relative;background:#fffdf3;border-radius:6px;padding:16px 16px 14px;box-shadow:0 8px 0 rgba(0,0,0,.2);margin-bottom:16px;overflow:hidden}
+.sheet .k{padding-right:76px;font-size:13px;font-weight:700;color:#8a5a2c}
+.sheet .school{font-size:21px;font-weight:900;line-height:1.3;margin:2px 0 8px;padding-right:74px}
+.stamp{position:absolute;top:12px;right:10px;width:72px;height:72px}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;border-top:2px solid #e6d3a8;border-bottom:2px solid #e6d3a8;padding:7px 0}
+.big b{font-size:32px;line-height:1}
+.big span{font-size:13px;font-weight:700}
+.big span span{display:inline-block;margin-right:.9em} /* 階数・寝かせた時間・最高点。まとまりごとに 折りかえす */
+.new{color:var(--red)}
+.sheet table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+.sheet td{padding:3px 0;font-weight:700}
+.sheet td:last-child{text-align:right;color:var(--red)}
+.say{font-size:14px;line-height:1.55;background:#fff0c4;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.song{background:var(--board);color:#dbe8dd;border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.75}
+.song div{font-weight:700}
+.song .now{color:#ffe48a}
+.song button{float:right;background:var(--custard);color:var(--caramel);border-radius:8px;padding:6px 10px;font-size:13px;font-weight:900}
+
+/* 図鑑 */
+#zukan,#shop{background:#f5e6c4;z-index:4}
+#zukan h2,#shop h2{font-size:22px;margin:4px 0 2px}
+#shop h3{font-size:16px;margin:16px 0 8px}
+#zukan .cnt,#shop .cnt{font-size:14px;font-weight:700;margin-bottom:12px}
+.tabs{display:flex;gap:8px;margin:10px 0;padding-right:0}
+.tabs button{flex:1;min-height:44px;border-radius:12px;background:#e8d8b2;font-size:15px;font-weight:900;color:#7a5a34}
+.tabs button.on{background:var(--board);color:#fff8e6}
+.zi canvas.pr{width:72px;height:72px}
+.zi canvas.pd{width:64px;height:58px}
+.zi .tx{flex:1;min-width:0}
+.zi .tag{color:var(--red);font-weight:700}
+.zi.use{box-shadow:inset 0 0 0 3px var(--red)}
+.buy{flex:none;width:76px;min-height:44px;border-radius:12px;background:var(--caramel);color:#fff3d2;font-size:14px;font-weight:900}
+.buy.poor{background:#cdbb92;color:#6b5530}
+.buy:disabled{background:var(--board);color:#e9f2e4;cursor:default}
+.photo{display:block;width:100%;height:auto;border:5px solid #fff;border-radius:3px;box-shadow:0 2px 6px rgba(74,42,22,.35);margin:12px 0 8px}
+.alb{margin-bottom:20px}
+.alb b{display:block;font-size:17px}
+.alb span{font-size:14px;font-weight:700;color:#7a4b22}
+.unit{font-size:16px;font-weight:900;color:var(--board);text-align:right;margin-bottom:8px}
+#title .row .btn{flex:1;padding:4px;font-size:15px;line-height:1.25;min-height:54px}
+.zi{display:flex;gap:12px;align-items:center;background:#fffdf3;border-radius:10px;padding:8px;margin-bottom:9px}
+.zi canvas{flex:none;width:132px;height:58px}
+.zi b{font-size:16px;display:block}
+.zi span{font-size:13px;line-height:1.45;display:block}
+.zi.no{background:#e8d8b2;color:#8a7350}
+
+/* 日替わり・深夜・校章・表彰状 */
+.btn.day{background:var(--board);color:#f4f7ee;box-shadow:0 5px 0 #1b3a2f;font-size:16px;min-height:48px;padding:4px 8px}
+.btn.day:active{box-shadow:0 1px 0 #1b3a2f}
+#title .row.four{gap:7px}
+#title .row.four .btn{font-size:14px;padding:4px 0;min-width:0}
+#title .btn small{display:block;font-size:12px}
+#title .btn.lock{background:#dccfae;color:#7a6440;box-shadow:0 5px 0 #a8976f}
+.hd{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+.hd .school{flex:1;min-width:0;margin:0}
+.crest{flex:none;width:58px;height:58px}
+.alb .crest{float:left;margin-right:10px}
+.alb .buy{float:right;margin-left:8px}
+.alb{overflow:hidden}
+.tabs{gap:5px}
+.tabs button{padding:0;font-size:14px;min-width:0}
+.aw{background:#fff6d2;border:3px double #c79a3a;border-radius:4px;padding:8px 12px;margin-bottom:8px;text-align:center}
+.aw b{display:block;font-size:17px;color:var(--red)}
+.aw span{font-size:13px;font-weight:700}
+
+.th{font-size:16px;margin:16px 0 8px}
+.zi .tk{font-size:14px;font-weight:700;line-height:1.5}
+.song .ln{clear:both}
+.song button{min-height:36px;margin-bottom:4px}
+
+/* はじめての人のタイトル */
+.fmsg{display:none}
+body.first .fmsg{display:table;margin:0 auto}
+body.first #goDaily,body.first #title .row.four{display:none}
+body.first #goStory{min-height:72px;font-size:22px;margin-bottom:16px}
+
+/* はじめる ボタン：下に 勝ちの 条件を そえる */
+#title #goStory{line-height:1.25;padding:5px 8px}
+#title #goStory small{font-size:14px;color:#ffdf86}
+body.first #goStory{font-size:24px}
+
+/* 空いた所を さわったとき、はじめる ボタンを 知らせる */
+@keyframes nudge{0%,100%{scale:1}25%{scale:1.05}55%{scale:.98}}
+#goStory.nudge{animation:nudge .4s ease-out;outline:4px solid #ffd23c;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#goStory.nudge{animation:none}}
+
+/* 2回目からは ボタンが ふえるので つめて、プリンの上の 学校を 見せる */
+body:not(.first) #title .board{margin:10px 0}
+body:not(.first) #title .btn{margin-bottom:10px}
+
+/* 校則カードの絵・原因と目標・下に くっつく「もう一回」 */
+.card{overflow:hidden}
+.card .pi{float:left;width:56px;height:56px;margin:0 12px 0 -4px}
+.card b{font-size:17px}
+.tip{background:#eaf3e6;border-left:5px solid var(--board);border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.5}
+.tip b{display:block;color:var(--red);font-size:15px}
+.tip span{display:block;font-weight:700}
+.tip .goal{color:var(--board)}
+.tip span+.goal{margin-top:4px;padding-top:4px;border-top:1px dashed #a9c3a4}
+.tip .news{color:#a5321f;margin-top:2px}
+.foot{position:sticky;bottom:0;z-index:2;display:flex;gap:10px;margin:0 -18px;padding:16px 18px 4px;
+  background:linear-gradient(rgba(74,56,38,0),rgba(74,56,38,.9) 34%)}
+.foot .btn{flex:1;min-width:0;padding:4px;font-size:18px;line-height:1.2;min-height:56px}
+.foot .btn small{display:block;font-size:12px}
+
+/* 学校案内の画像 */
+#poster{background:#f5e6c4;z-index:4}
+#poster .in{padding-top:56px}
+#poster img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 4px 0 rgba(74,42,22,.25);margin-bottom:10px;-webkit-touch-callout:default}
+#poster p{font-size:14px;font-weight:700;text-align:center;margin-bottom:12px}
+#poster a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.sheet .btn.sub{font-size:15px;min-height:44px}
+
+/* 学級日誌 */
+.diary{margin:10px 0 0;padding:8px 10px;border:1.5px solid #c9b58a;border-radius:4px;font-size:14px;line-height:1.5;background:#fffef8}
+.diary b{display:block;font-size:15px;color:var(--board)}
+.diary .dl{display:flex;gap:8px;padding:4px 0;border-top:1px solid #cfe0ea}
+.diary i{flex:none;width:58px;font-style:normal;font-size:12px;line-height:21px;font-weight:700;color:#8a5a2c}
+.diary span{flex:1;min-width:0;font-weight:700}
+
+/* 校則えらびを 360×640でも 一画面に 収める（中身は 時間割こみで およそ506px） */
+#perk .in{padding-top:max(10px,min((100vh - 539px)/2,110px));padding-top:max(10px,min((100dvh - 539px)/2,110px));padding-bottom:12px}
+.tt{display:flex;gap:4px;margin-top:7px;margin-bottom:18px} /* 18：カードが 上から 出てくる とちゅう（stick の 10px と、かたむきの 3px）でも、時間割に かからない */
+.tt div{flex:1;min-width:0;text-align:center;background:var(--board);color:#e9f2e4;border-radius:6px;padding:3px 0;line-height:1.25}
+.tt small{display:block;font-size:12px;font-weight:700}
+.tt small{height:21px;line-height:21px;white-space:nowrap;overflow:hidden}
+.tt .ci{display:inline-block;width:20px;height:18px;margin:1px 1px 0 0;vertical-align:top} /* その時間の さいごに くる ボスの 絵（deep.js の chalkIcon）。となりに「ボス」と 書く */
+.tt em{font-style:normal}
+.tip .tt .ci{width:15px;height:14px;margin-top:3px} /* 通知表の 時間割は ますが せまい（360pxの 画面で 約41px） */
+.tip .tt em{font-size:11px}
+@media (max-width:350px){.tt .ci{width:15px;height:14px;margin-top:3px}.tt em{font-size:11px}.tip .tt .ci{display:none}}
+.tt b{display:block;font-size:14px}
+.tt .done{background:#8a7b66;color:#fff8e6}
+.tt .done small{color:#ffd0c0}
+.tt .done small.hana{color:#ffe48a}
+#perk #hanaTip{font-size:13px;margin:-3px 0 8px;padding-right:0}
+.tt .now{background:#ffe48a;color:var(--ink);box-shadow:0 0 0 2px var(--red)}
+.tt .now small{color:#a5321f}
+#perk h2{font-size:min(22px,6vw);line-height:1.3;margin-bottom:2px;padding-right:84px}
+#perk p.sm{line-height:1.35;margin-bottom:8px;padding-right:84px}
+#perk .card{padding:19px 12px 8px;margin-bottom:10px;box-shadow:0 4px 0 rgba(0,0,0,.22)}
+#perk .card::before{top:3px;width:10px;height:10px;margin-left:-5px}
+#perk .card .pi{width:48px;height:48px;margin:0 10px 0 -2px}
+#perk .card b{line-height:1.3;margin-bottom:2px}
+#perk .card span{display:block;line-height:1.35;overflow:hidden}
+#perk #redraw{font-size:15px;min-height:44px;margin-bottom:5px}
+#perk p.sm span{display:inline-block;margin-right:.6em}
+
+/* 校則カード：はられる・金のカード・「可決」の はんこ */
+@keyframes stick{from{translate:0 -10px}to{translate:0 0}} /* うすくしない。うしろの 校舎が 透けて、文字と かさなって 見えたため */
+.tip .tt{margin:5px 0 7px}
+.tip .tt b{color:inherit;font-size:14px}
+@keyframes seal{from{opacity:0;transform:rotate(-12deg) scale(2.2)}to{opacity:1;transform:rotate(-12deg) scale(1)}}
+#perk .card{animation:stick .16s ease-out backwards}
+#perk .card.gold{background:linear-gradient(100deg,#fff3b8,#ffd95a 55%,#fff0b0);box-shadow:inset 0 0 0 3px #d99a1c,0 4px 0 rgba(0,0,0,.22)}
+#perk .card.gold i,#perk .card i.rec{background:var(--red)}
+/* 「おすすめ：○○に きく」：校則の 名前の 上の 行に 出す。ピンは 左へ よける */
+#perk .card.rc{padding-top:25px}
+#perk .card.rc::before{left:13%}
+#perk .card i.rec{float:none;position:absolute;top:5px;right:8px;line-height:16px;padding:1px 7px;white-space:nowrap}
+/* カードの すきまから 校舎の 切れはしが 見えて ゴミに 見えたので、カードの うしろだけ さらに 暗くする。えらんだ あとは 外して、ばんざいする 生徒を 見せる */
+#cards{background:linear-gradient(rgba(52,40,28,0),rgba(52,40,28,.75) 16px,rgba(52,40,28,.75) calc(100% - 16px),rgba(52,40,28,0))}
+#cards.done{background:none}
+#cards.done .card{opacity:.45;transition:opacity .15s}
+#cards.done .card.pick{opacity:1;background:#ffeeb8}
+#perk .card.pick::after{content:"可決";position:absolute;right:12px;top:50%;margin-top:-25px;padding:2px 8px;border:4px solid var(--red);border-radius:8px;
+  color:var(--red);background:rgba(255,253,243,.92);font-size:27px;font-weight:900;line-height:1.3;animation:seal .16s ease-in both}
+@media (prefers-reduced-motion:reduce){#perk .card,#perk .card.pick::after{animation:none;transform:none}}
+
+/* 通知表：せまい画面で 校名と 成績が 折れすぎないように */
+.sheet .hd .school{font-size:19px;padding-right:66px}
+.stamp{width:66px;height:66px}
+.sheet table{font-size:13px}
+.sheet td:last-child{white-space:nowrap;padding-left:6px}
+
+/* 成績の 表は たたんで おく。読みたい人だけ ひらく */
+.more{margin-top:10px}
+.more summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 12px;border-radius:8px;background:#f3e4bd;color:#7a4b22;font-size:15px;font-weight:900;cursor:pointer;list-style:none;touch-action:manipulation}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"＋";font-size:18px}
+.more[open] summary::after{content:"−"}
+.more summary:focus-visible{outline:3px solid #2b6fb0;outline-offset:2px}
+
+/* 校歌は 写真の すぐ下。歌っている あいだに 歌詞が 見えるように */
+.sheet .song{margin-bottom:10px;line-height:1.6;padding:7px 12px}
+.song button{min-height:36px;margin-bottom:0}
+.song .now{text-shadow:0 0 8px rgba(255,228,138,.6)}
+.sheet .say{margin:10px 0}
+
+/* 幅320pxくらいの 画面で、右上のボタンが ねむりゲージに かからないように */
+@media (max-width:350px){.corner{top:6px}.corner button{height:36px}}
+
+/* スマホを 横にしたとき：タイトルを 左右に 分けて、ボタンを ぜんぶ 見せる */
+@media (orientation:landscape) and (max-height:500px){
+  #title .in{max-width:760px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto auto 1fr;column-gap:22px;align-items:start;padding-top:10px}
+  #title .logo{grid-area:1/1/3/2}
+  #title .board{grid-area:3/1/6/2}
+  #title .btn,#title .row,#title .best{grid-column:2}
+  #title #goStory{margin-top:44px;min-height:54px}
+  #title .best{justify-self:start}
+}
+
+/* 読みこみ中（大きさは main.js の resize と だいたい 同じ） */
+#pre{position:fixed;left:50%;bottom:0;width:min(100vw,60.9vh);transform:translateX(-50%);display:block}
+#loadMsg{display:none}
+#bestTxt:empty{display:none}
+#goStory.wait{opacity:.65}
+
+/* ことばの とちゅうで 折りかえさない（文は ことばごとに 空白で 区切ってある） */
+.tip,.say,.diary span,.own span,.aw span,.zi span{word-break:keep-all;overflow-wrap:anywhere}
+
+/* 一時停止 */
+#pause .row .btn{flex:1;min-width:0;padding:4px;line-height:1.2}
+#pause .btn small{display:block;font-size:12px}
+/* わざと 起こす ボタン：黄色と 黒の しましま */
+.btn.no.ask{animation:ask .32s ease-out}
+.btn.no.ask b{background:#fff8e6;color:#a5321f}
+.btn.no small{font-weight:700}
+#pause .btn.no small{font-size:13px}
+@keyframes ask{0%,100%{translate:0}25%{translate:-7px}60%{translate:5px}}
+@media (prefers-reduced-motion:reduce){.btn.no.ask{animation:none}}
+.btn.no{margin-top:30px;padding:9px;background:repeating-linear-gradient(-45deg,#ffd23c 0 12px,#3a2418 12px 24px);box-shadow:0 5px 0 #8d2716}
+.btn.no:active{box-shadow:0 1px 0 #8d2716}
+.btn.no b{display:block;background:var(--red);color:#fff8e6;border-radius:9px;padding:7px 4px;font-size:18px}
+#pause{background:rgba(52,40,28,.6)}
+#pause .in{padding-top:max(60px,9vh);padding-top:max(60px,calc(min(19vw,11.6vh) + 10px))} /* 「休み時間」を うしろの ねむりゲージ（下の はしは 画面の 倍率 × 74）に かさねない */
+.own{background:var(--board);color:#e9f2e4;border:5px solid #b98149;border-radius:6px;padding:8px 12px;margin-bottom:16px;font-size:14px;line-height:1.6;font-weight:700}
+.own b{display:block;color:#ffe48a}
+.own span{display:block}
+#pause h2{color:#fff8e6;font-size:26px;margin-bottom:18px;text-align:center}
+.pc{display:none;color:#ffeec2;font-size:14px;line-height:1.6;font-weight:700;text-align:center}
+.fmsg{text-align:center}
+.keys{display:none}
+@media (hover:hover) and (pointer:fine){.pc,.keys{display:block}} /* キーボードの 操作は、マウスの ある 端末だけに 出す（スマホの 画面は かわらない） */
+</style>
+</head>
+<body class="first">
+<!-- 読みこんでいる あいだの 絵。そろったら canvas の 絵に かわる -->
+<svg id="pre" viewBox="0 0 390 250" aria-hidden="true"><path d="M0 40Q90 0 200 34T390 24V250H0Z" fill="#a9cf9c"/><ellipse cx="195" cy="228" rx="190" ry="16" fill="#fff"/><path d="M55 30Q195 8 335 30L367 212Q368 228 350 228H40Q22 228 23 212Z" fill="#ffd970"/><path d="M55 30Q195 8 335 30L341 60Q325 72 310 54Q290 40 270 58Q240 78 215 54Q190 38 165 58Q130 74 110 52Q80 40 49 60Z" fill="#8f4a1f"/><path d="M137 154q14 12 28 0M225 154q14 12 28 0" fill="none" stroke="#6b3416" stroke-width="4" stroke-linecap="round"/><ellipse cx="121" cy="170" rx="15" ry="8" fill="#f7a35c"/><ellipse cx="269" cy="170" rx="15" ry="8" fill="#f7a35c"/><circle cx="195" cy="176" r="6" fill="#a5321f"/></svg>
+<canvas id="cv"></canvas>
+
+<div class="corner">
+  <button id="btnPause" aria-label="一時停止">II</button>
+  <button id="btnMute" aria-label="音を消す・鳴らす">♪</button>
+</div>
+
+<section id="title" class="ov on"><div class="in">
+  <h1 class="logo"><span class="a">プリン校舎を</span><span class="b">起こすな</span></h1>
+  <div class="board">
+    <em>タップ</em>：眠るプリンの頭に 教室を落とす<br>
+    <em>なでる</em>：校舎の ゆれと かたむきが 直る<br>
+    <em>チャイムまでに 積めばクリア</em>、起こしたら廃校
+  </div>
+  <button class="btn" id="goStory">登校する<small>6時間目まで 起こさなければ 開校！</small></button>
+  <button class="btn day" id="goDaily">きょうの時間割</button>
+  <div class="row four">
+    <button class="btn sub" id="goEndless">終わらない<br>放課後</button>
+    <button class="btn sub" id="goNight">深夜補習<small id="nightSub"></small></button>
+    <button class="btn sub" id="goZukan">図鑑と<br>表彰状</button>
+    <button class="btn sub" id="goShop">購買部</button>
+  </div>
+  <span class="best fmsg">画面の どこを タップしても はじまります<span class="keys">キーボード：スペースで 落とす　← →で なでる</span></span>
+  <span class="best" id="loadMsg">うまく 読みこめませんでした。タップで もう一度</span>
+  <span class="best" id="bestTxt"></span>
+</div></section>
+
+<section id="perk" class="ov"><div class="in">
+  <h2>校則を ひとつ 決める</h2>
+  <p class="sm" id="perkSub"></p>
+  <div class="tt" id="tt" aria-label="時間割"></div>
+  <p class="sm" id="hanaTip"></p>
+  <div id="cards"></div>
+  <button class="btn sub" id="redraw">3枚とも ひきなおす（1回だけ）</button>
+</div></section>
+
+<section id="result" class="ov"><div class="in">
+  <div class="sheet">
+    <canvas class="stamp" id="stamp" width="144" height="144"></canvas>
+    <div class="k" id="rKind"></div>
+    <div class="hd"><canvas class="crest" id="crest" width="128" height="128" role="img" aria-label="校章"></canvas><div class="school" id="rSchool"></div></div>
+    <div class="big"><b id="rScore"></b><span id="rFloors"></span></div>
+    <canvas class="photo" id="photo" width="640" height="272" role="img" aria-label="建てた校舎の記念写真"></canvas>
+    <div class="song"><button id="rSong">もう一度 歌う</button><div id="rLyrics"></div></div>
+    <div class="tip" id="rTip"></div>
+    <div class="say" id="rSay"></div>
+    <button class="btn sub" id="rPoster">学校案内を 画像にする</button>
+    <div class="diary" id="rDiary"></div>
+    <details class="more"><summary>くわしい 成績</summary><table><tbody id="rTable"></tbody></table></details>
+    <div id="rAward"></div>
+    <div class="unit" id="rUnit"></div>
+  </div>
+  <div class="foot"><button class="btn" id="cont"></button><button class="btn" id="again">もう一回 寝かせる</button></div>
+  <div class="row">
+    <button class="btn sub" id="toShop">購買部</button>
+    <button class="btn sub" id="toTitle">タイトルへ</button>
+  </div>
+</div></section>
+
+<section id="poster" class="ov"><div class="in">
+  <img id="pImg" alt="建てた学校の案内">
+  <p>保存できない ときは、画像を 長押し</p>
+  <a class="btn" id="pSave" download="purin-kousha.png">画像を 保存する</a>
+  <button class="btn day" id="pCopy">投稿用の 文章を コピー</button>
+  <button class="btn sub" id="pBack">通知表に もどる</button>
+</div></section>
+
+<section id="pause" class="ov"><div class="in">
+  <h2>休み時間</h2>
+  <button class="btn" id="resume">授業に もどる</button>
+  <div class="own" id="pTip"></div>
+  <div class="own" id="pPerks"></div>
+  <div class="row">
+    <button class="btn sub" id="retry">最初から</button>
+    <button class="btn sub" id="quit">早退する<small>タイトルへ</small></button>
+  </div>
+  <button class="btn no" id="wakeUp"><b><span id="wakeA">ぜったいに 押すな</span><small id="wakeB">押しても いいことは ない</small></b></button>
+  <p class="pc">スペース：落とす　← →：なでる　↑：とっておき<br>1・2・3：校則を えらぶ　P：休み時間・もどる</p>
+</div></section>
+
+<section id="zukan" class="ov"><div class="in">
+  <h2>教室図鑑</h2>
+  <div class="tabs"><button id="zRooms" class="on">部屋</button><button id="zPairs">組合せ</button><button id="zTalk">寝言</button><button id="zAward">表彰状</button><button id="zAlbum">アルバム</button></div>
+  <div class="cnt" id="zCnt"></div>
+  <div id="zList"></div>
+  <button class="btn" id="zBack">もどる</button>
+</div></section>
+
+<section id="shop" class="ov"><div class="in">
+  <h2>購買部</h2>
+  <div class="cnt" id="sUnit"></div>
+  <h3>プリンを えらぶ</h3>
+  <div id="sPuds"></div>
+  <h3>学用品（ずっと 使える）</h3>
+  <div id="sGoods"></div>
+  <button class="btn" id="sBack">もどる</button>
+</div></section>
+
+<script>
+/* 部品を 1つずつ 順番に 読む。いちどに たくさん たのむと、サーバーに ことわられて 1つ 欠け、絵が 出なくなることが あった。
+   読めなかった ものは、少し 待って 読みなおす。読みおわる 前の タップは おぼえておいて、そろったら すぐ はじめる */
+(function () {
+  'use strict';
+  var FILES = ['data', 'audio', 'draw', 'extra', 'lunch', 'clean', 'deep', 'poster', 'diary', 'lesson', 'title', 'bird', 'props', 'main'];
+  var i = 0, miss = 0, failed = false, tapped = null, start = document.getElementById('goStory'), msg = document.getElementById('loadMsg');
+  function next() {
+    if (i >= FILES.length) { ready(); return; }
+    var s = document.createElement('script'); s.src = 'js/' + FILES[i] + '.js';
+    s.onload = function () { i++; miss = 0; next(); };
+    s.onerror = function () {
+      s.remove(); miss++;
+      if (miss < 8) { setTimeout(next, 150 * miss); return; }
+      failed = true; start.classList.remove('wait'); msg.style.display = 'inline-block';
+    };
+    document.body.appendChild(s);
+  }
+  function early(e) {
+    if (failed) { failed = false; miss = 0; msg.style.display = ''; next(); }
+    var b = e.target && e.target.closest ? e.target.closest('button') : null;
+    tapped = b ? b.id : 'any'; if (tapped !== 'btnMute') start.classList.add('wait');
+  }
+  function ready() {
+    document.removeEventListener('click', early, true); start.classList.remove('wait');
+    var p = document.getElementById('pre'); if (p) p.remove();
+    if (!tapped) return;
+    var b = tapped !== 'any' ? document.getElementById(tapped) : document.body.classList.contains('first') ? start : null; // はじめての人は どこを さわっても はじまる
+    if (b) b.click();
+  }
+  document.addEventListener('click', early, true);
+  next();
+})();
+</script>
+</body>
+</html>
