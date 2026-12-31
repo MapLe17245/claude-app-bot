@@ -1,0 +1,205 @@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#1c1b2e}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","BIZ UDPGothic","Yu Gothic UI","Noto Sans JP",sans-serif;color:#26233a;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* ボタンのすき間を続けて押しても、画面が拡大しないようにする */
+#app{touch-action:manipulation;position:fixed;inset:0;overflow:hidden;--d:240px;--c:#17c964}
+#town{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;display:block}
+
+/* 条文の看板 */
+#plate{position:absolute;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);width:min(calc(100% - 16px),460px);min-height:88px;
+  display:flex;align-items:center;gap:10px;padding:9px 12px;background:#fffdf5;border-radius:12px;border:3px solid #26233a;pointer-events:none}
+#chip{position:relative;flex:none;width:40px;height:40px;border-radius:50%;background:var(--c);border:3px solid #26233a}
+#ptext{flex:1;min-width:0}
+#phead{display:flex;align-items:baseline;gap:8px;line-height:1.25}
+#pno{font-size:12px;font-weight:700;color:#6d6884;white-space:nowrap}
+#pname{font-size:18px;font-weight:800;white-space:nowrap}
+#plaw{font-size:13.5px;line-height:1.45;margin-top:2px}
+/* 「と。」だけが次の行に残らないよう、2行の長さをそろえ、言葉の切れ目で折り返す（対応していないブラウザでは、ふつうに折り返す） */
+#plate:not(.long) #plaw,#toast{text-wrap:balance;word-break:auto-phrase}
+.ent p,.ent em,.bsec p{text-wrap:pretty}
+/* ハンコは色の丸の下に押す（長い条文名や本文と重ならない） */
+#stamp{position:absolute;left:50%;top:22px;width:44px;margin-left:-22px;padding:1px 0;text-align:center;white-space:nowrap;line-height:1.3;background:#fffdf5;border:2.5px solid #d3202f;border-radius:5px;color:#d3202f;font-size:13px;font-weight:900;transform:rotate(-9deg);opacity:0}
+#stamp.on{opacity:1}
+#stamp.hit{animation:hit .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes hit{0%{transform:rotate(12deg) scale(1.9);opacity:0}60%{transform:rotate(-9deg) scale(.9);opacity:1}100%{transform:rotate(-9deg) scale(1);opacity:1}}
+
+#toast{position:absolute;left:50%;top:calc(var(--pt,96px) + 5px);transform:translate(-50%,-12px);opacity:0;transition:.25s;pointer-events:none;
+  width:max-content;max-width:94%;text-wrap:balance;background:#26233a;color:#fff;font-size:13px;font-weight:700;padding:7px 14px;border-radius:9px;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 信号の操作盤 */
+#panel{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:470px;display:flex;justify-content:space-between;align-items:center;
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:#26263c;border-radius:20px 20px 0 0;box-shadow:0 -4px 0 var(--c);transition:box-shadow .2s}
+#dialbox{position:relative;width:var(--d);height:var(--d);flex:none}
+#dial{width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#hint{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px;border-radius:50%;border:3px solid #fff;color:#fff;font-size:12px;font-weight:800;
+  display:grid;place-items:center;background:rgba(20,18,40,.72);pointer-events:none;opacity:0}
+#hint.on{animation:trace 3.4s linear infinite;opacity:1}
+@keyframes trace{from{transform:translate(calc(var(--d)*.5),calc(var(--d)*.5)) rotate(0) translateY(calc(var(--d)*-.4)) rotate(0)}
+  to{transform:translate(calc(var(--d)*.5),calc(var(--d)*.5)) rotate(360deg) translateY(calc(var(--d)*-.4)) rotate(-360deg)}}
+#sig,#side{width:62px;height:var(--d);display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+/* 音のボタンは、輪の右下のあいたすみに置く（右の列のボタンをへらすため） */
+#bsnd{position:absolute;right:0;bottom:0;width:36px;height:36px;padding:0;border-radius:50%;background:#45456a;display:grid;place-items:center}
+#bsnd svg{width:23px;height:23px;display:block;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#bsnd .sp{fill:#fff}
+#bsnd .mu,#bsnd.mute .wv{display:none}
+#bsnd.mute .mu{display:inline;stroke:#ff9aa8}
+.lamp.hold{animation:hold .55s linear forwards}
+@keyframes hold{to{transform:scale(.86);box-shadow:inset 0 0 0 11px #fff}}
+.lamp{width:calc(var(--d)*.2);height:calc(var(--d)*.2);flex:none;border-radius:50%;border:4px solid #11111f;box-shadow:inset 0 5px 0 rgba(255,255,255,.35);transition:transform .15s}
+.lamp.lit{outline:3px solid #fff;outline-offset:0}
+#auto,#mix{width:100%;height:calc(var(--d)*.145);border-radius:10px;background:#45456a;color:#fff;font-weight:800;font-size:13px}
+#mix{height:calc(var(--d)*.165);background:linear-gradient(100deg,#18c8f0 49%,#ff86bd 51%);color:#1c1b2e;font-size:15px;font-weight:900}
+#auto.on{background:#ffd21a;color:#26233a}
+#mix.on{background:#ffd21a;outline:3px solid #fff}
+#mix.new{animation:mixpop .7s ease-in-out 6}
+@keyframes mixpop{50%{transform:scale(1.05);box-shadow:0 0 0 3px #fff}}
+/* 手引き */
+.tgrp{padding:14px 14px 5px;font-size:14px;font-weight:900;color:#6a35cf}
+.tgrp small{display:block;font-size:12px;font-weight:700;color:#6d6884;line-height:1.5}
+.ent.todo i{border-style:dashed;border-color:#a9a4b8}
+.ent.todo.done i{border:3px solid #26233a;background:#17c964;color:#08331a}
+.ent.todo div{flex:1;min-width:0}
+.try{flex:none;min-width:58px;padding:8px 6px;border-radius:9px;background:#26233a;color:#fff;font-size:12px;line-height:1.2;font-weight:800;text-align:center}
+.done .try{background:#e9e3d2;color:#26233a}
+.try.wait{background:none;color:#6d6884}
+.ent.next{background:#fff0b8}
+.ent.next .try{background:#d3202f;color:#fff}
+.nx{display:table;margin-bottom:3px;padding:2px 7px;border-radius:6px;background:#26233a;color:#ffd21a;font-size:11px;line-height:1.3;font-weight:800}
+.keys{padding:9px 14px;font-size:12.5px;font-weight:700;line-height:1.5;background:#f1ead8}
+/* 「条例」のページの、見出しへ飛ぶボタン */
+.jump{position:sticky;top:0;z-index:1;display:flex;gap:6px;padding:8px 10px;background:#fffdf5;border-bottom:2px solid #26233a}
+.jump button{flex:1 1 0;min-width:0;padding:7px 2px;border-radius:9px;background:#26233a;color:#fff;font-size:13px;line-height:1.25;font-weight:800;white-space:nowrap}
+.jump small{display:block;font-size:11px;font-weight:700;color:#d2d0ea}
+.ent i.num{display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:900}
+#side{gap:5px}
+#side button{flex:1.5 1 0;min-height:0;width:100%;border-radius:12px;background:#45456a;color:#fff;font-weight:800;font-size:12px;line-height:1.25}
+#side small{font-size:10px;font-weight:700;color:#d2d0ea}
+#side #bsnap{flex-grow:1.8;background:#17c964;color:#08331a;font-size:14px}
+#side #bbook{flex-grow:3.1;background:#fffdf5;color:#26233a}
+/* 信号機の赤いボタンとまちがえないよう、むらさきにする */
+#side #bmake{position:relative;z-index:1;flex-grow:1.8;background:#6a35cf;font-size:11.5px;white-space:nowrap;letter-spacing:-.02em}
+#side #bmake.new{outline:3px solid #ffd21a;outline-offset:0;animation:popr .8s ease-in-out infinite}
+@keyframes popr{50%{transform:scale(1.1);background:#8f5cf5}}
+/* まだ引っ越せないうちは控えめに。上級向けのボタンは、条文がふえるまで出さない */
+#side #bstage.soft{background:#3b3b62;color:#fff;box-shadow:inset 0 0 0 2px #6a6a9c}
+#side #bstage.soft small{color:#ffe07a}
+#auto.off,#mix.off{display:none}
+/* はじめは、ランプ3つだけの大きな信号機に見せる */
+#sig.few{justify-content:space-evenly;background:#11111f;border-radius:31px}
+#sig.few .lamp{width:calc(var(--d)*.215);height:calc(var(--d)*.215);border-color:#26263c}
+#side #bsnap.off{display:none}
+.popin{animation:popin .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes popin{from{transform:scale(.2);opacity:0}}
+#bbook b{font-size:25px;line-height:1}
+#bbook small{color:#6d6884!important}
+#bbook span{display:block;margin-top:3px}
+#bbook em{display:block;font-style:normal;font-size:10.5px;line-height:1.25;color:#6a35cf}
+#side #bstage{flex-grow:2.3}
+#side #bstage small{display:block;margin-top:3px;font-size:12px;line-height:1.15}
+#bstage.new,#bbook.new{animation:pop .7s ease-in-out 4}
+#side #bbook.new{outline:3px solid #ffd21a;outline-offset:0}
+@keyframes pop{50%{transform:scale(1.12);background:#ffd21a;color:#26233a}}
+
+/* 通知表のお届け */
+#exam{position:absolute;inset:0;touch-action:none;cursor:pointer}
+#exbox{position:absolute;left:50%;bottom:0;transform:translateX(-50%);line-height:0}
+#expad{display:block;border-radius:20px 20px 0 0}
+#exquit{position:absolute;right:8px;top:9px;padding:9px 13px;border-radius:9px;background:#45456a;color:#fff;font-size:12px;line-height:1.1;font-weight:800}
+.mkrow{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid #e4dfd0}
+.mkrow .mkbtn{flex:1;width:auto;margin:0;padding:13px 4px;font-size:14px;white-space:nowrap}
+.mkrow .mkbtn+.mkbtn{background:#17c964;color:#08331a}
+#mail,#bexam{position:absolute;left:50%;bottom:calc(var(--pb,280px) + 12px);transform:translateX(-50%);padding:11px 18px;border-radius:12px;background:#fffdf5;border:3px solid #26233a;color:#d3202f;font-size:14px;font-weight:900;white-space:nowrap;animation:mail 1.1s ease-in-out infinite}
+#app.cam #mail,#app.cam #bexam,#app.cam #berase{visibility:hidden}
+@keyframes mail{50%{transform:translate(-50%,-6px)}}
+
+/* タイトル */
+#title{position:absolute;inset:0;display:grid;place-items:end center;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(24,21,48,0) 45%,rgba(24,21,48,.55) 70%);cursor:pointer;transition:opacity .3s;touch-action:manipulation}
+#title.out{opacity:0;pointer-events:none}
+.tbox{width:min(88%,340px);background:#fffdf5;border:4px solid #26233a;border-radius:18px;padding:14px 16px 14px;text-align:center}
+.tl{display:inline-flex;gap:8px;background:#26233a;border-radius:99px;padding:6px 11px;margin-bottom:8px}
+.tl i{width:20px;height:20px;border-radius:50%;background:#17c964;transition:background .35s}
+.tl i:nth-child(2){background:#e6ab6c}.tl i:nth-child(3){background:#ff86bd}
+.tbox h1{font-size:34px;line-height:1.2;font-weight:900;letter-spacing:.02em}
+.tbox p{font-size:13.5px;line-height:1.7;margin:8px 0 12px}
+#go{background:#17c964;color:#08331a;font-weight:900;font-size:18px;border-radius:12px;padding:13px;animation:go 1.1s ease-in-out infinite}
+@keyframes go{50%{transform:scale(1.04)}}
+
+/* 法規集・修了証 */
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.on{animation:flash .4s ease-out}
+@keyframes flash{from{opacity:.95}to{opacity:0}}
+.pbox{width:min(100%,380px);text-align:center;color:#fff}
+#prow{display:flex;gap:10px;margin-bottom:10px}
+#prow button{flex:1 1 0;min-width:0;padding:12px 4px;border-radius:12px;background:#ffd21a;color:#26233a;font-size:15px;font-weight:900}
+#prow #pcam{background:#d3202f;color:#fff;white-space:nowrap}
+#btabs{display:flex;gap:4px;padding:8px 8px 0;background:#26233a}
+#btabs button{flex:1 1 auto;padding:10px 1px;border-radius:9px 9px 0 0;background:#45456a;color:#fff;font-size:13px;font-weight:800;white-space:nowrap}
+#btabs button.tip{background:#ffd21a;color:#26233a}
+#btabs button.on{background:#fffdf5;color:#26233a}
+.ent canvas{flex:none;width:56px;height:56px;border-radius:10px;background:#dfeee2}
+.ent.no canvas{background:none;opacity:.35;filter:brightness(0)} /* 背景も黒くなって影絵が見えなくなるので、背景は付けない */
+#berase{position:absolute;left:50%;bottom:calc(var(--pb,280px) + 10px);transform:translateX(-50%);padding:9px 14px;border-radius:10px;background:#26233a;border:2px solid #fffdf5;color:#fffdf5;font-size:12.5px;line-height:1.1;font-weight:800;white-space:nowrap}
+.pbox img,.pbox video{display:block;margin:0 auto;max-width:100%;max-height:calc(var(--h,100vh) - 205px);border:6px solid #fffdf5;border-radius:6px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.pbox p{font-size:13px;font-weight:700;margin:10px 0}
+.pbtn{display:flex;gap:10px}
+.pbtn>*{flex:1;padding:13px 6px;border-radius:12px;background:#17c964;color:#08331a;font-size:16px;font-weight:900;text-decoration:none}
+.pbtn button{background:#fffdf5;color:#26233a}
+/* 自作の第27条 */
+#mbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:12px 12px 16px}
+.reel{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:80px;margin-bottom:8px;padding:6px 10px;text-align:left;background:#f1ead8;border:3px solid #26233a;border-radius:14px}
+.reel i{flex:none;width:38px;height:38px;margin:0 9px;border-radius:50%;border:3px solid #26233a}
+.reel canvas{flex:none;width:56px;height:56px;border-radius:10px;background:#dfeee2}
+.reel span{flex:1;min-width:0}
+.reel small{display:block;font-size:11px;line-height:18px;font-weight:700;color:#6d6884}
+.reel b{display:block;font-size:15.5px;line-height:1.35}
+/* 「固定」は右上のすみに置き、条文に幅をゆずる */
+.reel em{position:absolute;right:6px;top:5px;font-style:normal;font-size:11px;line-height:14px;font-weight:800;padding:2px 7px;border-radius:7px;background:#fffdf5;color:#6d6884}
+.reel.lock{background:#ffe88a}.reel.lock em{background:#26233a;color:#fff}
+.reel.spin b{opacity:.45;transform:translateY(3px)}
+#mname{min-height:30px;margin:10px 0;text-align:center;font-size:19px;font-weight:900}
+.mbtn{display:flex;gap:8px}
+.mbtn button{flex:1;padding:14px 4px;border-radius:12px;font-size:16px;font-weight:900;background:#ffd21a;color:#26233a}
+.mbtn #mgo{flex:1.3;background:#d3202f;color:#fff}
+.mbtn button:disabled{opacity:.45}
+#mnum{margin:10px 2px;font-size:12px;line-height:1.5;color:#6d6884}
+#mlist .ent,#mlist .bsec{padding-left:2px;padding-right:2px}
+.mkbtn{display:block;width:calc(100% - 28px);margin:12px 14px;padding:13px;border-radius:12px;background:#6a35cf;color:#fff;font-size:15px;font-weight:900}
+#plate.long #plaw{font-size:12px;line-height:1.35}
+/* 枠の大きさを画面に固定する（中身が長くても、とじるボタンが画面の外へ出ず、中だけがスクロールする） */
+#maker,#book,#cert,#photo{position:absolute;inset:0;background:rgba(24,21,48,.7);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:12px}
+.sheet{width:100%;max-width:460px;height:100%;max-height:760px;background:#fffdf5;border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.shead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:3px solid #26233a}
+.shead h2{font-size:18px}
+.shead button,#cclose{background:#26233a;color:#fff;font-weight:800;font-size:14px;border-radius:10px;padding:10px 16px}
+#blist{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.ent{display:flex;width:100%;gap:12px;align-items:center;text-align:left;background:none;padding:10px 14px;border-bottom:1px solid #e4dfd0}
+.ent i{flex:none;width:34px;height:34px;border-radius:50%;border:3px solid #26233a}
+.ent b{font-size:14.5px}
+.ent b small{color:#6d6884;margin-right:6px}
+.ent p{font-size:13px;line-height:1.5}
+.ent em{display:block;font-style:normal;font-size:11.5px;color:#6d6884;line-height:1.5}
+.ent.no{color:#6d6884;cursor:default}
+.ent.no i{border-style:dashed;border-color:#a9a4b8}
+.bsec{padding:12px 14px 9px;border-bottom:1px solid #e4dfd0}
+.bsec b{font-size:17px}
+.bsec p{font-size:12.5px;line-height:1.5;color:#6d6884;margin-top:2px}
+.cbox{position:relative;width:min(100%,340px);max-height:calc(var(--h,100vh) - 24px);overflow-y:auto;background:#fffdf5;border:6px double #b88a1a;border-radius:8px;padding:26px 18px 20px;text-align:center}
+.cbox h2{font-size:27px;margin:6px 0 14px}
+.cbox p{white-space:pre-line;font-size:13px;line-height:1.9;margin-bottom:14px}
+.cseal{display:inline-block;border:3px solid #d3202f;color:#d3202f;font-weight:900;font-size:14px;line-height:1.2;padding:8px;border-radius:8px;transform:rotate(-7deg);margin-bottom:16px}
+#cclose{display:block;width:100%;font-size:16px}
+@media (max-width:365px){#btabs{gap:3px;padding:8px 5px 0}#btabs button{font-size:12px}#pname{font-size:15px}#plaw{font-size:12.5px}#pno{font-size:11px}
+  .reel b{font-size:14px}.reel:nth-child(3){min-height:98px}#mname{font-size:17px}.mbtn button{font-size:15px}#side{gap:4px}
+  #bbook b{font-size:21px}#bbook span{margin-top:0}#side #bmake{font-size:11px}#prow{gap:8px}#prow button{font-size:14px}}
+/* 幅320pxでは、タイトルの説明と修了証の文が、1〜2文字だけ次の行に落ちるので、字と余白を小さくする */
+@media (max-width:345px){.tbox{padding-left:10px;padding-right:10px}.tbox p{font-size:12.5px}.cbox{padding-left:8px;padding-right:8px}.cbox p{font-size:11.5px}}
+/* 幅のせまいスマホでは輪が小さくなるので、左右のボタンの列だけ高さをのこす（押しまちがえないように） */
+@media (max-width:365px) and (min-height:540px){#sig,#side{height:max(var(--d),208px)}.lamp{min-width:42px;min-height:42px}#auto{min-height:31px}#mix{min-height:34px}#bsnd{width:30px;height:30px;bottom:-8px}#bsnd svg{width:20px;height:20px}}
+@media (min-width:1000px) and (min-height:600px){#plate{width:560px}#pname{font-size:22px}#pno{font-size:14px}#plaw{font-size:15.5px}#plate.long #plaw{font-size:14px}#toast{font-size:15px}}
+@media (max-height:480px){#bbook em{display:none}#bbook b{font-size:18px}#bbook span{margin-top:0}#side #bstage small{display:none}#bsnd{width:26px;height:26px}#bsnd svg{width:17px;height:17px}.tbox{padding:10px 16px}.tbox h1{font-size:22px}.tbox h1 br{display:none}.tbox p{margin:6px 0 8px}.tl{display:none}}
+@media (prefers-reduced-motion:reduce){#go,#bstage.new,#bbook.new,#side #bmake.new,#mix.new,#mail,#bexam,.popin{animation:none}}

@@ -391,5 +391,20 @@
   "verdict": null,
   "tweet_id": "2138213538078597307",
   "status": "posted"
+ },
+ {
+  "number": 23,
+  "title": "守りすぎる交差点",
+  "description": "何色の信号でも、町の全員が守りすぎる！ボタンの連打で、胴上げもピラミッドもする。",
+  "category": "other",
+  "hours": 10,
+  "post_at": "2026-12-31T19:00:00+09:00",
+  "data_bytes": 490775,
+  "test_ok": true,
+  "warn_reason": "",
+  "votes": null,
+  "verdict": null,
+  "tweet_id": null,
+  "status": "deployed"
  }
 ]
