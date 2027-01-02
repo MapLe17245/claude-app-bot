@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a0d08">
+<title>中から割るたまご</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#1c0905;overscroll-behavior:none}
+body{background:radial-gradient(circle at 50% 42%,#4a1c10,#1c0905 75%);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;color:#fff;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:100%;overflow:hidden;touch-action:manipulation;
+  background:radial-gradient(circle at 50% 42%,#d9713c,#7a2c17 55%,#2a0d08)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#voice{position:absolute;top:calc(env(safe-area-inset-top) + 58px);left:14px;right:14px;text-align:center;pointer-events:none;
+  font-weight:bold;font-size:18px;line-height:1.5;color:#fff4de;text-shadow:0 1px 3px #2a0d08,0 0 12px #2a0d08}
+#voice span{display:inline-block;padding:5px 16px;border-radius:20px;background:rgba(40,12,6,.6)}
+#voice small{display:block;font-size:12px;line-height:1.35;color:#ffd79a}
+#voice.born span{background:#fff;color:#2b1a14;text-shadow:none;font-size:20px;box-shadow:0 4px 0 rgba(0,0,0,.22);animation:pop .45s cubic-bezier(.2,1.8,.5,1)}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+#intro{position:absolute;left:16px;right:16px;top:30%;text-align:center;pointer-events:none;transition:opacity .6s,transform .6s;
+  text-shadow:0 2px 10px #3a0f0a,0 0 3px #3a0f0a}
+#intro.off{opacity:0;transform:scale(1.15)}
+#intro h1{font-size:clamp(27px,8.4vmin,44px);letter-spacing:.04em;line-height:1.3}
+#intro p{margin-top:14px;font-size:16px;font-weight:bold;line-height:1.85}
+#tools{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);display:flex;gap:6px}
+#tools button{height:44px;padding:0 13px;border:0;border-radius:22px;
+  background:rgba(30,10,5,.62);color:#fff;font-family:inherit;font-weight:bold;font-size:13px;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#layer{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 8px);height:44px;padding:0 10px;border-radius:14px;display:flex;flex-direction:column;justify-content:center;
+  background:rgba(30,10,5,.62);font-size:12px;line-height:1.35;font-weight:bold;white-space:nowrap;pointer-events:none}
+#layer small{font-size:11px;color:#ffe2a0}
+#layer.full{background:#c9372c}
+#layer.full small{color:#fff}
+#card{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 10px);width:calc(100% - 20px);max-width:430px;
+  transform:translate(-50%,130%);visibility:hidden;transition:transform .5s cubic-bezier(.2,1.25,.4,1),visibility 0s .5s;
+  background:#fffaf0;color:#38231a;border-radius:10px;padding:12px 16px 12px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#card.on{transform:translate(-50%,0);visibility:visible;transition:transform .5s cubic-bezier(.2,1.25,.4,1)}
+#card h2{font-size:13px;letter-spacing:.3em;color:#9a7b62;font-weight:bold}
+#who{font-size:15px;font-weight:bold;margin:2px 0 6px;padding-right:66px;line-height:1.3}
+#card.min #who{padding-right:0}
+#who b{font-size:24px;color:#c9372c}
+#mini{display:none;font-size:14px;font-weight:bold;line-height:1.35;margin-top:-3px}
+#card.min #mini{display:block}
+#stamp{position:absolute;right:14px;top:12px;width:58px;height:58px;border:3px solid #d8352a;color:#d8352a;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px;transform:rotate(-14deg) scale(1);opacity:0}
+#card.on #stamp{opacity:.9;transition:transform .16s .75s ease-in,opacity .05s .75s;transform:rotate(-14deg) scale(1)}
+#card:not(.on) #stamp{transform:rotate(-14deg) scale(2.6)}
+#card dl{display:grid;grid-template-columns:5.6em 1fr;font-size:14px;line-height:1.35;border-top:1px solid #e6d8c4}
+#card dt,#card dd{padding:4px 0;border-bottom:1px solid #e6d8c4}
+#card dt{color:#846650}
+#card dd{font-weight:bold}
+#combo{display:none;margin-top:8px;padding:6px 10px;border-radius:6px;background:#ffe9a8;color:#6e4300;font-size:14px;font-weight:bold;line-height:1.4}
+#combo.on{display:block}
+#combo small{display:block;font-size:12px;color:#8a5a10}
+#card.min dl,#card.min h2,#card.min #stamp,#card.min #combo{display:none}
+#btns{display:flex;gap:8px;margin-top:10px}
+#btns button{height:48px;border:0;border-radius:8px;font-family:inherit;font-weight:bold;cursor:pointer;touch-action:manipulation}
+#again{flex:1;background:#d8442f;color:#fff;font-size:16px;white-space:nowrap}
+#peek,#shoot{width:64px;background:#eee0cb;color:#5a4030;font-size:14px}
+button:active{transform:translateY(2px)}
+button:focus-visible,#save:focus-visible{outline:3px solid #2f7fe0;outline-offset:2px}
+#seen{font-size:12px;color:#846650;margin-top:7px;text-align:center}
+.pane{position:absolute;inset:0;visibility:hidden;opacity:0;transition:opacity .2s,visibility 0s .2s}
+.pane.on{visibility:visible;opacity:1;transition:opacity .2s}
+#book{background:#fffaf0;color:#38231a;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#book header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 8px 16px}
+#book h2{font-size:22px}
+#book header button,#pclose,#save{height:44px;padding:0 20px;border:0;border-radius:8px;background:#eee0cb;color:#5a4030;font-family:inherit;font-weight:bold;font-size:15px;line-height:44px;cursor:pointer;touch-action:manipulation}
+#scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:0 12px 16px}
+#scroll h3{font-size:15px;margin:14px 4px 8px;color:#6b4a35}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grid.w{grid-template-columns:repeat(3,1fr)}
+.grid button{border:0;border-radius:8px;background:#f5e8d2;color:#38231a;font-family:inherit;font-size:11px;font-weight:bold;line-height:1.3;padding:4px 2px 6px;cursor:pointer;touch-action:pan-y;min-width:0}
+.grid button.sel{background:#ffdf8c}
+.grid canvas{display:block;width:100%;border-radius:6px;margin-bottom:3px}
+#pairs{list-style:none;font-size:13px;line-height:1.5}
+#pairs li{padding:6px 4px;border-bottom:1px solid #e6d8c4}
+#pairs b{color:#c9372c}
+#b-say{min-height:62px;padding:10px 16px calc(env(safe-area-inset-bottom) + 10px);background:#4a2a1a;color:#fff4de;font-size:14px;font-weight:bold;line-height:1.5}
+#photo{background:rgba(28,9,5,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#photo img{max-width:100%;max-height:72%;min-height:0;object-fit:contain;box-shadow:0 8px 30px rgba(0,0,0,.5);transform:rotate(-2deg);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#photo.on img{animation:print .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes print{from{transform:translateY(-60%) rotate(8deg)}to{transform:rotate(-2deg)}}
+#photo p{font-size:14px;font-weight:bold}
+#photo div{display:flex;gap:10px}
+#save{background:#d8442f;color:#fff;text-decoration:none}
+#choir{background:linear-gradient(#2c183e,#5a2a48 70%,#7a3b3d);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 10px)}
+#choir header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 4px 16px}
+#choir header{gap:8px}
+#choir h2{font-size:21px;margin-right:auto;white-space:nowrap}
+.slim #choir h2{font-size:18px}
+#choir button{height:48px;padding:0 20px;border:0;border-radius:8px;background:#f5e3c8;color:#4a2a1a;font-family:inherit;font-weight:bold;font-size:15px;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#choir header button{height:44px;padding:0 14px}
+#q-name{padding:2px 16px 4px;font-size:15px;font-weight:bold;color:#ffe29a;line-height:1.5;min-height:28px}
+#q-wrap{position:relative;flex:1;min-height:0}
+#q-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#q-btns{display:flex;gap:8px;padding:10px 12px 0}
+#q-btns button{flex:1;padding:0 4px}
+#q-btns #q-auto{flex:1.5;background:#d8442f;color:#fff}
+#tools #sing.new{background:#d8442f;animation:bob .9s ease-in-out 6 alternate}
+@keyframes bob{to{transform:translateY(4px)}}
+#again.go{animation:glow .8s ease-in-out 8 alternate}
+@keyframes glow{to{background:#f0603f;box-shadow:0 0 0 4px rgba(240,96,63,.3)}}
+.slim #tools{gap:4px;right:8px}.slim #tools button{padding:0 8px;font-size:12px}.slim #layer{font-size:11px;left:8px;padding:0 8px}.slim #who{font-size:14px}.slim #who b{font-size:22px}
+@media (max-height:700px){ /* 低い画面では、とどけを小さくまとめて、生まれた姿が見える場所をあける */
+  #card{padding:9px 14px}
+  #card h2{line-height:1.3}
+  #who{margin:1px 0 4px}
+  #card dl{font-size:13px}
+  #card dt,#card dd{padding:2px 0}
+  #combo{margin-top:6px;padding:4px 9px;font-size:13px}
+  #combo small{font-size:11px}
+  #card.pair .sh{display:none}
+  #btns{margin-top:8px}
+  #btns button{height:44px}
+  #seen{font-size:11px;margin-top:4px;line-height:1.4}
+}
+@media (max-height:600px){ /* ブラウザの上下のバーで、さらに低くなった時 */
+  #card h2{font-size:11px;line-height:1.2}
+  #card dt,#card dd{padding:1px 0}
+  #seen b{display:none!important}
+}
+@media (max-height:480px){ /* 横向き。入りきらない分は、とどけの中で動かして読む */
+  #card{max-height:calc(100% - 20px);overflow-x:hidden;overflow-y:auto}
+  #intro{top:112px}
+}
+/* とても細い画面（スマホの横向きなど） */
+.tiny #tools button{padding:0 6px;font-size:11px}
+.tiny #layer{max-width:calc(100% - 158px);white-space:normal}.tiny #layer small{display:none}
+.tiny #intro h1{font-size:22px}.tiny #intro p{font-size:11px;margin-top:8px}
+.tiny #card dl{grid-template-columns:5em 1fr;font-size:12px}
+.tiny #btns{gap:5px}.tiny #btns button{padding:0}.tiny #peek,.tiny #shoot{width:42px;font-size:12px}.tiny #again{font-size:12px}
+.tiny #choir button,.tiny #choir header button{padding:0 8px;font-size:13px}.tiny #book h2{font-size:17px}.tiny #choir h2{font-size:14px}
+@media (prefers-reduced-motion:reduce){#photo.on img,#voice.born span,#tools #sing.new,#again.go{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-label="たまごの内側。タップで殻をつつく"></canvas>
+  <div id="layer"></div>
+  <div id="voice" aria-live="off"></div>
+  <div id="intro">
+    <h1>中から割るたまご</h1>
+    <p>あなたは、まだ殻の中。<br>タップで つつく／長押しで 頭突き<br>外は どこ？　自分は なに？</p>
+  </div>
+  <div id="tools"><button id="sing" type="button">合唱</button><button id="zukan" type="button">ずかん</button><button id="mute" type="button">音 あり</button></div>
+  <section id="card" aria-label="出生とどけ">
+    <h2>出生とどけ</h2>
+    <div id="stamp">誕生</div>
+    <p id="who"></p>
+    <p id="mini"></p>
+    <dl>
+      <dt>うまれた所</dt><dd id="c-place"></dd>
+      <dt class="sh">殻</dt><dd id="c-shell" class="sh"></dd>
+      <dt>性格</dt><dd id="c-nature"></dd>
+      <dt>第一声</dt><dd id="c-say"></dd>
+      <dt>将来の夢</dt><dd id="c-dream"></dd>
+    </dl>
+    <p id="combo"></p>
+    <div id="btns"><button id="peek" type="button">景色</button><button id="shoot" type="button">写真</button><button id="again" type="button">つぎのたまごへ</button></div>
+    <p id="seen"></p>
+  </section>
+  <div id="photo" class="pane" role="dialog" aria-label="記念写真">
+    <img id="pimg" alt="誕生の記念写真">
+    <p>長押しか「保存」で残せます</p>
+    <div><a id="save" download="tamago.jpg" href="#">保存</a><button id="pclose" type="button">とじる</button></div>
+  </div>
+  <div id="book" class="pane" role="dialog" aria-label="ずかん">
+    <header><h2>うまれた ずかん</h2><button id="bclose" type="button">とじる</button></header>
+    <div id="scroll">
+      <h3 id="h-self"></h3><div id="g-self" class="grid"></div>
+      <h3 id="h-world"></h3><div id="g-world" class="grid w"></div>
+      <h3 id="h-pair"></h3><ul id="pairs"></ul>
+    </div>
+    <p id="b-say"></p>
+  </div>
+  <div id="choir" class="pane" role="dialog" aria-label="合唱団">
+    <header><h2>殻から合唱団</h2><button id="q-mute" type="button">音 あり</button><button id="q-close" type="button">とじる</button></header>
+    <p id="q-name"></p>
+    <div id="q-wrap"><canvas id="q-cv" aria-label="合唱団。タップで起こすと歌う"></canvas></div>
+    <div id="q-btns"><button id="q-auto" type="button">おまかせ</button><button id="q-all" type="button">全員</button><button id="q-tempo" type="button">ふつう</button></div>
+  </div>
+</div>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="toy.js"></script>
+<script src="choir.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
